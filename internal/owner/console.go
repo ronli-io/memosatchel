@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -16,7 +17,9 @@ import (
 	"github.com/ronli-io/memosatchel/internal/domain"
 )
 
-func Init(dir string) error {
+func Init(dir string) error { return initialize(dir, nil) }
+
+func initialize(dir string, load func(*app.Vault) error) error {
 	if e := os.Mkdir(dir, 0700); e != nil {
 		return e
 	}
@@ -31,7 +34,11 @@ func Init(dir string) error {
 	defer clear(key)
 	v := app.New(dir)
 	defer v.Lock()
-	if e = v.Unlock(key, true); e != nil {
+	e = v.CreateEmpty(key)
+	if e == nil && load != nil {
+		e = load(v)
+	}
+	if e != nil {
 		DeleteKey(account)
 		return e
 	}
@@ -39,9 +46,10 @@ func Init(dir string) error {
 }
 
 type console struct {
-	vault      *app.Vault
-	dir, query string
-	preview    []byte
+	vault                 *app.Vault
+	dir, query, recipient string
+	preview               []byte
+	batch                 []app.Decision
 }
 
 // The interactive owner channel never accepts commands over MCP or stdin pipes.
@@ -57,7 +65,7 @@ func Serve(dir string) error {
 		return e
 	}
 	defer stop()
-	fmt.Fprintln(terminal, "Locked. Inventory — A proposes, B reads. Type unlock or quit.")
+	fmt.Fprintln(terminal, "Locked. Type unlock, then home. Type quit to exit.")
 	scanner := bufio.NewScanner(terminal)
 	for {
 		fmt.Fprint(terminal, "owner> ")
@@ -69,6 +77,10 @@ func Serve(dir string) error {
 			return nil
 		}
 		s, e := c.command(line)
+		if errors.Is(e, app.ErrHistory) {
+			fmt.Fprintln(terminal, "Backup or export blocked. Inspect legacy history for unsupported or credential-like revisions. See the recovery guide.")
+			continue
+		}
 		if e != nil {
 			fmt.Fprintln(terminal, "Denied or unavailable. Check lock, command and revision.")
 			continue
@@ -107,6 +119,8 @@ func (c *console) command(line string) (string, error) {
 		v.Lock()
 		c.preview = nil
 		c.query = ""
+		c.recipient = ""
+		c.batch = nil
 		return "Locked", nil
 	case "activity":
 		return v.Activity()
@@ -120,37 +134,51 @@ func (c *console) command(line string) (string, error) {
 			fmt.Fprintf(&b, "%s from %s (untrusted) %q\n", p.ID, p.Sender, p.Text)
 		}
 		return b.String(), nil
-	case "revoke B":
-		return "Revoked", v.Revoke("B")
+	case "export":
+		return "WARNING. Plaintext includes all private revisions. To proceed type export PLAINTEXT /absolute/file.memosatchel.json", nil
 	}
 	if line == "copy" || strings.HasPrefix(line, "preview ") {
-		token, e := os.ReadFile(filepath.Join(c.dir, "B.token"))
-		if e != nil {
-			return "", e
-		}
 		if line == "copy" {
 			if len(c.preview) == 0 {
 				return "", domain.ErrInvalid
 			}
-			_, e = v.Brief(string(token), c.query, c.preview, clipboard{})
+			_, e := v.BriefFor(c.recipient, c.query, c.preview, clipboard{})
 			c.preview = nil
 			return "Copied", e
 		}
-		c.query = strings.TrimPrefix(line, "preview ")
-		c.preview, e = v.Brief(string(token), c.query, nil, nil)
-		return "For B. Clipboard history may sync. Type copy to copy the following bytes.\n" + string(c.preview), e
+		return c.local("view B " + strings.TrimPrefix(line, "preview "))
 	}
 	if strings.IndexFunc(line, unicode.IsControl) >= 0 {
 		return "", domain.ErrInvalid
 	}
 	fields := strings.SplitN(line, " ", 4)
+	switch fields[0] {
+	case "delete":
+		c.batch = nil
+		c.preview = nil
+		c.query = ""
+		c.recipient = ""
+	case "activity":
+		if len(fields) != 2 {
+			return "", domain.ErrInvalid
+		}
+		n, err := strconv.Atoi(fields[1])
+		if err != nil {
+			return "", domain.ErrInvalid
+		}
+		return v.ActivityPage(n)
+	case "backup", "export":
+		return c.save(fields)
+	case "stage", "amend", "discard", "approve-batch":
+		return c.review(line)
+	}
 	if len(fields) == 2 && fields[0] == "private" {
 		return v.Approve(fields[1], "", "", 0, false)
 	}
 	if len(fields) >= 3 && fields[0] == "approve" {
 		return v.Approve(fields[1], "B", strings.Join(fields[2:], " "), 0, false)
 	}
-	if len(fields) == 4 {
+	if len(fields) == 4 && (fields[0] == "correct" || fields[0] == "share") {
 		rev, e := strconv.Atoi(fields[2])
 		if e != nil || rev < 1 {
 			return "", domain.ErrInvalid
@@ -162,5 +190,5 @@ func (c *console) command(line string) (string, error) {
 			return "Shared with B", v.Share(fields[1], rev, "B", fields[3], 0, false)
 		}
 	}
-	return "", domain.ErrInvalid
+	return c.local(line)
 }

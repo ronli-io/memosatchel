@@ -22,6 +22,23 @@ func main() {
 }
 
 func run(ctx context.Context, args []string) error {
+	if len(args) >= 1 && (args[0] == "restore" || args[0] == "import") {
+		if args[len(args)-1] != "--accept-history" {
+			fmt.Fprintln(os.Stderr, "Backups may restore deleted material. Re-review before sharing. Append --accept-history to proceed.")
+			return fmt.Errorf("missing acknowledgement")
+		}
+		dir, e := filepath.Abs(args[1])
+		if e != nil {
+			return e
+		}
+		if args[0] == "restore" && len(args) == 5 {
+			return owner.Recover(dir, args[2], args[3])
+		}
+		if args[0] == "import" && len(args) == 4 {
+			return owner.ImportPlaintext(dir, args[2])
+		}
+		return fmt.Errorf("usage")
+	}
 	if len(args) == 2 {
 		dir, e := filepath.Abs(args[1])
 		if e != nil {
