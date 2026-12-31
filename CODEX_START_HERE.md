@@ -9,3 +9,5 @@ Act as lead engineer. Implement milestone M0 and the complete M1 local demonstra
 5. Update the README with exact clean-install prerequisites, initialization, client configuration, demo commands, expected sanitized output, troubleshooting, reset and cleanup. Update CI, PRD traceability, status and changelog. Report evidence for each M1 case, reviewers, measured performance and remaining limitations. Leave a runnable local checkout. The next milestone is M2.
 
 Read docs/PRD.md as a product specification. Future features in that document are roadmap items. Do not start managed infrastructure as part of M1.
+
+**Handoff update, 2026-12-31.** The initial assignment above is historical. See [current status](docs/STATUS.md) before beginning M2.

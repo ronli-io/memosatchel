@@ -20,3 +20,7 @@ An owner controls a vault. A connection authenticates a recipient. A space group
 ## Handoff format
 
 Record the milestone, last verified case, affected paths, commands with outcomes, unresolved risks, independent review state and one precise next action in docs/STATUS.md. Use stable IDs from docs/PLAN.md. Never rely on previous chat history. Keep secrets, machine-specific paths and private reasoning out of the repository.
+
+## Implemented slice
+
+Read [ADR 0002](docs/adr/0002-runtime.md) and [the evidence matrix](docs/STATUS.md). Follow a request through internal/mcp, internal/app/socket.go and the vault transaction methods. SQLCipher schema lives in internal/storage. The terminal and Keychain adapter are in internal/owner. Start with `. scripts/env.sh` on macOS. CODEX_START_HERE.md and the bundled handoff describe the original assignment. M2 is next.

@@ -8,3 +8,7 @@ Every operator-managed environment is in scope, including previews and emergency
 4. Keep raw runtime logs, private topology, credentials and all customer data out of public systems. Independent installations do not report back.
 
 M1 must use clearly labeled fixture data. Build provenance alone cannot establish which code served a specific request.
+
+## Local M1 exercise
+
+Run `bin/memosatchel history > bin/history.html`. The static snapshot uses a closed CSV fixture, separate observed and intended versions, and fragment links. Regenerate to reevaluate the ten-minute observation window. This demo has no signing keys, deployment integration, background refresh or network reporting.

@@ -26,3 +26,7 @@ Exit requires real tests, review, README instructions reproduced from a fresh ch
 - **M3 • Owner-hosted beta.** Complete remote OAuth and the transparency controls in PRD §10 before any official rollout.
 - **M4 • Extended pilot.** Deliver opt-in capture, one import adapter, sync checkpoints, archives, conflict review and hybrid recall. Run the consent-based study.
 - **M5 • Managed evaluation.** Demonstrate the confidentiality, operating cost and always-on requirements in PRD §11 before any managed launch.
+
+## Progress • 2026-12-31
+
+M0 and M1-01 through M1-07 implemented on macOS. See [case evidence](STATUS.md) and [benchmark deviations](BENCHMARK.md). M1-07 requires measurement. The eight-worker median target remains open. Begin M2 with isolated recovery and permission reset tests.
