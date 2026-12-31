@@ -1,5 +1,19 @@
 # Development handoff • 2026-12-31
 
+**M4-01 implemented locally on feat/capture-pause.** This branch builds on c194e9b from [PR #3](https://github.com/ronli-io/memosatchel/pull/3), which passed all four hosted checks and was awaiting mandatory human review at last check. Keep this branch separate from the pending PR. M3-06 remains open. No provider or live pilot was enabled.
+
+## M4-01 • Local capture consent and pause
+
+Read [ADR 0006](adr/0006-capture-pause.md), [upgrade precautions](RECOVERY.md) and the [owner commands](OWNER.md#capture-controls). Schema 3 migrates on successful unlock, clearing previous automatic opt-ins. Use synthetic data only. Connection-wide pause blocks new submissions, retries and approvals. Authorized recall continues. Resume returns to manual review. No per-session exclusion or provider queue control exists.
+
+Separate agents implemented domain policy and MCP contracts against a fake. The lead integrated the migration, owner consent prompt, application policy, HTTP and subprocess tests. Red tests exposed missing consent, pause and migration support. TestCaptureMigration, TestCaptureConsent, TestCapturePause, TestPlannerCapturePause and TestPlannerLifecycle cover upgrade, persistence, isolation, reconnect and existing sessions. Independent review identified a 403 for combined-scope recall during pause. TestPausePreservesOAuthRecall reproduced it. The handler now drops proposal access from that token while preserving authorized recall and denying a proposal-only bearer.
+
+Independent recheck passed. Go 1.26.12 and SQLCipher 4.22.0 on macOS arm64 passed module verification, tidy diff, gofmt, vet, normal and race tests across ten packages, real encrypted integration, offline relocation, govulncheck 1.11.0 and Gitleaks. Use the M2 verification commands below. Keychain opt-in skipped. Native duplicate linker and package signing warnings persist. [TLS measurements](BENCHMARK.md) are synthetic. No hosted run for M4-01 yet.
+
+Next independent case is M4-02. Define a bounded synthetic export and write preview and cancellation tests before persisting anything. Keep imported text out of logs, require explicit owner action and preserve the separate recovery format. See [the acceptance matrix](PLAN.md). Human review remains required for authorization changes.
+
+## Prior M3 status
+
 **M3-01 through M3-05 and M3-06a verified offline. M3-06 is open.** Work started from the M2 merge c9af449. No remote listener, real identity provider, deployment or new publishing job. Next action is human security review of [ADR 0004](adr/0004-remote-boundary.md) and the [threat model](THREAT_MODEL.md) before enabling any hosted path. Check the [M3 matrix](PLAN.md) for operational gates.
 
 ## M3-06a • Offline consent checks
@@ -10,7 +24,7 @@ Separate agents implemented manual review enforcement and fake MCP owner-command
 
 Independent read-only review found no blocker. Clarified that preview needs no follow-up action and revocation permanently affects local clients too. See [ADR 0005](adr/0005-remote-consent.md) for the local capture decision and remaining consent work.
 
-The initial verification session ended without a recoverable result. The replacement run used Go 1.26.12 and SQLCipher 4.22.0 on macOS arm64. Module verify and tidy diff, formatting, vet, normal and race tests across ten packages, two-process integration, relocated build, govulncheck 1.11.0 and Gitleaks passed. Keychain opt-in skipped. See the M2 commands below. The previous hosted results apply to 79f1908 only.
+The initial verification session ended without a recoverable result. The replacement run used Go 1.26.12 and SQLCipher 4.22.0 on macOS arm64. Module verify and tidy diff, formatting, vet, normal and race tests across ten packages, two-process integration, relocated build, govulncheck 1.11.0 and Gitleaks passed. Keychain opt-in skipped. See the M2 commands below. Hosted checks for the M3-06a branch and pull request subsequently passed at c194e9b.
 
 ## M3 evidence
 

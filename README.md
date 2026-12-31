@@ -21,6 +21,12 @@ go test -count=1 -v -run '^TestDemo$' ./cmd/memosatchel
 
 Expect `Inventory handoff, correction, lock and revocation verified` and `PASS`. Two client processes launch separate stdio servers against a temporary SQLCipher vault. The test removes the vault on exit and uses an ephemeral key. No assistant account or Keychain prompt is needed.
 
+## Control local capture
+
+At the owner prompt, use `home` to see capture status. For an existing writer A, `pause A` stops new submissions and approval of pending proposals across all its sessions. Recall permissions remain unchanged. Use `resume A` to return to manual review. See [capture controls](docs/OWNER.md#capture-controls).
+
+**Upgrade notice.** The first successful unlock migrates older vaults to schema 3 and turns off existing automatic preference rules. Review [rollback precautions](docs/RECOVERY.md) first. Use synthetic vaults only.
+
 ## Host your own local vault
 
 Run once with a **new**, short directory path outside the checkout. The macOS login Keychain must be available. Keep the same binary for subsequent sessions.

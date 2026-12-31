@@ -61,3 +61,17 @@ See [the handoff](STATUS.md) for evidence, environment limits and next work. Rem
 | M3-06 · live gates | Obtain human security review. Verify real owner-hosted setup, consent, scope preview, disconnect, independent always-on operation, provider clients, outbound isolation and all operational §10 requirements. |
 
 M3-01 through M3-05 and M3-06a are synthetic prerequisites. Keep the beta closed while M3-06 is outstanding. Follow [the handoff](STATUS.md) and [ADR 0004](adr/0004-remote-boundary.md).
+
+## M4 • Extended pilot acceptance matrix
+
+Independent local work can proceed while M3-06 remains gated. No live pilot or hosted access follows from passing these cases.
+
+| Case | Gate |
+| --- | --- |
+| M4-01 · Local capture | Explain the exact allowlist and connection scope before opt-in. Pause submissions and approvals across sessions and restart. Preserve recall. Resume in manual mode. |
+| M4-02 · Historical import | Preview one bounded versioned synthetic export with date range, counts, rejects, estimated time and archive setting. Cancel cleanly and import privately. |
+| M4-03 · Incremental sync | Verify stable source IDs, revision markers, checkpoints, retry safety, missed items and deletion suppression with repeated rescans. |
+| M4-04 · Archives | Require independent encrypted archive opt-in, retention and retrieval rights. Test removal with and without derived facts. |
+| M4-05 · Conflicts | Review competing evidence, preserve owner corrections and test undo and deletion. |
+| M4-06 · Retrieval | Evaluate hybrid recall against authorized fixtures, leakage tests and the local latency budget. |
+| M4-07 · Pilot | Run the consent-based study only after applicable human review, with provider limitations and withdrawal recorded. |

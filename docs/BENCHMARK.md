@@ -94,3 +94,5 @@ go test -count=1 -run '^TestOAuthFlow$' -v ./internal/remote
 One SDK session took 6.851 ms to connect and list tools with synthetic discovery and code exchange. After 20 warmups, 200 serial recalls had zero errors. Nearest-rank p50 was 0.636 ms, p95 0.809 ms and p99 0.865 ms. The fixed fixture contains one record and one approved result for the same query each time. Only keys, identifiers and protocol randomness vary. Each call includes TLS over an in-memory pipe, token verification and an encrypted vault transaction. This small smoke workload excludes DNS, network latency, real consent, provider overhead and concurrent load. Use the separate §7 workload for local alpha performance.
 
 M3-06a rerun on the same configuration and fixture took 7.427 ms for setup. Over 200 measured recalls there were zero errors, with p50 0.630 ms, p95 0.798 ms and p99 0.951 ms. This measures the OAuth recall path only.
+
+M4-01 rerun with the same fixture and configuration measured 6.875 ms setup and 200 successful recalls with p50 0.631 ms, p95 0.813 ms and p99 0.861 ms. This is the active read path. The pause transition is covered separately by functional tests.

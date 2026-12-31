@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Extended pilot preparation
+
+- Added persistent per-connection pause and manual resume in the owner terminal. Pausing preserves recall and blocks pending approvals.
+- Added immediate confirmation for local automatic preference capture. Schema 3 resets existing rules to manual review on upgrade. Back up before unlocking an older vault.
+
 - Added the product baseline, contributor guidance, agent onboarding and offline repository checks. No application release yet.
 - Added a macOS local demonstration with Keychain, SQLCipher FTS5, scoped MCP stdio tools, terminal review, correction, revocation and filtered briefs.
 - Added two-process integration tests, offline synthetic deployment history, latency measurements and read-only CI checks.

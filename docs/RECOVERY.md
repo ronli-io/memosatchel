@@ -41,6 +41,10 @@ Both transfers use snapshot schema version 1. The 64 MiB limit applies to decode
 
 Quit the owner process before upgrading. Retain the old binary, its Keychain item and a protected copy of the closed directory if rollback matters. A full directory copy contains bearer files. Never transfer it as a portable backup.
 
-Unlock upgrades schema 1 to 2 transactionally and rebuilds recipient indexes. Existing grants and scopes remain in effect. Unavailable metadata defaults to fact and legacy. Old approved proposal duplicates are removed because M1 did not link them to records. Pending proposals remain. Rollback requires the original copy. Do not run the old build against upgraded data.
+Before unlocking an older vault, stop the owner process and preserve a protected copy of the entire closed vault directory and access to its original Keychain item. Older builds reject schema 3. To roll back, use the original copy with its matching build. Changes made after the upgrade are absent from that copy.
+
+Unlock upgrades schema 2 to 3 transactionally. Each connection starts unpaused with automatic preference capture off. Reconfirm any desired local rules after reviewing [the capture controls](OWNER.md#capture-controls). Pauses and capture settings survive restart and stay out of portable backups, which contain no connections.
+
+For schema 1, the same transaction first upgrades to 2 and rebuilds recipient indexes. Existing grants and scopes remain in effect. Unavailable metadata defaults to fact and legacy. Old approved proposal duplicates are removed because M1 did not link them to records. Pending proposals remain. Rollback requires the original copy. Do not run the old build against upgraded data.
 
 Export and backup validate every revision against the import rules. Legacy credential-like material can block both operations even after a correction. Inspect history privately. If you choose to remove that history, create a new sanitized record first, verify it, then explicitly delete the old record and retry. Deletion is irreversible. Keep the protected original until migration is verified.
