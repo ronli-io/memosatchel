@@ -1,8 +1,25 @@
 # Development handoff • 2026-12-31
 
-**M2 local alpha verified for the synthetic macOS target.** Last case M2-10. No publishing, deployment or vendor compatibility claim. Start M3 by documenting the proposed remote authentication boundary and writing a failing offline adapter test for a wrong-audience credential. Keep the public listener disabled until the remote trust model and authorization design have human review.
+**M3-01 through M3-05 verified offline. M3-06 is open.** Work started from the M2 merge c9af449. No remote listener, real identity provider, deployment or new publishing job. Next action is human security review of [ADR 0004](adr/0004-remote-boundary.md) and the [threat model](THREAT_MODEL.md) before enabling any hosted path. Check the [M3 matrix](PLAN.md) for operational gates.
 
-## Current evidence
+## M3 evidence
+
+| Case | Local verification |
+| --- | --- |
+| M3-01 | internal/domain/remote.go, internal/remote and internal/app/binding.go enforce pinned claims, expiration, local scope and revocation. TestBoundary and TestWrongAudience cover transport and token rejection. |
+| M3-02 | internal/mcp/http.go uses the SDK for stateless POST. Fake contracts cover discovery, bounded input, diagnostics and unauthorized calls. |
+| M3-03 | TestOAuthFlow runs discovery, S256 exchange, SQLCipher recall, withdrawal and revocation using the Go SDK over TLS via net.Pipe. See [measurements](BENCHMARK.md). |
+| M3-04, M3-05 | internal/ledger and CLI TestOfflineRehearsal cover 18 signed events, evidence verification, publication failure, rollback, stale inventory and tampering. The [fixture key](LEDGER.md) has no external trust anchor. |
+
+Three agents implemented domain policy, HTTP transport and ledger respectively. Lead integrated OAuth, vault bindings, CLI, measurements and documentation. Red tests caught a proposal-only token borrowing local recall rights for edits, cache header override and timeline ordering. A separate reviewer found SDK deadline detachment and case-insensitive filename acceptance. TestProposalCannotBorrowRecall, TestExpiredBinding and TestExactFilenames guard the fixes. Independent recheck passed.
+
+Same native toolchain as M2 below, with golang-jwt/jwt/v5 5.3.1 and x/oauth2 0.35.0. Repository checks, formatting, module verification and tidy diff, vet, all ten packages including subprocess and encrypted tests, race, build, relocated package smoke, govulncheck 1.11.0, Gitleaks and diff checks passed. Use the commands below and the M3 benchmark command. Module cache was populated. Keychain-only tests were skipped for M3 because they require isolated opt-in. Native duplicate linker and ad hoc signature warnings persist.
+
+Hosted run 52948428603 on the prior PR passed baseline and failed the macOS step with Go missing. The local workflow now installs Go and logs its selected version. Hosted verification of this change remains pending. Keep live provider compatibility, enforced network isolation, independent signing, public history, recovery timing and observation claims open.
+
+## M2 historical evidence
+
+**M2 local alpha verified for the synthetic macOS target.** Last case M2-10.
 
 | Case | Local verification |
 | --- | --- |

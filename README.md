@@ -8,7 +8,7 @@ When a planning assistant settles a stock transfer rule, the coding assistant ne
 
 ## Run a handoff
 
-Use an Apple Silicon Mac with Xcode Command Line Tools, Homebrew, Git, Python 3.10+ and Go with toolchain downloads enabled. Tested with Go 1.26.12 and SQLCipher 4.22.0. Start at the root of a checkout containing M2. Initial installation downloads public dependencies.
+Use an Apple Silicon Mac with Xcode Command Line Tools, Homebrew, Git, Python 3.10+ and Go with toolchain downloads enabled. Tested with Go 1.26.12 and SQLCipher 4.22.0. Start at the root of this checkout. Initial installation downloads public dependencies.
 
 ```sh
 brew install sqlcipher
@@ -118,7 +118,20 @@ bin/memosatchel bench
 
 The opt-in test creates and removes temporary Keychain items. The [offline history](docs/TRANSPARENCY.md) shows synthetic attempts and evaluates freshness when generated. The [benchmark](docs/BENCHMARK.md) reports five SDK sessions against 10,000 records. The synthetic retrieval suite placed the expected record in the top five on 93 of 100 questions with zero forbidden results.
 
-M3 will address owner-hosted HTTPS and deployment transparency. Sync and managed hosting are later [milestones](docs/PLAN.md). See [requirements](docs/PRD.md), [verification status](docs/STATUS.md) and [changelog](CHANGELOG.md).
+## Try the M3 offline exercises
+
+Run these commands after building and sourcing the environment above.
+
+```sh
+go test -count=1 -v -run '^TestOAuthFlow$' ./internal/remote
+root=$(mktemp -d)
+bin/memosatchel rehearse "$root/ledger"
+bin/memosatchel verify "$root/ledger"
+```
+
+The test uses a synthetic issuer and in-memory TLS to exercise [OAuth and encrypted recall](docs/adr/0004-remote-boundary.md). No remote listener is available. After successful verification, open `$root/ledger/index.html` locally to inspect the [signed rehearsal](docs/LEDGER.md). Its bundled key checks the fixture's internal consistency. No service was deployed.
+
+Owner-hosted beta access remains closed. Sync and managed hosting are later [milestones](docs/PLAN.md). See [requirements](docs/PRD.md), [verification status](docs/STATUS.md) and [changelog](CHANGELOG.md).
 
 Start with [contributing](CONTRIBUTING.md), [conduct](CODE_OF_CONDUCT.md), [governance](GOVERNANCE.md) and [agent guidance](AGENTS.md). Use synthetic examples and report vulnerabilities [privately](SECURITY.md).
 

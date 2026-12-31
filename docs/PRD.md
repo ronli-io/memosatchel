@@ -215,3 +215,5 @@ Test that modified workloads, stale evidence, debug mode and unexpected recipien
 The [M1 evidence matrix](STATUS.md) maps R1–R9 to specific demonstration cases. [Measured local latency](BENCHMARK.md) covers the mixed synthetic workload in §7. The pilot, release requirements, retrieval evaluation and provider paths remain future gates.
 
 The [M2 matrix](PLAN.md#m2--local-acceptance-matrix) traces local R1–R9 and installation evidence. The measured client is the Go SDK. External providers, deployment transparency enforcement and managed confidentiality remain separate gates.
+
+The [M3 matrix](PLAN.md#m3--owner-hosted-beta-acceptance-matrix) separates offline OAuth and [signed timeline exercises](LEDGER.md) from live owner-hosted and official deployment gates. M3-06 remains open.

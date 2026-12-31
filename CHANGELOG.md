@@ -12,3 +12,8 @@
 - Added age backups, explicit plaintext export and private recovery with a new key, new record IDs and no permissions.
 - Added authorized edit proposals, opt-in capture of four private formatting preferences, withdrawal, deletion, paged activity and 30-day metadata retention.
 - Added approved search labels, pin-first resume, a 100-question evaluation and private relocatable macOS packaging. External provider support remains unverified.
+
+### Owner-hosted beta preparation
+
+- Added an internal OAuth-protected MCP handler and offline SDK tests using in-memory TLS. The CLI opens no remote listener.
+- Added `rehearse DIR` and `verify DIR` for signed synthetic deployment records, artifact checks and a local timeline.

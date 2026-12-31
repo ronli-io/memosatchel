@@ -81,3 +81,14 @@ measured propose calls=1000 errors=0 p50=10.523458ms p95=17.437667ms p99=20.1172
 ```
 
 All 20,000 measured calls and 1,000 warmups passed response checks. Eight-worker recall p50 exceeded 10 ms by 0.936 ms. Both recall p95 and p99 and durable proposal p95 met their local targets on this host. Profile common-term ranking and queue time before changing transaction isolation. This measurement says nothing about remote latency or labeled top-five accuracy.
+
+## M3-03 • In-memory TLS • 2026-12-31
+
+On Apple M3 Pro, macOS 27.3 arm64, Go 1.26.12, SDK 1.9.1 and SQLCipher 4.22.0, run the following from the repository root.
+
+```sh
+. scripts/env.sh
+go test -count=1 -run '^TestOAuthFlow$' -v ./internal/remote
+```
+
+One SDK session took 6.851 ms to connect and list tools with synthetic discovery and code exchange. After 20 warmups, 200 serial recalls had zero errors. Nearest-rank p50 was 0.636 ms, p95 0.809 ms and p99 0.865 ms. The fixed fixture contains one record and one approved result for the same query each time. Only keys, identifiers and protocol randomness vary. Each call includes TLS over an in-memory pipe, token verification and an encrypted vault transaction. This small smoke workload excludes DNS, network latency, real consent, provider overhead and concurrent load. Use the separate §7 workload for local alpha performance.

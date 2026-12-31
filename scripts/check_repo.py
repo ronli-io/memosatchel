@@ -9,6 +9,7 @@ CODEX_START_HERE.md docs/STATUS.md docs/PLAN.md docs/PRD.md SECURITY.md
 CONTRIBUTING.md GOVERNANCE.md CODE_OF_CONDUCT.md CHANGELOG.md
 docs/THREAT_MODEL.md docs/TRANSPARENCY.md docs/adr/0001-local-first.md
 THIRD_PARTY.md docs/RECOVERY.md docs/OWNER.md docs/OFFLINE.md docs/adr/0003-local-alpha.md
+docs/LEDGER.md docs/adr/0004-remote-boundary.md docs/BENCHMARK.md
 .github/workflows/checks.yml""".split()
 for name in required:
     path = root / name

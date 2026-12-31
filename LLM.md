@@ -24,3 +24,5 @@ Record the milestone, last verified case, affected paths, commands with outcomes
 ## Implemented slice
 
 Read [ADR 0002](docs/adr/0002-runtime.md) and [the evidence matrix](docs/STATUS.md). Follow a request through internal/mcp, internal/app/socket.go and the vault transaction methods. SQLCipher schema lives in internal/storage. The terminal and Keychain adapter are in internal/owner. Start with `. scripts/env.sh` on macOS. CODEX_START_HERE.md and the bundled handoff describe the original assignment. See [ADR 0003](docs/adr/0003-local-alpha.md) for the M2 schema, recovery boundaries and local policy. Check docs/STATUS.md for next work.
+
+For M3 follow [ADR 0004](docs/adr/0004-remote-boundary.md) through internal/remote, internal/domain/remote.go, internal/app/binding.go and internal/mcp/http.go. The [offline timeline](docs/LEDGER.md) lives in internal/ledger. Keep M3-06 separate from synthetic evidence.

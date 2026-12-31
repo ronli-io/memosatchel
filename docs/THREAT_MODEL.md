@@ -24,3 +24,11 @@ New vaults and restores start without connections. A scoped credential can still
 Recovery identities and explicitly requested JSON exports are plaintext secrets. Restrict their storage, keep the recovery identity separate and use trusted media. The encrypted file is authenticated during recovery. Possession of a recipient public key does not establish authorship. Imported records get new IDs, no permissions and no automatic capture rules. Review every item before sharing. See [recovery](RECOVERY.md).
 
 Deletion removes linked records, revisions, proposals, disclosure history, grants and index entries. SQLite and FTS secure deletion are enabled. Activity retains content-free metadata for 30 days, pruned on successful transactions. Neither physical storage erasure nor removal from previously copied snapshots, OS logs, terminal scrollback, clips or model histories is guaranteed. Prior M1 limitations around local account trust still apply.
+
+## M3 offline resource boundary
+
+The trusted setup supplies one unlocked vault, connection name, OAuth policy and pinned issuer key. The issuer can mint access to this connection within its configured ceiling. The resource checks a signed access token on each request. A stolen bearer is replayable until expiry or local revocation. No online revocation lookup or proof of possession is implemented. The public discovery response exposes the configured issuer, resource and available scopes.
+
+The vault checks expiration after acquiring its lock even if the SDK detached the call from request cancellation. A targeted edit needs both scopes and a current record grant. A proposal can trigger an existing owner-enabled private preference rule. Reserve a dedicated connection with automatic capture disabled for any future provider test. Do not log headers, request bodies, query strings, grants or parser diagnostics. A future host needs timeouts, admission limits, key rotation, issuer compromise handling, clock monitoring and owner-controlled TLS. No reverse proxy or forwarded identity is trusted.
+
+The [signed rehearsal](LEDGER.md) assumes a trusted local directory and a fixed fixture definition. Keep generated files separate from vaults. A substituted bundle and key, compromised signer, concurrent filesystem mutation and false infrastructure observations require independent controls.
