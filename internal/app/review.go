@@ -201,3 +201,27 @@ func (v *Vault) Auto(id string, enable bool) error {
 		return v.audit(tx, id, "auto", fmt.Sprint(enable), "")
 	})
 }
+
+// SetPaused serializes the owner decision with proposals and their approval.
+// Resuming requires fresh consent before any automatic capture.
+func (v *Vault) SetPaused(id string, paused bool) error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.write(func(tx *sql.Tx) error {
+		c, err := lookup(tx, "id", id)
+		if err != nil || !c.CanConfigureCapture(v.clock().Unix()) {
+			return domain.ErrDenied
+		}
+		if c.Paused == paused {
+			return domain.ErrConflict
+		}
+		if _, err = tx.Exec("update connections set paused=?,auto=0 where id=?", paused, id); err != nil {
+			return err
+		}
+		decision := "resumed"
+		if paused {
+			decision = "paused"
+		}
+		return v.audit(tx, id, "capture", decision, "")
+	})
+}

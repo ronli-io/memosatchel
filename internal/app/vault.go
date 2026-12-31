@@ -156,7 +156,7 @@ type identity struct {
 
 func lookup(tx *sql.Tx, field, value string) (identity, error) {
 	var c identity
-	e := tx.QueryRow("select id,space,reader,writer,revoked,expires from connections where "+field+"=?", value).Scan(&c.ID, &c.Space, &c.Read, &c.Propose, &c.Revoked, &c.Expires)
+	e := tx.QueryRow("select id,space,reader,writer,revoked,expires,paused from connections where "+field+"=?", value).Scan(&c.ID, &c.Space, &c.Read, &c.Propose, &c.Revoked, &c.Expires, &c.Paused)
 	if e != nil || !domain.ValidName(c.ID) {
 		return identity{}, domain.ErrDenied
 	}

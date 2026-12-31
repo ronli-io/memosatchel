@@ -44,12 +44,25 @@ func migrate(tx *sql.Tx) error {
 	if e := tx.QueryRow("pragma user_version").Scan(&version); e != nil {
 		return e
 	}
-	if version == 2 {
+	switch version {
+	case 3:
 		return nil
-	}
-	if version != 1 {
+	case 1:
+		if err := migrateAlpha(tx); err != nil {
+			return err
+		}
+	case 2:
+	default:
 		return domain.ErrUnavailable
 	}
+	// A pre-consent auto flag is not evidence that the owner saw the new terms.
+	_, err := tx.Exec(`alter table connections add column paused integer not null default 0 check(paused in (0,1));
+ update connections set auto=0;
+ pragma user_version=3;`)
+	return err
+}
+
+func migrateAlpha(tx *sql.Tx) error {
 	if _, e := tx.Exec(storage.Alpha); e != nil {
 		return e
 	}

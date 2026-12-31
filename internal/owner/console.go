@@ -50,6 +50,7 @@ type console struct {
 	dir, query, recipient string
 	preview               []byte
 	batch                 []app.Decision
+	capturePrompt         string
 }
 
 // The interactive owner channel never accepts commands over MCP or stdin pipes.
@@ -103,6 +104,15 @@ func (clipboard) Write(b []byte) (int, error) {
 
 func (c *console) command(line string) (string, error) {
 	v := c.vault
+	// Any intervening input, including lock or malformed input, cancels consent.
+	id := c.capturePrompt
+	c.capturePrompt = ""
+	if id != "" && line == "auto "+id+" confirm" {
+		if err := v.Auto(id, true); err != nil {
+			return "", err
+		}
+		return "Local automatic capture enabled for " + id, nil
+	}
 	if line == "remote-preview" || strings.HasPrefix(line, "remote-preview ") {
 		c.preview = nil
 		c.query, c.recipient = "", ""

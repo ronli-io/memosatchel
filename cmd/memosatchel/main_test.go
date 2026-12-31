@@ -253,6 +253,13 @@ func TestPlannerLifecycle(t *testing.T) {
 		t.Fatal(e)
 	}
 	check("transfer rule")
+	if v.SetPaused("Planner", true) != nil || edit(id, "edit")["error"] != "denied" {
+		t.Fatal("existing MCP session wrote during pause")
+	}
+	check("transfer rule")
+	if v.SetPaused("Planner", false) != nil {
+		t.Fatal("resume")
+	}
 	pending := edit(id, "edit")
 	change, _ := pending["proposal_id"].(string)
 	if change == "" || pending["status"] != "pending" {

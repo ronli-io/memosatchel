@@ -26,7 +26,9 @@ func (v *Vault) Home() (string, error) {
 		rows, err := tx.Query(`select 'Space',name from spaces
     union all select 'Connection',id||' in '||space||' '||
       case when reader and writer then 'both' when reader then 'read' else 'propose' end||
-      ' expires='||expires||' auto='||auto from connections
+      ' expires='||expires||' capture='||
+      case when writer=0 then 'unavailable' when paused then 'paused'
+      when auto then 'automatic' else 'manual' end from connections
       where revoked=0 and (expires=0 or expires>?)
     union all select 'Record',id||' rev='||current||' in '||space||' '||kind||' expires='||expires from records
     order by 1 desc,2`, v.clock().Unix())
