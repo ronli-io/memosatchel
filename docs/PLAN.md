@@ -29,4 +29,21 @@ Exit requires real tests, review, README instructions reproduced from a fresh ch
 
 ## Progress • 2026-12-31
 
-M0 and M1-01 through M1-07 implemented on macOS. See [case evidence](STATUS.md) and [benchmark deviations](BENCHMARK.md). M1-07 requires measurement. The eight-worker median target remains open. Begin M2 with isolated recovery and permission reset tests.
+M0 and M1-01 through M1-07 implemented on macOS. See [case evidence](STATUS.md) and [benchmark deviations](BENCHMARK.md). M1-07 requires measurement. The eight-worker median target remains open. M2 began with isolated recovery and permission reset tests.
+
+## M2 • Local acceptance matrix
+
+| Case | Local gate |
+| --- | --- |
+| M2-01 · R1 | Restore encrypted history into a new Keychain-backed vault. Reject unrelated keys, damaged archives and missing recovery material. |
+| M2-02 · R2 | Separate project and personal spaces. Preserve revision source, kind, time and expiry. Enforce unique optional keys per space. |
+| M2-03 · R3 | Start private. Bind approved wording and searchable labels to a recipient and live revision. |
+| M2-04 · R4 | Stage, edit, approve atomically or reject. Authorize targeted edits twice. Constrain automatic private preferences to explicit opt-in. |
+| M2-05 · R5 | Return pins and bounded authorized matches. At least 90 top-five hits on 100 labeled questions, zero forbidden items. |
+| M2-06 · R6 | Invalidate grants after correction. Test stale edits, expiry, withdrawal, concurrent lock and deletion across indexes and history. |
+| M2-07 · R7 | Inspect versions, page through content-free activity, prune after 30 days. |
+| M2-08 · R8 | Compare exact copied bytes, export only with acknowledgement and import private history with fresh identifiers. |
+| M2-09 · R9 | Configure and test named scopes. Prove edit, recall, revocation and unavailable responses with SDK clients. |
+| M2-10 · delivery | Relocate an offline macOS build. Exercise the real encrypted workload and report deviations. |
+
+See [the handoff](STATUS.md) for evidence, environment limits and next work. Remote authorization remains M3.

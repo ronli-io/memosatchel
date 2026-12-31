@@ -31,4 +31,4 @@ Update README for observable behavior, docs/STATUS.md for handoff and CHANGELOG 
 
 ## Local build after M1
 
-On macOS source `scripts/env.sh` from the root before Go commands. Run the full two-process test with local Unix sockets available. Keychain tests require an explicit opt-in on an isolated account. Never use a real vault. See docs/STATUS.md for the M2 starting point and checks.
+On macOS source `scripts/env.sh` from the root before Go commands. Run the full two-process test with local Unix sockets available. Keychain tests require an explicit opt-in on an isolated account. Never use a real vault. See docs/STATUS.md for the next milestone and checks.

@@ -10,4 +10,4 @@ Act as lead engineer. Implement milestone M0 and the complete M1 local demonstra
 
 Read docs/PRD.md as a product specification. Future features in that document are roadmap items. Do not start managed infrastructure as part of M1.
 
-**Handoff update, 2026-12-31.** The initial assignment above is historical. See [current status](docs/STATUS.md) before beginning M2.
+**Handoff update, 2026-12-31.** The initial assignment above is historical. See [current status](docs/STATUS.md) before further work.
