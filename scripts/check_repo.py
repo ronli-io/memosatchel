@@ -27,3 +27,14 @@ for name in required:
     for sample in re.findall(r"~~~json\n(.*?)\n~~~", body, re.S):
         json.loads(sample)
 print("Baseline files, local Markdown links and PRD JSON examples passed.")
+
+if (root / ".git").exists():
+    import subprocess
+
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
+    if any(p.endswith((b".token", b"vault.id", b"vault.sock", b".db", b".key"))
+           for p in tracked.split(b"\0")):
+        raise SystemExit("Tracked vault material detected")
+    for name in ("A.token", "vault.id", "vault.sock", "vault.db"):
+        subprocess.run(["git", "check-ignore", "-q", "testvault/" + name],
+                       cwd=root, check=True)

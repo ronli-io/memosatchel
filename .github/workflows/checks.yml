@@ -11,3 +11,28 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/check_repo.py
+  local:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      GOTOOLCHAIN: go1.26.12
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: brew install sqlcipher gitleaks
+      - run: gitleaks dir --redact --no-banner .
+      - name: Verify local build and synthetic integration
+        run: |
+          . scripts/env.sh
+          go mod download
+          go mod verify
+          go mod tidy -diff
+          test -z "$(gofmt -l cmd internal)"
+          go vet ./...
+          go test -count=1 ./...
+          go test -race -count=1 ./...
+          go build -o bin/memosatchel ./cmd/memosatchel
+          bin/memosatchel history > bin/history.html
+          go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...

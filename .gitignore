@@ -17,3 +17,6 @@
 coverage.out
 __pycache__/
 .DS_Store
+*.token
+vault.id
+vault.sock
