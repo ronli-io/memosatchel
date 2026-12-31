@@ -263,3 +263,11 @@ func (v *Vault) propose(token string, p domain.Proposal, policy capturePolicy) (
 	}
 	return out, nil
 }
+
+// Unlocked lets the owner console reject file access before reading input.
+// The transaction still checks the lock independently.
+func (v *Vault) Unlocked() bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.db != nil
+}

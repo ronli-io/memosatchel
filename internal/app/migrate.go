@@ -45,8 +45,10 @@ func migrate(tx *sql.Tx) error {
 		return e
 	}
 	switch version {
-	case 3:
+	case 4:
 		return nil
+	case 3:
+		return migrateNotes(tx)
 	case 1:
 		if err := migrateAlpha(tx); err != nil {
 			return err
@@ -59,6 +61,19 @@ func migrate(tx *sql.Tx) error {
 	_, err := tx.Exec(`alter table connections add column paused integer not null default 0 check(paused in (0,1));
  update connections set auto=0;
  pragma user_version=3;`)
+	if err != nil {
+		return err
+	}
+	return migrateNotes(tx)
+}
+
+func migrateNotes(tx *sql.Tx) error {
+	_, err := tx.Exec(`create table note_sources(
+ ref blob primary key not null,
+ revision integer not null,
+ record_id text unique references records(id) on delete set null
+ );
+ pragma user_version=4;`)
 	return err
 }
 

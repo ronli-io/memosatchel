@@ -51,6 +51,7 @@ type console struct {
 	preview               []byte
 	batch                 []app.Decision
 	capturePrompt         string
+	notes                 *notePrompt
 }
 
 // The interactive owner channel never accepts commands over MCP or stdin pipes.
@@ -105,6 +106,8 @@ func (clipboard) Write(b []byte) (int, error) {
 func (c *console) command(line string) (string, error) {
 	v := c.vault
 	// Any intervening input, including lock or malformed input, cancels consent.
+	pending := c.notes
+	c.notes = nil
 	id := c.capturePrompt
 	c.capturePrompt = ""
 	if id != "" && line == "auto "+id+" confirm" {
@@ -118,6 +121,13 @@ func (c *console) command(line string) (string, error) {
 		c.query, c.recipient = "", ""
 	}
 	switch line {
+	case "ingest-confirm":
+		return c.commitNotes(pending)
+	case "ingest-cancel":
+		if pending == nil {
+			return "", domain.ErrInvalid
+		}
+		return "Cancelled. Nothing imported.", nil
 	case "unlock":
 		id, e := os.ReadFile(filepath.Join(c.dir, "vault.id"))
 		if e != nil {
@@ -167,6 +177,11 @@ func (c *console) command(line string) (string, error) {
 	}
 	fields := strings.SplitN(line, " ", 4)
 	switch fields[0] {
+	case "ingest":
+		if len(fields) != 4 {
+			return "", domain.ErrInvalid
+		}
+		return c.previewNotes(fields[1], fields[2], fields[3])
 	case "delete":
 		c.batch = nil
 		c.preview = nil
