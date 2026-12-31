@@ -83,7 +83,7 @@ func (r Recall) Validate() error {
 }
 
 func (p Proposal) Validate() error {
-	if !validText(p.Text, 2000) || !validText(p.IdempotencyKey, 128) {
+	if !validText(p.Text, 2000) || !validText(p.IdempotencyKey, 128) || Sensitive(p.Text) || Sensitive(p.IdempotencyKey) || Sensitive(p.TargetID) {
 		return ErrInvalid
 	}
 	if p.TargetID != "" || p.ExpectedRevision != 0 {

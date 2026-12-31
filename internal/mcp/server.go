@@ -2,9 +2,11 @@
 package mcp
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"unicode/utf8"
 
@@ -72,14 +74,44 @@ func register[In interface{ Validate() error }, Out any](s *sdk.Server, name, de
 	tool := &sdk.Tool{Name: name, Description: description, InputSchema: json.RawMessage(schema)}
 	s.AddTool(tool, func(ctx context.Context, req *sdk.CallToolRequest) (*sdk.CallToolResult, error) {
 		raw := req.Params.Arguments
-		var fields map[string]any
+		fields, ok := scalarFields(raw)
 		var in In
-		if !utf8.Valid(raw) || json.Unmarshal(raw, &fields) != nil || validator.Validate(fields) != nil ||
+		if !ok || validator.Validate(fields) != nil ||
 			json.Unmarshal(raw, &in) != nil || in.Validate() != nil {
 			return reply(nil, domain.ErrInvalid), nil
 		}
 		return reply(invoke(ctx, in)), nil
 	})
+}
+
+// Both tool contracts are flat. Decode each key before comparing it so
+// duplicate properties cannot silently replace an earlier value.
+func scalarFields(raw []byte) (map[string]any, bool) {
+	if !utf8.Valid(raw) {
+		return nil, false
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
+		return nil, false
+	}
+	fields := make(map[string]any)
+	for dec.More() {
+		tok, err := dec.Token()
+		key, ok := tok.(string)
+		if _, duplicate := fields[key]; err != nil || !ok || duplicate {
+			return nil, false
+		}
+		value, err := dec.Token()
+		if _, nested := value.(json.Delim); err != nil || nested {
+			return nil, false
+		}
+		fields[key] = value
+	}
+	if tok, err := dec.Token(); err != nil || tok != json.Delim('}') {
+		return nil, false
+	}
+	_, err := dec.Token()
+	return fields, err == io.EOF
 }
 
 func reply(value any, err error) *sdk.CallToolResult {
