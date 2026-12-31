@@ -192,10 +192,17 @@ func (v *Vault) audit(tx *sql.Tx, id, op, decision, versions string) error {
 func (v *Vault) Propose(token string, p domain.Proposal) (domain.Receipt, error) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	return v.propose(token, p)
+	return v.propose(token, p, localCapture)
 }
 
-func (v *Vault) propose(token string, p domain.Proposal) (domain.Receipt, error) {
+type capturePolicy uint8
+
+const (
+	manualReview capturePolicy = iota
+	localCapture
+)
+
+func (v *Vault) propose(token string, p domain.Proposal, policy capturePolicy) (domain.Receipt, error) {
 	var out domain.Receipt
 	e := v.write(func(tx *sql.Tx) error {
 		c, e := v.authorize(tx, token, "propose")
@@ -239,13 +246,15 @@ func (v *Vault) propose(token string, p domain.Proposal) (domain.Receipt, error)
 				return e
 			}
 		}
-		var auto bool
-		if e = tx.QueryRow("select auto from connections where id=?", c.ID).Scan(&auto); e != nil {
-			return e
-		}
-		if auto && p.LowRiskPreference() {
-			_, e = v.approve(tx, Decision{ProposalID: out.ProposalID})
-			return e
+		if policy == localCapture && p.LowRiskPreference() {
+			var auto bool
+			if e = tx.QueryRow("select auto from connections where id=?", c.ID).Scan(&auto); e != nil {
+				return e
+			}
+			if auto {
+				_, e = v.approve(tx, Decision{ProposalID: out.ProposalID})
+				return e
+			}
 		}
 		return v.audit(tx, c.ID, "propose", "pending", out.ProposalID)
 	})
