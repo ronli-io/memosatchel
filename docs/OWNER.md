@@ -24,6 +24,14 @@ Check the exact text before typing `copy`. Clipboard sync or history may retain 
 
 Configure the local MCP client's stdio arguments as `["stdio", "/absolute/path/to/vault", "Builder"]`. Only clients trusted with owner-account access should run this bridge. The credential stays in an owner-only file. Never paste it into a client configuration.
 
+## Preview remote access offline
+
+Try `remote-preview Builder read` after granting the decision above. Expect `memory:recall` and one active grant for a fresh Builder connection. A preview clears the pending brief for `copy`. It displays no record text or IDs. The count covers current unexpired grants for this connection and space. Search results depend on the query and limits. Future grants can change access.
+
+Use `propose` for new submissions only. Use `both` to include proposed edits to currently shared revisions. The preview rejects a request broader than the connection. Each new submission through the offline OAuth handler requires manual review, even with local automatic capture enabled. A token may grant fewer scopes than the preview shows.
+
+This exercise creates no OAuth binding or consent record. A future host should use a dedicated connection. Revoking the connection also disables any local clients sharing it. Previously returned text can remain with the recipient.
+
 ## Command reference
 
 Use single spaces between arguments. The final text or query may contain spaces. A name begins with an uppercase ASCII letter and has at most 32 characters using ASCII letters, digits and underscores. Choose distinct names even on case-sensitive disks. `EXPIRES` is a future Unix timestamp in seconds, or `0` for no expiry. Access stops at that timestamp.
@@ -34,6 +42,7 @@ Use single spaces between arguments. The final text or query may contain spaces.
 | `space NAME` | Create a separate space. No cross-space grants. |
 | `connect ID SPACE SCOPE EXPIRES` | Create a scoped credential. Use `read`, `propose` or `both`. Start with the narrowest scope. |
 | `test ID` | Check the local credential against its connection, scope, expiry and revocation state. This checks the vault side only. |
+| `remote-preview ID SCOPE` | Preview the maximum OAuth scopes for `read`, `propose` or `both` without granting access. |
 | `revoke ID` | Disable the credential permanently. Use a new ID for a replacement. |
 | `add SPACE KIND KEY EXPIRES TEXT` | Create a private fact, preference, decision or handoff. Use the singular lowercase kind. A key is unique in its space. Use `-` to omit it, otherwise use up to 64 ASCII letters, digits, underscores or hyphens. |
 | `inspect RECORD` | Show private revision history and previously approved shares, including withdrawn wording. Keep this output private. Historical shares do not imply current access. |
@@ -63,6 +72,6 @@ approve-batch
 
 Each preview shows source, project, kind, edit target and expected revision, old and proposed wording, then the private and recipient versions. A dash keeps a proposal private. The expiry applies to the grant. Restaging replaces the staged row. Use `discard` to clear all previews or `reject PROPOSAL` to reject one submission. Locking clears pending previews. A failed batch rolls back as a unit. After an edit, prior grants disappear. Grant each new revision explicitly. The `approve`, `private`, `preview` and `share` shortcuts in the README remain available.
 
-Opt-in automatic capture accepts only new preferences whose entire text is `Use dark mode.`, `Use light mode.`, `Use metric units.` or `Use imperial units.` It saves privately. Other preferences still need review. Obvious credential patterns can be rejected before storage. Screening is incomplete. Do not submit secrets.
+Local opt-in automatic capture accepts only new preferences whose entire text is `Use dark mode.`, `Use light mode.`, `Use metric units.` or `Use imperial units.` It saves privately. Other preferences still need review. Obvious credential patterns can be rejected before storage. Screening is incomplete. Do not submit secrets.
 
 Use `activity` to locate recent revision IDs, then `inspect RECORD` for private history. Activity metadata ages out after 30 days on the next successful vault transaction. Deletion clears all linked revisions, grants, share history, proposal copies and search entries. It cannot retract older disclosures. See [backup and restore](RECOVERY.md).

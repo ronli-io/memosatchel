@@ -103,6 +103,10 @@ func (clipboard) Write(b []byte) (int, error) {
 
 func (c *console) command(line string) (string, error) {
 	v := c.vault
+	if line == "remote-preview" || strings.HasPrefix(line, "remote-preview ") {
+		c.preview = nil
+		c.query, c.recipient = "", ""
+	}
 	switch line {
 	case "unlock":
 		id, e := os.ReadFile(filepath.Join(c.dir, "vault.id"))

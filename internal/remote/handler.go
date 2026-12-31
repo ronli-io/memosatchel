@@ -69,18 +69,12 @@ func New(v *app.Vault, p domain.RemotePolicy, key ed25519.PublicKey) (http.Handl
 	if e != nil {
 		return nil, e
 	}
-	if p.Read && !read || p.Propose && !write {
-		return nil, domain.ErrDenied
+	scopes, e := domain.RemoteScopes(p.Read, p.Propose, read, write)
+	if e != nil {
+		return nil, e
 	}
 	u, _ := url.Parse(p.Resource)
 	origin := "https://" + u.Host
-	var scopes []string
-	if p.Read {
-		scopes = append(scopes, "memory:recall")
-	}
-	if p.Propose {
-		scopes = append(scopes, "memory:propose")
-	}
 	metadata := auth.ProtectedResourceMetadataHandler(&oauthex.ProtectedResourceMetadata{Resource: p.Resource, AuthorizationServers: []string{p.Issuer}, ScopesSupported: scopes, BearerMethodsSupported: []string{"header"}})
 	middleware := auth.RequireBearerToken(verifier(p, key), &auth.RequireBearerTokenOptions{ResourceMetadataURL: origin + metadataPath})
 	protected := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

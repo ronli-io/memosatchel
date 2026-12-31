@@ -3,10 +3,12 @@ package remote
 import (
 	"crypto/ed25519"
 	"crypto/rand"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -145,5 +147,52 @@ func TestProposalCannotBorrowRecall(t *testing.T) {
 		if w.Code != 200 || strings.Contains(w.Body.String(), "proposal_id") != tc.ok {
 			t.Errorf("unexpected edit result for %s", tc.scope)
 		}
+	}
+}
+
+func TestPreviewMatchesResource(t *testing.T) {
+	v, _, key := newResource(t)
+	p := policy()
+	p.Propose = true
+	preview, e := v.PreviewRemote("B", "both")
+	if e != nil || v.Auto("B", true) != nil {
+		t.Fatal("fixture")
+	}
+	h, e := New(v, p, key.Public().(ed25519.PublicKey))
+	if e != nil {
+		t.Fatal("resource")
+	}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "https://vault.example"+metadataPath, nil))
+	var meta struct {
+		Scopes []string `json:"scopes_supported"`
+	}
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &meta) != nil || !slices.Equal(meta.Scopes, preview.Scopes) {
+		t.Fatal("scope mismatch")
+	}
+	token := signedScope(t, key, resource, "memory:propose")
+	submit := func(nonce string) int {
+		body := fmt.Sprintf(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"memory_propose","arguments":{"kind":"preference","text":"Use metric units.","idempotency_key":%q}}}`, nonce)
+		r := httptest.NewRequest(http.MethodPost, resource, strings.NewReader(body))
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Accept", "application/json, text/event-stream")
+		r.Header.Set("Mcp-Protocol-Version", "2025-11-25")
+		r.Header.Set("Authorization", "Bearer "+token)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w.Code
+	}
+	if submit("first") != 200 || submit("first") != 200 {
+		t.Fatal("submit")
+	}
+	pending, e := v.Inbox()
+	if e != nil || len(pending) != 1 {
+		t.Fatal("review or retry")
+	}
+	if v.Revoke("B") != nil || submit("next") != 403 {
+		t.Fatal("disconnect")
+	}
+	if _, e := v.Approve(pending[0].ID, "", "", 0, false); e == nil {
+		t.Fatal("approval after disconnect")
 	}
 }

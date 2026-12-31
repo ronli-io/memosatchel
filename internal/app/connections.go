@@ -29,12 +29,16 @@ func (v *Vault) CreateSpace(name string) error {
 	})
 }
 
+func scopeFlags(scope string) (read, propose bool) {
+	return scope == "read" || scope == "both", scope == "propose" || scope == "both"
+}
+
 func (v *Vault) AddConnection(id, space, scope string, expires int64) error {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	var created string
 	err := v.write(func(tx *sql.Tx) error {
-		read, propose := scope == "read" || scope == "both", scope == "propose" || scope == "both"
+		read, propose := scopeFlags(scope)
 		if !domain.ValidName(id) || !domain.ValidName(space) || (!read && !propose) || (expires != 0 && expires <= v.clock().Unix()) {
 			return domain.ErrInvalid
 		}
@@ -112,15 +116,8 @@ func (v *Vault) credential(id string) (identity, string, error) {
 	var token string
 	err := v.write(func(tx *sql.Tx) error {
 		var err error
-		token, err = readCredential(v.dir, id)
-		if err != nil {
-			return err
-		}
-		c, err = lookup(tx, "token", token)
-		if err != nil || c.ID != id {
-			return domain.ErrDenied
-		}
-		return nil
+		c, token, err = v.connectionCredential(tx, id)
+		return err
 	})
 	if err != nil {
 		return identity{}, "", err
@@ -148,4 +145,57 @@ func (v *Vault) TestConnection(id string) (string, error) {
 		return "", domain.ErrDenied
 	}
 	return fmt.Sprintf("%s %s %s expires=%d", c.ID, c.Space, scope, c.Expires), nil
+}
+
+func (v *Vault) connectionCredential(tx *sql.Tx, id string) (identity, string, error) {
+	token, err := readCredential(v.dir, id)
+	if err != nil {
+		return identity{}, "", err
+	}
+	c, err := lookup(tx, "token", token)
+	if err != nil || c.ID != id {
+		return identity{}, "", domain.ErrDenied
+	}
+	return c, token, nil
+}
+
+// RemotePreview describes a hypothetical maximum grant in one snapshot.
+// It neither installs a policy nor returns credential or record material.
+type RemotePreview struct {
+	Space        string
+	Expires      int64
+	Scopes       []string
+	ActiveGrants int
+}
+
+func (v *Vault) PreviewRemote(id, scope string) (RemotePreview, error) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	var out RemotePreview
+	err := v.transaction(func(tx *sql.Tx) error {
+		c, _, err := v.connectionCredential(tx, id)
+		if err != nil {
+			return err
+		}
+		if !domain.ValidName(c.Space) {
+			return domain.ErrDenied
+		}
+		now := v.clock().Unix()
+		read, propose := scopeFlags(scope)
+		scopes, err := domain.RemoteScopes(read, propose, c.Allows("recall", now), c.Allows("propose", now))
+		if err != nil {
+			return err
+		}
+		out = RemotePreview{Space: c.Space, Expires: c.Expires, Scopes: scopes}
+		if !read {
+			return nil
+		}
+		return tx.QueryRow(`select count(*) from grants g join records r on r.id=g.id and r.current=g.rev
+ where g.recipient=? and r.space=? and (r.expires=0 or r.expires>?) and (g.expires=0 or g.expires>?)`,
+			c.ID, c.Space, now, now).Scan(&out.ActiveGrants)
+	})
+	if err != nil {
+		return RemotePreview{}, err
+	}
+	return out, nil
 }

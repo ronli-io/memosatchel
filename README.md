@@ -120,6 +120,8 @@ The opt-in test creates and removes temporary Keychain items. The [offline histo
 
 ## Try the M3 offline exercises
 
+At the unlocked owner prompt, try `remote-preview B read` for an existing reader. The [scope preview](docs/OWNER.md) shows the maximum OAuth permissions and current grant count without opening a listener or authorizing a client. New proposals through the offline OAuth handler always require owner review.
+
 Run these commands after building and sourcing the environment above.
 
 ```sh

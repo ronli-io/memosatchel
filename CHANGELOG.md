@@ -15,5 +15,7 @@
 
 ### Owner-hosted beta preparation
 
+- Added owner-only `remote-preview ID SCOPE` for offline access checks. New OAuth proposals require manual review even when local preference capture is enabled.
+
 - Added an internal OAuth-protected MCP handler and offline SDK tests using in-memory TLS. The CLI opens no remote listener.
 - Added `rehearse DIR` and `verify DIR` for signed synthetic deployment records, artifact checks and a local timeline.
