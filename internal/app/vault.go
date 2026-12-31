@@ -192,6 +192,10 @@ func (v *Vault) audit(tx *sql.Tx, id, op, decision, versions string) error {
 func (v *Vault) Propose(token string, p domain.Proposal) (domain.Receipt, error) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
+	return v.propose(token, p)
+}
+
+func (v *Vault) propose(token string, p domain.Proposal) (domain.Receipt, error) {
 	var out domain.Receipt
 	e := v.write(func(tx *sql.Tx) error {
 		c, e := v.authorize(tx, token, "propose")
