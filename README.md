@@ -25,7 +25,11 @@ Expect `Inventory handoff, correction, lock and revocation verified` and `PASS`.
 
 At the owner prompt, use `home` to see capture status. For an existing writer A, `pause A` stops new submissions and approval of pending proposals across all its sessions. Recall permissions remain unchanged. Use `resume A` to return to manual review. See [capture controls](docs/OWNER.md#capture-controls).
 
-**Upgrade notice.** The first successful unlock migrates older vaults to schema 3 and turns off existing automatic preference rules. Review [rollback precautions](docs/RECOVERY.md) first. Use synthetic vaults only.
+## Import synthetic notes
+
+Follow the [historical notes walkthrough](docs/NOTES.md) to preview a private `.msnotes` file and confirm new records in an existing space. The adapter skips duplicates, conflicts and deleted source IDs. It never grants access. A portable restore loses this duplicate history.
+
+**Upgrade notice.** The first successful unlock migrates older vaults to schema 4. Upgrading from schema 1 or 2 turns off automatic preference rules. Schema 3 settings are preserved. Review [rollback precautions](docs/RECOVERY.md) first. Use synthetic vaults only.
 
 ## Host your own local vault
 

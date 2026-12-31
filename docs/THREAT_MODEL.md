@@ -36,3 +36,7 @@ The [signed rehearsal](LEDGER.md) assumes a trusted local directory and a fixed 
 ## M4 local capture
 
 The owner terminal controls capture. Each pause applies to one connection across its sessions. The vault serializes the change with submissions and approvals. A write completed before the pause remains stored. Paused attempts fail before persistence. Pending items can still be rejected. The pause has no effect on previously granted reads. Disconnect separately to stop those. A provider can queue new attempts after resume. No per-chat identity or provider-side controls are assumed. Capture state and changes appear as connection metadata. Review [ADR 0006](adr/0006-capture-pause.md) before changing this boundary.
+
+## M4 historical notes
+
+Treat file contents, timestamps and source revisions as untrusted. The owner chooses a stable, nonsensitive source label and destination space. Only the owner terminal opens local note files. Keep the file and its directory under owner control. The preview exposes counts, dates and destination metadata. It omits row text and IDs. Temporary input bytes are cleared where possible. Go strings and operating system caches can retain copies. Filesystem checks assume trusted local processes. The plaintext original is never removed automatically. Only encrypted private records and minimal references persist in the vault. See [ADR 0007](adr/0007-historical-notes.md) for replay and recovery limits.

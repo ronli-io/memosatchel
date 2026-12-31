@@ -43,6 +43,10 @@ Use one connection per source that needs independent controls. At the owner prom
 
 All sessions for the same connection share this setting. No per-chat exclusions are available. Clients can keep a cached tool list, hold their own copies or retry after resume. MemoSatchel cannot pause provider-side collection, remove prior disclosures or stop activity on another connection. Use `revoke` to disable recall as well. No background transcript capture is enabled.
 
+## Historical notes
+
+Use `ingest SPACE SOURCE /absolute/file.msnotes` in the owner terminal. Check the [fixture format and recovery limits](NOTES.md) before using `ingest-confirm`. To abandon the preview use `ingest-cancel`. The input file remains plaintext.
+
 ## Command reference
 
 Use single spaces between arguments. The final text or query may contain spaces. A name begins with an uppercase ASCII letter and has at most 32 characters using ASCII letters, digits and underscores. Choose distinct names even on case-sensitive disks. `EXPIRES` is a future Unix timestamp in seconds, or `0` for no expiry. Access stops at that timestamp.

@@ -4,6 +4,8 @@
 
 ### Extended pilot preparation
 
+- Added owner-only preview, cancellation and private import of versioned historical notes. Schema 4 tracks source IDs for duplicate detection and deletion suppression inside the original vault.
+
 - Added persistent per-connection pause and manual resume in the owner terminal. Pausing preserves recall and blocks pending approvals.
 - Added immediate confirmation for local automatic preference capture. Schema 3 resets existing rules to manual review on upgrade. Back up before unlocking an older vault.
 

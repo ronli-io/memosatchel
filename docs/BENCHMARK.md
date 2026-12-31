@@ -96,3 +96,16 @@ One SDK session took 6.851 ms to connect and list tools with synthetic discovery
 M3-06a rerun on the same configuration and fixture took 7.427 ms for setup. Over 200 measured recalls there were zero errors, with p50 0.630 ms, p95 0.798 ms and p99 0.951 ms. This measures the OAuth recall path only.
 
 M4-01 rerun with the same fixture and configuration measured 6.875 ms setup and 200 successful recalls with p50 0.631 ms, p95 0.813 ms and p99 0.861 ms. This is the active read path. The pause transition is covered separately by functional tests.
+
+## M4-02 • Historical notes • 2026-12-31
+
+On Apple M3 Pro, macOS arm64, Go 1.26.12 and SQLCipher 4.22.0, run from the repository root.
+
+```sh
+. scripts/env.sh
+go test -run '^$' -bench '^BenchmarkNotes500$' -benchtime=5x -benchmem ./internal/app
+```
+
+Five new 500-row batches averaged 26.24 ms per preview plus encrypted commit, 3,804,265 Go bytes and 65,743 Go allocations per batch. Zero errors. Each batch uses a new synthetic source in the same vault, short fixed facts, sequential item IDs and a fixed timestamp. File reads, user interaction, opening the vault and native memory are excluded.
+
+The console uses a rough planning allowance of 0.1 ms per input row rounded up to 10 ms, or zero if there is nothing to import. This estimates 50 ms for the fixture. Longer text, device load, file I/O and database size can change actual time. This is a mean over a small batch exercise, with no percentile or service target implied.
