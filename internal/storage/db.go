@@ -8,10 +8,11 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
-	"github.com/mattn/go-sqlite3"
 	"net/url"
 	"os"
 	"path/filepath"
+
+	"github.com/mattn/go-sqlite3"
 )
 
 type connector struct {
@@ -19,7 +20,8 @@ type connector struct {
 	d   *sqlite3.SQLiteDriver
 }
 
-func (c connector) Driver() driver.Driver                        { return c.d }
+func (c connector) Driver() driver.Driver { return c.d }
+
 func (c connector) Connect(context.Context) (driver.Conn, error) { return c.d.Open(c.dsn) }
 
 func Open(path string, key []byte, create bool) (*sql.DB, error) {
