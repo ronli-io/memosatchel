@@ -47,3 +47,16 @@ M0 and M1-01 through M1-07 implemented on macOS. See [case evidence](STATUS.md) 
 | M2-10 · delivery | Relocate an offline macOS build. Exercise the real encrypted workload and report deviations. |
 
 See [the handoff](STATUS.md) for evidence, environment limits and next work. Remote authorization remains M3.
+
+## M3 • Owner-hosted beta acceptance matrix
+
+| Case | Gate |
+| --- | --- |
+| M3-01 · R9 | Verify pinned issuer, client, subject, resource, expiry and scopes. Bind a single owner-selected connection and recheck live rights. |
+| M3-02 · R9 | Exercise stateless MCP discovery and tools over HTTPS with bounded requests, no owner routes and sanitized errors. |
+| M3-03 · R3, R6, R9 | Exercise SDK discovery, authorization code with S256 PKCE, encrypted recall, withdrawal and revocation offline. Measure local cost. |
+| M3-04 · §10 | Verify signed fixture manifests, evidence and artifact digests. Block unsigned or substituted bytes and record the reason. |
+| M3-05 · §10 | Rehearse publication gates, failed and partial attempts, rollback, mismatch and stale inventory in a verifiable timeline. |
+| M3-06 · live gates | Obtain human security review. Verify real owner-hosted setup, consent, scope preview, disconnect, independent always-on operation, provider clients, outbound isolation and all operational §10 requirements. |
+
+M3-01 through M3-05 are synthetic prerequisites. Keep the beta closed while M3-06 is outstanding. Follow [the handoff](STATUS.md) and [ADR 0004](adr/0004-remote-boundary.md).

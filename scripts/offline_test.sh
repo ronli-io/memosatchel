@@ -21,5 +21,9 @@ with tempfile.TemporaryDirectory(prefix="ms-offline-") as tmp:
                             cwd=tmp, env=env, check=True, capture_output=True)
     if b"Synthetic" not in result.stdout or result.stderr:
         raise SystemExit("invalid offline history")
-    print("Relocated package passed the isolated history smoke test.")
+    ledger = Path(tmp) / "ledger"
+    for command in ("rehearse", "verify"):
+        subprocess.run([relocated / "memosatchel", command, ledger],
+                       cwd=tmp, env=env, check=True)
+    print("Relocated package passed history and signed rehearsal checks.")
 PY

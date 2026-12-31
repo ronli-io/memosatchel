@@ -288,3 +288,15 @@ func TestRestoreRequiresKey(t *testing.T) {
 		t.Fatal("missing key must reject before opening files")
 	}
 }
+
+func TestOfflineRehearsal(t *testing.T) {
+	dir := t.TempDir() + "/timeline"
+	for _, tc := range []struct {
+		op string
+		ok bool
+	}{{"verify", false}, {"rehearse", true}, {"verify", true}, {"rehearse", false}} {
+		if (run(t.Context(), []string{tc.op, dir}) == nil) != tc.ok {
+			t.Fatalf("unexpected %s result", tc.op)
+		}
+	}
+}

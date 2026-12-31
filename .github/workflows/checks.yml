@@ -21,11 +21,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA-256 repositories
         with:
           persist-credentials: false
-      - run: brew install sqlcipher gitleaks
+      - run: brew install go sqlcipher gitleaks
       - run: gitleaks dir --redact --no-banner .
       - name: Verify local build and synthetic integration
         run: |
           . scripts/env.sh
+          go version
           go mod download
           go mod verify
           go mod tidy -diff

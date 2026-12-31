@@ -12,3 +12,7 @@ M1 must use clearly labeled fixture data. Build provenance alone cannot establis
 ## Local M1 exercise
 
 Run `bin/memosatchel history > bin/history.html`. The static snapshot uses a closed CSV fixture, separate observed and intended versions, and fragment links. Regenerate to reevaluate the ten-minute observation window. This demo has no signing keys, deployment integration, background refresh or network reporting.
+
+## M3 signed rehearsal
+
+Follow [the offline exercise](LEDGER.md) to create and verify a signed synthetic timeline. The exercise tests promotion failures, emergency retention, reconciliation and observer freshness. Public hosting, independent evidence and monitoring remain open.

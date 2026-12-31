@@ -9,6 +9,7 @@ import (
 
 	"github.com/ronli-io/memosatchel/internal/app"
 	"github.com/ronli-io/memosatchel/internal/history"
+	"github.com/ronli-io/memosatchel/internal/ledger"
 	"github.com/ronli-io/memosatchel/internal/mcp"
 	"github.com/ronli-io/memosatchel/internal/measure"
 	"github.com/ronli-io/memosatchel/internal/owner"
@@ -45,6 +46,10 @@ func run(ctx context.Context, args []string) error {
 			return e
 		}
 		switch args[0] {
+		case "rehearse":
+			return ledger.Rehearse(dir)
+		case "verify":
+			return ledger.Verify(dir)
 		case "init":
 			return owner.Init(dir)
 		case "owner":
