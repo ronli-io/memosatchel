@@ -1,0 +1,16 @@
+CREATE TABLE spaces(name TEXT PRIMARY KEY);
+INSERT INTO spaces VALUES ('Personal'),('Inventory'),('Other');
+ALTER TABLE records ADD COLUMN kind TEXT NOT NULL DEFAULT 'fact';
+ALTER TABLE records ADD COLUMN fact_key TEXT NOT NULL DEFAULT '';
+ALTER TABLE records ADD COLUMN expires INTEGER NOT NULL DEFAULT 0;
+CREATE UNIQUE INDEX unique_fact ON records(space,fact_key) WHERE fact_key<>'';
+CREATE INDEX recall_scope ON records(id,space,current,expires);
+ALTER TABLE revisions ADD COLUMN source TEXT NOT NULL DEFAULT 'legacy';
+ALTER TABLE connections ADD COLUMN auto INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE proposals ADD COLUMN record_id TEXT NOT NULL DEFAULT '';
+DELETE FROM proposals WHERE state!='pending';
+ALTER TABLE grants ADD COLUMN labels TEXT NOT NULL DEFAULT '';
+CREATE TABLE shares(id TEXT, rev INTEGER, recipient TEXT, body TEXT, labels TEXT, at INTEGER);
+INSERT INTO shares SELECT id,rev,recipient,body,labels,0 FROM grants;
+CREATE INDEX events_time ON events(at);
+PRAGMA user_version=2;

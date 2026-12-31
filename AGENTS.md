@@ -28,3 +28,7 @@ Never print private payloads or tokens. Default to locked and denied. Do not add
 ## Finish
 
 Update README for observable behavior, docs/STATUS.md for handoff and CHANGELOG for visible changes. Report changes, acceptance cases, executed checks, delegation and review outcomes, unresolved risks and the next task. Give concise evidence without private reasoning, raw agent transcripts or sensitive logs. Never claim deployed, compatible, audited or measured status without evidence.
+
+## Local build after M1
+
+On macOS source `scripts/env.sh` from the root before Go commands. Run the full two-process test with local Unix sockets available. Keychain tests require an explicit opt-in on an isolated account. Never use a real vault. See docs/STATUS.md for the next milestone and checks.

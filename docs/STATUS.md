@@ -1,8 +1,96 @@
-# Development handoff
+# Development handoff • 2026-12-31
 
-- Baseline 1.0 · Pre-alpha. Documentation and starter checks only.
-- Application acceptance cases completed — none. Client compatibility and performance unverified.
-- Check from repository root with Python 3.10+ using `python3 scripts/check_repo.py`.
-- Next action — follow CODEX_START_HERE.md, begin M0, then establish a failing M1-01 test and delegate the policy and adapter cases.
-- Open risks — encrypted FTS portability, key recovery, remote provider eligibility and managed confidentiality.
-- Independent code review pending. No service has been deployed.
+**M2 local alpha verified for the synthetic macOS target.** Last case M2-10. No publishing, deployment or vendor compatibility claim. Start M3 by documenting the proposed remote authentication boundary and writing a failing offline adapter test for a wrong-audience credential. Keep the public listener disabled until the remote trust model and authorization design have human review.
+
+## Current evidence
+
+| Case | Local verification |
+| --- | --- |
+| M2-01, M2-08 | TestRecovery, TestNoImportedAuthority, TestFileCommands and TestKeychainRecovery verify age and plaintext round trips, new IDs, history, source, dates, denied old token, no connections, malformed and truncated input, unrelated key, no overwrite and private files. TestRestoreRequiresKey guards against plaintext fallback. |
+| M2-02, M2-03 | TestConnectionSetup, TestRecordsAndRemoval, TestMigration, TestLocalCommands and the M1 lifecycle cases cover typed records, project keys, per-space scopes, exact shares and expiry. |
+| M2-04 | TestStage, TestCaptureRulesAndBatch and TestPlannerLifecycle exercise preview, owner editing, rejection, atomic rollback, safe opt-in capture and edit grants. MCP tests check strict inputs and redacted responses. |
+| M2-05 | TestRetrieval100 scored 93/100 top five with zero forbidden results. Scope and ranking tests cover pins, labels and stale postings. |
+| M2-06, M2-07 | TestLockDuringRead, TestRestartAndConcurrentCorrection, TestIndexDeletionMode and TestRecordsAndRemoval cover lock serialization, stale writers, index deletion, content removal and 30-day pruning. Terminal activity pages and share inspection live in internal/app and internal/owner. |
+| M2-09 | TestDemo and TestPlannerLifecycle use actual MCP client and server subprocesses. Creation, approval, edit, deletion, revocation and offline state passed. |
+| M2-10 | The private macOS package relocated under an empty home and system-only PATH. The packaged benchmark had 20,000 measured calls and zero errors. See [measurements](BENCHMARK.md). |
+
+Supported test client on 2026-12-31 was the official Go MCP SDK v1.9.1 over local stdio with file-bound bearer credentials. No plan, region, cloud service or vendor application participated. No separate physical Mac, enforced network isolation, Linux port, real clipboard write, hosted CI, vendor client or human security review was tested. Use synthetic data. Human governance review remains pending before publication.
+
+## Continuation
+
+- Follow [ADR 0003](adr/0003-local-alpha.md), [owner workflow](OWNER.md), [recovery](RECOVERY.md) and [offline packaging](OFFLINE.md). Persistent init has no connections. The M1 A/B/C seed remains for internal test fixtures. The first unlock migrates schema 1 to 2.
+- Separate agents implemented local policy and console, search and evaluation, and MCP fake contracts, process smoke and packaging. The lead integrated schema, record lifecycle, review, recovery, security checks and evidence. A separate read-only reviewer signed off after rechecking the fixes. No production credentials or real memories were used.
+- Red tests exposed missing features, ambiguous tool arguments, unsafe restore routing, imported runtime IDs, preference overreach, retained FTS postings and legacy history that could be exported but failed import. The fixes include separate recovery entry points, a shared snapshot validator, fresh IDs, a narrow preference list and secure deletion. The first module scan flagged three unused x/crypto paths. Pinning v0.59.0 cleared the scan. The first benchmark session lost its final output during a session change. Complete replacement runs are recorded.
+- Follow-up risks include same-user access, partial credential screening, 64 MiB logical snapshots, old user-managed copies, ad hoc signatures without publisher authentication and remaining keyword misses. Native linking warns about duplicate SQLCipher flags. Private bundle relocation invalidates and replaces local ad hoc signatures as expected. The synthetic result is close to the latency budget.
+
+## M2 verification commands
+
+A clean local clone at 5047e72 with a fresh build cache and the existing module cache passed the following build, offline smoke, normal, race, Keychain, retrieval and security checks. The fully packaged workload ran separately as described in the benchmark document.
+
+macOS 27.3 arm64, Apple clang 21.0.0, Python 3.15.3, Go 1.26.12, SQLCipher 4.22.0, OpenSSL 4.1.1, age 1.4.0, MCP SDK 1.9.1, go-sqlite3 1.14.55, Gitleaks 8.30.1. The normal suites skip the Keychain-only cases. Run the explicit opt-in on isolated synthetic accounts. Local Unix socket permission is required.
+
+```sh
+. scripts/env.sh
+python3 scripts/check_repo.py
+go mod download
+go mod verify
+go mod tidy -diff
+gofmt -l cmd internal
+go vet ./...
+go test -count=1 ./...
+MEMOSATCHEL_TEST_KEYCHAIN=1 go test -count=1 -v ./internal/owner
+go test -race -count=1 ./...
+go test -count=1 -v -run TestRetrieval100 ./internal/app
+go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+gitleaks dir --redact --no-banner .
+go build -o bin/memosatchel ./cmd/memosatchel
+bash scripts/offline_test.sh
+git diff --check
+```
+
+## M0 and M1 historical evidence
+
+| Case | Verification |
+| --- | --- |
+| M0 | Origin github.com/ronli-io/memosatchel, single Go module, [runtime ADR](adr/0002-runtime.md), [licenses](../THIRD_PARTY.md), macOS CI definition, native Keychain create/load/delete and duplicate rejection |
+| M1-01 · R1 | internal/storage TestEncryptedFTS checks wrong key, restart, FTS5, database and live rollback journal for a marker. internal/owner TestLocalInstallation reopens Keychain-backed data locked. TestDemo requires silent client and bridge stderr. |
+| M1-02 · R4 | cmd/memosatchel TestDemo launches two actual SDK client processes and two stdio servers. Discovery and proposal scope, retries, conflicts and pending isolation passed. TestLifecycle checks the original receipt after approval. |
+| M1-03 · R2–R5 | TestDemo checks exact short wording and hidden pricing. internal/app TestOtherProjectAndAudit verifies a second project, no cross-space grant, empty results without truncation and content-free event metadata. |
+| M1-04 · R6 | TestLifecycle exercises stale edits, orphaned wording under a current ID, reapproval, deterministic expiry and revocation. TestRestartAndConcurrentCorrection requires one winner. TestDemo checks lock and revoke on live sessions. |
+| M1-05 · R7–R9 | TestLifecycle compares preview with fake clipboard bytes and denies stale copy and revoked preview. TestOwnerCommands checks command handling and preview clearing. |
+| M1-06 | internal/history TestSnapshot and TestRejectBeforeRendering exercise synthetic outcomes, rollback references, stale and unknown states, schema rejection and offline output. |
+| M1-07 | [Raw measurements](BENCHMARK.md) show zero errors. Eight-worker recall p50 was 10.936 ms, above the 10 ms target. Hardware exceeded reference specifications. |
+
+## M1 verification archive
+
+macOS 27.3 arm64, Apple clang 21.0.0, Python 3.15.3, Go bootstrap 1.24.5, selected toolchain 1.26.12, SQLCipher 4.22.0, OpenSSL 4.1.1, SDK v1.9.1, driver v1.14.55, Gitleaks 8.30.1. Build configuration in scripts/env.sh. Executed successfully from the root with local socket access.
+
+```sh
+. scripts/env.sh
+python3 scripts/check_repo.py
+go mod download
+go mod verify
+go mod tidy -diff
+gofmt -l cmd internal
+go vet ./...
+go test -count=1 ./...
+MEMOSATCHEL_TEST_KEYCHAIN=1 go test -count=1 ./...
+go test -race -count=1 ./...
+go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+gitleaks dir --redact --no-banner .
+go build -o bin/memosatchel ./cmd/memosatchel
+go test -count=1 -v -run '^TestDemo$' ./cmd/memosatchel
+MEMOSATCHEL_TEST_KEYCHAIN=1 go test -count=1 ./internal/owner
+bin/memosatchel history > bin/history.html
+bin/memosatchel bench
+git diff --check
+```
+
+All eight packages passed. Keychain tests opt in separately from the race run. A clean local clone at 50a8044 with empty Go module and build caches passed dependency download, verification, build, TestDemo, opt-in owner tests, repository check, full normal suite and stale history output. System packages were already installed. The runtime demo requires no vendor network service. Hosted CI, Linux, air-gapped installation, OS clipboard delivery, external assistant compatibility, network enforcement, crash dumps and production deployment were not tested.
+
+## M1 failure and review record
+
+- Initial offline check lacked the workflow. Recovered the baseline dotfiles from the handoff and extended them. Original tracked handoff and Finder metadata were left intact. Use current files for decisions.
+- Sandbox restrictions blocked Git writes, Go downloads/cache and Unix socket binding. Reran authorized work with appropriate access. Early red tests lacked implementations. A late SQLCipher key hook failed restart. Opening with the key fixed it. Enforcing 0700 rejected a permissive test directory. The fixture now sets its mode. Client cleanup originally raced test context cancellation. Shutdown now precedes cancellation.
+- First scanner run overlapped a CLI edit and failed package loading. Rerun found only a Windows module advisory GO-2026-5024. Updated x/sys to v0.44.0 and rescanned cleanly. Native linker warns about duplicate -lsqlcipher flags. Real cipher and marker tests passed.
+- Separate agents implemented domain/history, MCP/Keychain and benchmark/QA documentation. Lead integrated persistence, CLI, fixture, process tests and CI. Independent read-only review reproduced receipt disclosure, stale FTS wording and missing token ignores. Added regression checks, bound results to authoritative grant wording, returned immutable receipts and guarded tracked files. Reviewer rechecked and signed off on d9edb19 and public documentation. Human governance review remains required before publishing.

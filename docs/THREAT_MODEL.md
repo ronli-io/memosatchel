@@ -10,3 +10,17 @@
 | Imported conversation to inference | Secrets, stale data or malicious instructions | Opt in per source, screen locally and isolate proposed changes from grants. |
 
 An unrestricted agent running as the owner, a compromised unlocked machine and a malicious binary can exceed these controls. Require isolation for untrusted tools. Review this model when adding a new trust boundary.
+
+## M1 limitations
+
+The OS account and foreground terminal authenticate the owner. The Keychain service is com.memosatchel.vault.v1. Bearer files in the 0700 directory are plaintext and usable by any software with the same access. Separate clients exercise credential scopes, without sandboxing the host apps. Owner review displays quoted untrusted proposal text on the terminal. Terminal history, clipboard sync, crash dumps, swap, native libraries and memory remnants are outside the marker tests. Closing handles does not guarantee erasure of Go strings or native buffers.
+
+Access is serialized at the vault transaction. A response authorized before a lock or revoke can still arrive afterwards. A new call must pass live checks. Grant wording is authoritative. FTS rows must agree with the live grant, space and revision before selection. Encrypted activity metadata includes identifiers. The M2 controls below supersede M1 retention and deletion behavior.
+
+## M2 changes
+
+New vaults and restores start without connections. A scoped credential can still be copied by software with access to the same account. Validate names and file permissions, confirm credential identity during discovery and check live authority on each request. A writer can target an edit only while it has a current visible grant. Recheck this at approval. Input screening rejects some common credentials but cannot classify every secret. The opt-in preference rule accepts only named literal choices and creates no grants.
+
+Recovery identities and explicitly requested JSON exports are plaintext secrets. Restrict their storage, keep the recovery identity separate and use trusted media. The encrypted file is authenticated during recovery. Possession of a recipient public key does not establish authorship. Imported records get new IDs, no permissions and no automatic capture rules. Review every item before sharing. See [recovery](RECOVERY.md).
+
+Deletion removes linked records, revisions, proposals, disclosure history, grants and index entries. SQLite and FTS secure deletion are enabled. Activity retains content-free metadata for 30 days, pruned on successful transactions. Neither physical storage erasure nor removal from previously copied snapshots, OS logs, terminal scrollback, clips or model histories is guaranteed. Prior M1 limitations around local account trust still apply.

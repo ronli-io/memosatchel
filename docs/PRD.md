@@ -209,3 +209,9 @@ Evaluate confidential execution using [remote attestation](https://docs.aws.amaz
 
 Test that modified workloads, stale evidence, debug mode and unexpected recipients cannot obtain vault keys. Verify how an ordinary third-party MCP client can reach the verified endpoint without trusting a plaintext proxy. If this cannot be demonstrated, label the managed route experimental and retain the owner-hosted alternative. Cloud assistants can read all returned text regardless of hosting.
 
+
+## Implementation trace • 2026-12-31
+
+The [M1 evidence matrix](STATUS.md) maps R1–R9 to specific demonstration cases. [Measured local latency](BENCHMARK.md) covers the mixed synthetic workload in §7. The pilot, release requirements, retrieval evaluation and provider paths remain future gates.
+
+The [M2 matrix](PLAN.md#m2--local-acceptance-matrix) traces local R1–R9 and installation evidence. The measured client is the Go SDK. External providers, deployment transparency enforcement and managed confidentiality remain separate gates.

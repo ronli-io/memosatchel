@@ -1,0 +1,39 @@
+name: Repository checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA-256 repositories
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_repo.py
+  local:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      GOTOOLCHAIN: go1.26.12
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA-256 repositories
+        with:
+          persist-credentials: false
+      - run: brew install sqlcipher gitleaks
+      - run: gitleaks dir --redact --no-banner .
+      - name: Verify local build and synthetic integration
+        run: |
+          . scripts/env.sh
+          go mod download
+          go mod verify
+          go mod tidy -diff
+          test -z "$(gofmt -l cmd internal)"
+          go vet ./...
+          go test -count=1 ./...
+          go test -race -count=1 ./...
+          go build -o bin/memosatchel ./cmd/memosatchel
+          bash scripts/offline_test.sh
+          bin/memosatchel history > bin/history.html
+          go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
