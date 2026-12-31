@@ -109,3 +109,12 @@ go test -run '^$' -bench '^BenchmarkNotes500$' -benchtime=5x -benchmem ./interna
 Five new 500-row batches averaged 26.24 ms per preview plus encrypted commit, 3,804,265 Go bytes and 65,743 Go allocations per batch. Zero errors. Each batch uses a new synthetic source in the same vault, short fixed facts, sequential item IDs and a fixed timestamp. File reads, user interaction, opening the vault and native memory are excluded.
 
 The console uses a rough planning allowance of 0.1 ms per input row rounded up to 10 ms, or zero if there is nothing to import. This estimates 50 ms for the fixture. Longer text, device load, file I/O and database size can change actual time. This is a mean over a small batch exercise, with no percentile or service target implied.
+
+## M4-03 • Manual rescan • 2026-12-31
+
+```sh
+. scripts/env.sh
+go test -run TestRescan -bench '^Benchmark(Rescan|Notes)500$' -benchtime=5x -benchmem ./internal/app
+```
+
+Apple M3 Pro, macOS arm64, Go 1.26.12, SQLCipher 4.22.0. Five 500-item batches per case, zero errors. New items averaged 30.65 ms per batch. Consecutive updates averaged 31.61 ms per batch, 4,828,747 Go bytes and 89,148 Go allocations. The rescan benchmark seeds 500 numbered facts and one reader with no active grants. Each timed iteration generates the next synthetic file in memory, previews, reparses and commits all 500 updates and the checkpoint. The new-item benchmark reuses its input bytes. These are local means. File I/O, user interaction, active grant fan-out and network sync were excluded.

@@ -30,3 +30,5 @@ For M3 follow [ADR 0004](docs/adr/0004-remote-boundary.md) through internal/remo
 For M4-01 read [ADR 0006](docs/adr/0006-capture-pause.md). Check internal/app/migrate.go for schema 3, internal/domain/policy.go for capture permissions and internal/owner for confirmation. The first successful upgrade resets local automatic capture. See [recovery precautions](docs/RECOVERY.md).
 
 For M4-02 see [ADR 0007](docs/adr/0007-historical-notes.md) and [the fixture guide](docs/NOTES.md). Follow internal/owner/notes.go through internal/domain/notes.go and internal/app/notes.go. Schema 4 source mappings are vault-local and excluded from portable snapshots.
+
+M4-03 uses [ADR 0008](docs/adr/0008-note-checkpoints.md). Follow internal/domain/rescan.go, internal/app/notes.go and internal/app/checkpoint.go for the schema 5 rescan policy. Checkpoints describe confirmed writes only.

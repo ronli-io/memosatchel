@@ -4,6 +4,8 @@
 
 ### Extended pilot preparation
 
+- Added manual Notes v1 rescans, checkpoint status and confirmed deletion marker removal. Schema 5 keeps source and local revisions separate. Accepted updates clear previous sharing grants.
+
 - Added owner-only preview, cancellation and private import of versioned historical notes. Schema 4 tracks source IDs for duplicate detection and deletion suppression inside the original vault.
 
 - Added persistent per-connection pause and manual resume in the owner terminal. Pausing preserves recall and blocks pending approvals.

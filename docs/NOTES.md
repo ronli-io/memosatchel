@@ -1,6 +1,6 @@
 # Import historical notes
 
-M4-02 accepts one synthetic structured format. Use a private local terminal, a temporary vault and synthetic notes. This is a one-time import into an existing space. It creates no grants or background connection. It cannot read a provider account or capture transcripts. For whole-vault recovery use [recovery](RECOVERY.md).
+M4-02 accepts one synthetic structured format. Use a private local terminal, a temporary vault and synthetic notes. Each import or rescan runs once in an existing space. It creates no grants or background connection. It cannot read a provider account or capture transcripts. For whole-vault recovery use [recovery](RECOVERY.md).
 
 ## Try the fixture
 
@@ -38,8 +38,36 @@ Repeat the preview. Expect two duplicates and no confirmation prompt. A rejected
 - Each row has a stable ID (1–64 ASCII letters, digits, underscores or hyphens), source revision (1–2147483647, no leading zeros), UTC timestamp in whole seconds like `2026-01-01T10:00:00Z`, kind (`fact`, `preference`, `decision` or `handoff`) and nonblank text of at most 2,000 characters. Control characters and detected credential patterns are rejected. Screening is incomplete. Never use real secrets.
 - Choose an existing space and a stable source label following the [owner naming rules](OWNER.md). The destination and source label come from the owner. The file cannot set permissions or choose vault record IDs. Dates and kinds are unverified claims.
 
-## Repeat imports and limits
+## Rescan the same source
 
-Identity is scoped to the same vault, space, source label and item ID. Names are case-sensitive. Different source labels or different destination spaces create independent records. An exact repeat of the original row counts as a duplicate even after an owner correction. Changed content, kind, timestamp or revision counts as a conflict. A deleted record leaves a minimal suppression marker to prevent reimport. No content is kept in that marker. Clearing suppression and incremental updates remain future work.
+After the example above, edit the file outside MemoSatchel. Keep both IDs. Change the second field of `dispatch-1` from `1` to `2` and update its wording. Run the same preview again. Expect one update and one duplicate. Read the input privately before confirming. The preview shows aggregate counts only.
 
-Portable snapshots preserve the records with source `historical` and their dates. They omit the import ledger, including suppression markers. Reimport into a recovered vault can therefore duplicate or restore previously deleted material. Check the [upgrade and recovery precautions](RECOVERY.md). See [measurements](BENCHMARK.md) for the estimate assumptions.
+```text
+ingest Inventory Notebook /absolute/path/example.msnotes
+ingest-confirm
+sync-status Inventory Notebook
+```
+
+**Updating a note clears every previous sharing grant and search entry for that record.** Check the result in `home` and `inspect RECORD`. Share again only after reviewing the new wording. Earlier revisions stay in private history. Another exact rescan should have no eligible writes.
+
+Identity uses the vault, space, source label and item ID. Case matters. A different label or destination creates independent records. A new ID can start at any valid revision. For an existing ID the source revision determines ordering, regardless of the supplied timestamp.
+
+| Preview count | Meaning |
+| --- | --- |
+| `updates` | Immediate successor with the same kind and no intervening local edit. Even unchanged wording at a new revision withdraws prior grants. |
+| `duplicates` | Exact repeat of the last imported version, including after local correction. |
+| `conflicts` | Changed payload at the same revision, changed kind at a newer revision, or local edits that a newer row would overwrite. |
+| `stale` | Older than the last imported source revision. |
+| `gaps` | A newer revision skips one or more versions. Supply the intervening versions in order, one file per step. |
+| `suppressed` | The owner deleted this source item. It stays deleted. |
+| `missing` | Previously tracked live items absent from the valid rows. A malformed row may also count as rejected. This count is separate from the row total. Omission never deletes anything. |
+
+Only confirmed new rows and updates change records. Skipped rows do not hold back eligible items. The checkpoint advances once per committed batch, even for a partial import. It records the last successful write time, counts and local generation. The skipped count excludes duplicates and missing items. A cancelled, failed or duplicate-only scan leaves it unchanged. A checkpoint does not establish that a source is complete. There is no background connection.
+
+Schema 4 imports retain their IDs and revision history. The missing count only covers items added or updated after upgrading to schema 5. Earlier rows have no stored source grouping.
+
+## Allow a deleted note to return
+
+Deletion keeps a minimal marker without the original text. Only if you intend to allow reimport, enter `forget-suppression Inventory Notebook dispatch-1` using the **source item ID**. Type `forget-confirm` as the very next command. This clears only a deleted item's marker. It cannot remove a live mapping. No record returns until another confirmed import.
+
+Portable snapshots preserve the records with source `historical` and their dates. They omit the import ledger, including checkpoints and suppression markers. Reimport into a recovered vault can therefore duplicate or restore previously deleted material. Check the [upgrade and recovery precautions](RECOVERY.md). See [measurements](BENCHMARK.md) for the estimate assumptions.

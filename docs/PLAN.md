@@ -76,4 +76,4 @@ Independent local work can proceed while M3-06 remains gated. No live pilot or h
 | M4-06 · Retrieval | Evaluate hybrid recall against authorized fixtures, leakage tests and the local latency budget. |
 | M4-07 · Pilot | Run the consent-based study only after applicable human review, with provider limitations and withdrawal recorded. |
 
-M4-02 uses [Notes v1](NOTES.md). The local adapter preserves original facts and source dates. Newer source revisions count as conflicts until M4-03.
+M4-02 uses [Notes v1](NOTES.md). The local adapter preserves original facts and source dates. M4-03 adds [manual rescans](NOTES.md#rescan-the-same-source), accepting consecutive revisions without overwriting local corrections.

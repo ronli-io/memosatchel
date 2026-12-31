@@ -40,3 +40,7 @@ The owner terminal controls capture. Each pause applies to one connection across
 ## M4 historical notes
 
 Treat file contents, timestamps and source revisions as untrusted. The owner chooses a stable, nonsensitive source label and destination space. Only the owner terminal opens local note files. Keep the file and its directory under owner control. The preview exposes counts, dates and destination metadata. It omits row text and IDs. Temporary input bytes are cleared where possible. Go strings and operating system caches can retain copies. Filesystem checks assume trusted local processes. The plaintext original is never removed automatically. Only encrypted private records and minimal references persist in the vault. See [ADR 0007](adr/0007-historical-notes.md) for replay and recovery limits.
+
+## M4 rescan controls
+
+The owner chooses the same space and source label for each rescan. A file can claim any ID or source revision. Check it before confirming because eligible revisions withdraw grants. Missing rows cannot erase records. Checkpoints contain aggregate counts and an encrypted source reference that allows correlation inside the vault. Predictable identifiers can be guessed by someone with database access. Never publish these references. Clearing a suppression marker requires a separate owner confirmation and allows a later reimport. Previously returned copies remain outside the vault.

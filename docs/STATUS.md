@@ -1,4 +1,18 @@
-# Development handoff • 2026-12-31
+# Development handoff • 2027-01-01
+
+**M4-03 implemented locally on feat/notes-rescan** from 3438730. [PR #3](https://github.com/ronli-io/memosatchel/pull/3) still needs independent human authorization review. Local M4 branches build on that pending work. No hosted checks for M4, provider access or deployment.
+
+## M4-03 • Owner-confirmed incremental rescans
+
+Read the [rescan guide](NOTES.md#rescan-the-same-source), [migration notes](RECOVERY.md) and [ADR 0008](adr/0008-note-checkpoints.md). Accepted revisions invalidate grants. Manual scans leave owner edits intact. Missing counts cover schema 5 additions and updates only. Restore excludes source mappings, checkpoints and suppression markers.
+
+Separate agents implemented the revision policy and fake MCP denials. The lead integrated schema 5, checkpoint writes, suppression management and console commands. Initial tests failed on missing checkpoint methods and status commands. TestRescanAtomic forces a checkpoint failure after a revision change, verifies rollback including grants, then retries. TestRescanUpgrade and TestNotesRescan cover migration, restart, duplicates, cancellation and explicit reset. Independent review found no blocker. It prompted a regression test and coverage warning in preview and status for legacy records.
+
+Go 1.26.12 and SQLCipher 4.22.0, macOS arm64. Module verification, tidy diff, gofmt, vet, normal and race suites for ten packages, real encrypted subprocess integration, relocated package, govulncheck 1.11.0, Gitleaks, repository and diff checks passed. Reuse the M2 commands below. Keychain opt-in skipped. Native linker and relocation warnings persist. See [500-row measurements](BENCHMARK.md).
+
+Next independent case is M4-04. Start with a failing acceptance test that a notes import without separate archive opt-in stores no transcript or raw file. Define archive retention, independent retrieval permissions and deletion behavior before adding storage. Keep M3-06 gated.
+
+## Prior M4-02 status
 
 **M4-02 implemented locally on feat/historical-notes** based on M4-01 at 112258c. PR #3 still requires independent human review. Keep both pilot cases separate from the pending authorization PR. No live provider or deployment enabled.
 
@@ -10,7 +24,7 @@ Separate agents implemented the bounded parser and fake MCP contracts. The lead 
 
 Go 1.26.12, SQLCipher 4.22.0 on macOS arm64. Repository checks, formatting, module verification, tidy diff, vet, normal and race suites across ten packages, real encrypted and subprocess integration, offline relocation, govulncheck 1.11.0, Gitleaks and diff checks passed. Reuse M2 commands below. Keychain opt-in skipped. Native linker and relocation warnings persist. No hosted M4 run. TestNotesPrivate, TestNotesUpgrade, TestIngest and TestIngestOwnerBoundary cover key paths.
 
-Next independent case is M4-03. Start with a failing rescan test for a newer revision of an existing source ID. Preserve owner corrections, suppress deleted sources and advance checkpoints only after successful transactions. Keep live M3-06 gated.
+Original M4-03 handoff. Start with a failing rescan test for a newer revision of an existing source ID. Preserve owner corrections, suppress deleted sources and advance checkpoints only after successful transactions. Keep live M3-06 gated.
 
 ## Prior M4-01 status
 

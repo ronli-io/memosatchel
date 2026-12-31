@@ -45,7 +45,7 @@ All sessions for the same connection share this setting. No per-chat exclusions 
 
 ## Historical notes
 
-Use `ingest SPACE SOURCE /absolute/file.msnotes` in the owner terminal. Check the [fixture format and recovery limits](NOTES.md) before using `ingest-confirm`. To abandon the preview use `ingest-cancel`. The input file remains plaintext.
+Use `ingest SPACE SOURCE /absolute/file.msnotes` in the owner terminal. Check the [fixture format and recovery limits](NOTES.md) before using `ingest-confirm`. To abandon the preview use `ingest-cancel`. The input file remains plaintext. A confirmed update clears prior grants. Use `sync-status SPACE SOURCE` for the last committed batch. For intentionally clearing a deleted item marker, see [rescan controls](NOTES.md#allow-a-deleted-note-to-return).
 
 ## Command reference
 
