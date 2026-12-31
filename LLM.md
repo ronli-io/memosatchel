@@ -1,0 +1,22 @@
+# Portable project context
+
+For any coding assistant that can read files. Load this explicitly when your tool does not auto-discover repository instructions. Follow AGENTS.md. This file is a navigation aid and does not duplicate product policy.
+
+## Mental model
+
+An owner controls a vault. A connection authenticates a recipient. A space groups records. A proposal has no read authority. Approval creates a current revision. A grant permits one recipient to retrieve approved wording for a particular revision. A correction invalidates prior grants. Deletion removes content from every derived index. A copied brief leaves owner control.
+
+## Where to look
+
+| Need | Read |
+| --- | --- |
+| Current state, commands and next task | docs/STATUS.md and docs/PLAN.md |
+| Product rules and tool schema | docs/PRD.md sections 4–6 and 9 |
+| Speed and delivery evidence | docs/PRD.md sections 7–8 |
+| Security or publishing | SECURITY.md, docs/THREAT_MODEL.md and docs/TRANSPARENCY.md |
+| Design tradeoffs | docs/adr/0001-local-first.md |
+| Initial implementation | CODEX_START_HERE.md |
+
+## Handoff format
+
+Record the milestone, last verified case, affected paths, commands with outcomes, unresolved risks, independent review state and one precise next action in docs/STATUS.md. Use stable IDs from docs/PLAN.md. Never rely on previous chat history. Keep secrets, machine-specific paths and private reasoning out of the repository.

@@ -1,0 +1,28 @@
+# Delivery and acceptance plan
+
+## M0 • Foundation
+
+Check toolchain and OS key store support. Choose a maintained MCP SDK and SQLCipher driver with FTS5. Pin versions. Document OS packages, compatibility, licenses and build flags. Derive Go module path from the actual remote. If none exists use an explicit local development module path and document the rename. Keep one module. Proposed paths are cmd/memosatchel, internal/domain, internal/app, internal/storage, internal/mcp and internal/owner. Extend CI to cover Go before merging code.
+
+## M1 • First local demonstration
+
+Use a temporary directory, a synthetic Inventory space and two actual stdio client processes A and B. Give A proposal rights and B read access only. The owner has a separate local admin channel. Run cases in isolation with a deterministic clock where needed.
+
+| Case | Required result |
+| --- | --- |
+| M1-01 • R1 | Create, unlock and restart a real encrypted vault. Restart is locked. Wrong key fails. Verify encrypted full-text search and inspect database, journals and logs for a synthetic marker. |
+| M1-02 • R4 | A proposes an atomic transfer rule. Retry returns the same proposal. Changed payload under the same key conflicts. B cannot propose or see pending content. |
+| M1-03 • R2–R5 | Owner approves private text with a shorter version for B. B finds only the short version. Search for private pricing and a second project's matching keyword returns no hidden results or counts. |
+| M1-04 • R6 | A correction invalidates the previous grant. Reapproval reveals only the new wording. Stale edits conflict. Expiry and revocation affect the next request. |
+| M1-05 • R7–R9 | Before revocation preview B's brief and compare with copied bytes using a fake clipboard. After revocation deny recall and preview. Logs contain only content-free events. |
+| M1-06 • Release demo | Generate static local history from schema-checked synthetic events. Include success, rollback, partial and failed attempts. Reject unexpected fields. Show stale state when observations stop. No outbound traffic. |
+| M1-07 • Evidence | Run the PRD §7 local benchmark. Record samples, p50/p95/p99, errors, fixture seed, OS and hardware. Label deviations. No remote latency claims. |
+
+Exit requires real tests, review, README instructions reproduced from a fresh checkout and a status update. Identify incomplete requirements explicitly. M1 is a demonstration, not a production release.
+
+## Beyond M1
+
+- **M2 • Local alpha.** Complete R1–R9 locally, including recovery, export/import, expiry, owner deletion, activity UI, clean offline install and the retrieval evaluation. Test supported client versions. Publish only when authorized.
+- **M3 • Owner-hosted beta.** Complete remote OAuth and the transparency controls in PRD §10 before any official rollout.
+- **M4 • Extended pilot.** Deliver opt-in capture, one import adapter, sync checkpoints, archives, conflict review and hybrid recall. Run the consent-based study.
+- **M5 • Managed evaluation.** Demonstrate the confidentiality, operating cost and always-on requirements in PRD §11 before any managed launch.
