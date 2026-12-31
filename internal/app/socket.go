@@ -16,10 +16,11 @@ import (
 
 // Only model operations cross this socket. The owner uses Vault directly.
 type request struct {
-	Token, Operation string
-	Query            domain.Recall
-	Input            domain.Proposal
+	Token, Operation, ScopeID string
+	Query                     domain.Recall
+	Input                     domain.Proposal
 }
+
 type response struct {
 	Read, Write bool
 	Result      domain.Result
@@ -39,6 +40,9 @@ func (v *Vault) dispatch(r request) (out response) {
 			c, e := lookup(tx, "token", r.Token)
 			if e != nil {
 				return e
+			}
+			if c.ID != r.ScopeID {
+				return domain.ErrDenied
 			}
 			now := v.clock().Unix()
 			out.Read = c.Allows("recall", now)
@@ -111,15 +115,12 @@ func (v *Vault) Listen() (func(), error) {
 type Bridge struct{ socket, token string }
 
 func Connect(ctx context.Context, dir, id string) (Bridge, bool, bool, error) {
-	if len(id) != 1 || id < "A" || id > "E" {
-		return Bridge{}, false, false, domain.ErrInvalid
-	}
-	token, e := os.ReadFile(filepath.Join(dir, id+".token"))
+	token, e := readCredential(dir, id)
 	if e != nil {
-		return Bridge{}, false, false, domain.ErrDenied
+		return Bridge{}, false, false, e
 	}
-	b := Bridge{filepath.Join(dir, "vault.sock"), string(token)}
-	r, e := b.call(ctx, request{Operation: "scope"})
+	b := Bridge{filepath.Join(dir, "vault.sock"), token}
+	r, e := b.call(ctx, request{Operation: "scope", ScopeID: id})
 	return b, r.Read, r.Write, e
 }
 

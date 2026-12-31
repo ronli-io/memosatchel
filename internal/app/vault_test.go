@@ -85,7 +85,7 @@ func TestLifecycle(t *testing.T) {
 	check("atomic", 0)
 	check("new", 0)
 	must(v.Share(id, 2, "B", "new wording", 101, false))
-	_, e = v.db.Exec("insert into ftsB values(?,?)", id, "obsolete")
+	_, e = v.db.Exec("insert into ftsB values(?,?,'')", id, "obsolete")
 	must(e)
 	check("obsolete", 0)
 	check("new", 1)

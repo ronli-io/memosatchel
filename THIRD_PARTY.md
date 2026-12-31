@@ -9,7 +9,8 @@ Module versions and checksums live in go.mod and go.sum. Consult each pinned mod
 | mattn/go-sqlite3 | MIT, CGO database driver using external symbols |
 | segmentio/asm and segmentio/encoding | MIT, transitive SDK dependencies |
 | yosida95/uritemplate/v3 | BSD-3-Clause, URI templates |
-| golang.org/x/oauth2, sync, sys, time | BSD-3-Clause, transitive Go libraries |
+| filippo.io/age and filippo.io/hpke | BSD-3-Clause, age backup encryption and library dependencies |
+| golang.org/x/crypto, golang.org/x/oauth2, sync, sys, time | BSD-3-Clause, transitive Go libraries |
 | SQLCipher and SQLite | BSD-3-Clause and SQLite public domain, external encrypted engine with FTS5 |
 | OpenSSL 4 | Apache-2.0, native dependency of Homebrew SQLCipher |
 

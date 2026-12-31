@@ -26,37 +26,32 @@ func (v *Vault) read(token string, q domain.Recall, op string) (domain.Result, e
 		if e = q.Validate(); e != nil {
 			return e
 		}
-		parts := strings.Fields(q.Query)
-		for i, s := range parts {
-			parts[i] = `"` + strings.ReplaceAll(s, `"`, `""`) + `"`
-		}
-		// Table names derive exclusively from checked connection IDs. No raw FTS syntax.
-		table := "fts" + c.ID
-		stmt := `select f.id,g.body,g.rev,r.updated,m.space,m.current,g.recipient,g.expires
- from ` + table + ` f join grants g on f.id=g.id and f.body=g.body join records m on m.id=g.id
- join revisions r on r.id=m.id and r.rev=m.current
- where g.recipient=? and m.space=? and m.current=g.rev and (g.expires=0 or g.expires>?)
- and ` + table + ` match ? order by g.pinned * ? desc,rank,g.pinned desc,f.id limit 6`
-		rows, e := tx.Query(stmt, c.ID, c.Space, v.clock().Unix(), strings.Join(parts, " AND "), q.Mode == "resume")
-		if e != nil {
-			return e
-		}
-		defer rows.Close()
-		var items []domain.Item
-		for rows.Next() {
-			var i domain.Item
-			var g domain.Grant
-			if e = rows.Scan(&i.ID, &i.Text, &i.Revision, &i.UpdatedAt, &g.Space, &g.Current, &g.Recipient, &g.Expires); e != nil {
+		var hits []searchCandidate
+		if q.Mode == "resume" {
+			hits, e = v.candidates(tx, c, q, true)
+			if e != nil {
 				return e
 			}
-			g.Revision = i.Revision
-			i.Source = "owner"
-			if g.Visible(c.Connection, c.ID, v.clock().Unix()) {
-				items = append(items, i)
-			}
 		}
-		if e = rows.Err(); e != nil {
-			return e
+		// Five results plus one lookahead suffice for the truncation flag.
+		if len(hits) < 6 {
+			matches, err := v.candidates(tx, c, q, false)
+			if err != nil {
+				return err
+			}
+			hits = append(hits, matches...)
+		}
+		// Recheck both passes at the same instant. A pin or connection
+		// can expire while keyword candidates are being ranked.
+		now := v.clock().Unix()
+		if !c.Allows("recall", now) {
+			return domain.ErrDenied
+		}
+		var items []domain.Item
+		for _, hit := range hits {
+			if (hit.expires == 0 || now < hit.expires) && hit.grant.Visible(c.Connection, c.ID, now) {
+				items = append(items, hit.item)
+			}
 		}
 		out = domain.Bound(items, q.Limit)
 		var versions []string

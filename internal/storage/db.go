@@ -40,7 +40,7 @@ func Open(path string, key []byte, create bool) (*sql.DB, error) {
 	u := url.URL{Scheme: "file", Path: path, RawQuery: "mode=rw&key=" + url.QueryEscape(fmt.Sprintf("x'%x'", key))}
 	d := &sqlite3.SQLiteDriver{ConnectHook: func(c *sqlite3.SQLiteConn) error {
 		// Raw SQLCipher key, generated uniformly by the owner. No user input in SQL.
-		_, err := c.Exec(`PRAGMA cipher_log_level=NONE; PRAGMA temp_store=MEMORY; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON`, nil)
+		_, err := c.Exec(`PRAGMA cipher_log_level=NONE; PRAGMA temp_store=MEMORY; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON`, nil)
 		return err
 	}}
 	db := sql.OpenDB(connector{u.String(), d})
@@ -70,3 +70,6 @@ func Open(path string, key []byte, create bool) (*sql.DB, error) {
 
 //go:embed schema.sql
 var Schema string
+
+//go:embed alpha.sql
+var Alpha string

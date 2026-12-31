@@ -30,10 +30,10 @@ func StartFixture(dir string) (func(), error) {
 			if e := v.insert(tx, id, "Inventory", "private"); e != nil {
 				return e
 			}
-			if _, e := tx.Exec("insert into grants values(?,?,1,0,0,?)", to, id, text); e != nil {
+			if _, e := tx.Exec("insert into grants values(?,?,1,0,0,?,'')", to, id, text); e != nil {
 				return e
 			}
-			if _, e := tx.Exec("insert into fts"+to+" values(?,?)", id, text); e != nil {
+			if _, e := tx.Exec("insert into fts"+to+" values(?,?,'')", id, text); e != nil {
 				return e
 			}
 			if n < 4 {

@@ -22,6 +22,7 @@ type Vault struct {
 	rates   map[string]window
 	fixture bool
 }
+
 type window struct {
 	minute int64
 	calls  int
@@ -40,6 +41,12 @@ func (v *Vault) Lock() {
 }
 
 func (v *Vault) Unlock(key []byte, create bool) error {
+	return v.open(key, create, false)
+}
+
+func (v *Vault) CreateEmpty(key []byte) error { return v.open(key, true, true) }
+
+func (v *Vault) open(key []byte, create, empty bool) error {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	if v.db != nil {
@@ -54,14 +61,23 @@ func (v *Vault) Unlock(key []byte, create bool) error {
 		return e
 	}
 	v.db = db
-	if create {
-		e = v.write(v.initialize)
-	} else {
-		var version int
-		if db.QueryRow("pragma user_version").Scan(&version) != nil || version != 1 {
-			e = domain.ErrUnavailable
+	e = v.transaction(func(tx *sql.Tx) error {
+		if create {
+			if _, err := tx.Exec(storage.Schema); err != nil {
+				return err
+			}
 		}
-	}
+		if err := migrate(tx); err != nil {
+			return err
+		}
+		if e := v.prune(tx); e != nil {
+			return e
+		}
+		if create && !empty {
+			return v.initialize(tx)
+		}
+		return nil
+	})
 	if e != nil {
 		db.Close()
 		v.db = nil
@@ -69,7 +85,21 @@ func (v *Vault) Unlock(key []byte, create bool) error {
 	return e
 }
 
+func (v *Vault) prune(tx *sql.Tx) error {
+	_, e := tx.Exec("delete from events where at<=?", v.clock().Unix()-30*86400)
+	return e
+}
+
 func (v *Vault) write(fn func(*sql.Tx) error) error {
+	return v.transaction(func(tx *sql.Tx) error {
+		if e := v.prune(tx); e != nil {
+			return e
+		}
+		return fn(tx)
+	})
+}
+
+func (v *Vault) transaction(fn func(*sql.Tx) error) error {
 	if v.db == nil {
 		return domain.ErrLocked
 	}
@@ -85,9 +115,7 @@ func (v *Vault) write(fn func(*sql.Tx) error) error {
 }
 
 func (v *Vault) initialize(tx *sql.Tx) error {
-	if _, e := tx.Exec(storage.Schema); e != nil {
-		return e
-	}
+
 	ids := "ABC"
 	if v.fixture {
 		ids = "ABCDE"
@@ -102,7 +130,7 @@ func (v *Vault) initialize(tx *sql.Tx) error {
 		if _, e := tx.Exec("insert into connections(id,token,space,reader,writer) values(?,?,?,?,?)", id, token, space, id != "A", id == "A"); e != nil {
 			return e
 		}
-		if _, e := tx.Exec("create virtual table fts" + id + " using fts5(id UNINDEXED, body)"); e != nil {
+		if e := createIndex(tx, id); e != nil {
 			return e
 		}
 		f, e := os.OpenFile(filepath.Join(v.dir, id+".token"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
@@ -129,7 +157,7 @@ type identity struct {
 func lookup(tx *sql.Tx, field, value string) (identity, error) {
 	var c identity
 	e := tx.QueryRow("select id,space,reader,writer,revoked,expires from connections where "+field+"=?", value).Scan(&c.ID, &c.Space, &c.Read, &c.Propose, &c.Revoked, &c.Expires)
-	if e != nil || len(c.ID) != 1 || c.ID < "A" || c.ID > "E" {
+	if e != nil || !domain.ValidName(c.ID) {
 		return identity{}, domain.ErrDenied
 	}
 	return c, nil
@@ -185,9 +213,11 @@ func (v *Vault) Propose(token string, p domain.Proposal) (domain.Receipt, error)
 		if e != sql.ErrNoRows {
 			return e
 		}
-		// A proposal-only connection cannot use target IDs to probe the vault.
+
 		if p.TargetID != "" {
-			return domain.ErrDenied
+			if e = v.editAllowed(tx, c, p); e != nil {
+				return e
+			}
 		}
 		var n int
 		if e = tx.QueryRow("select count(*) from proposals where sender=? and state='pending'", c.ID).Scan(&n); e != nil {
@@ -198,6 +228,19 @@ func (v *Vault) Propose(token string, p domain.Proposal) (domain.Receipt, error)
 		}
 		out = domain.Receipt{ProposalID: rand.Text(), Status: "pending"}
 		if _, e = tx.Exec("insert into proposals(id,sender,nonce,payload) values(?,?,?,?)", out.ProposalID, c.ID, p.IdempotencyKey, string(payload)); e != nil {
+			return e
+		}
+		if p.TargetID != "" {
+			if _, e = tx.Exec("update proposals set record_id=? where id=?", p.TargetID, out.ProposalID); e != nil {
+				return e
+			}
+		}
+		var auto bool
+		if e = tx.QueryRow("select auto from connections where id=?", c.ID).Scan(&auto); e != nil {
+			return e
+		}
+		if auto && p.LowRiskPreference() {
+			_, e = v.approve(tx, Decision{ProposalID: out.ProposalID})
 			return e
 		}
 		return v.audit(tx, c.ID, "propose", "pending", out.ProposalID)
