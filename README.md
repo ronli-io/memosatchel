@@ -4,11 +4,11 @@
 
 When a planning assistant settles a stock transfer rule, the coding assistant needs the rule. Pasting the whole conversation might also reveal private pricing. MemoSatchel lets you approve exactly what the next assistant can search through the Model Context Protocol (MCP).
 
-**Pre-alpha · M1 demonstration · macOS · synthetic data only.** Tested with local SDK processes. No vendor client is certified. Recovery, deletion and export are still missing. Losing a Keychain item loses access.
+**Local alpha · macOS · synthetic data only.** Build and test a local handoff with the Go MCP SDK. No external assistant is certified. Read the [owner guide](docs/OWNER.md) for private records, grants and review, [recovery guide](docs/RECOVERY.md) for backup and migration, and [offline installer](docs/OFFLINE.md) for a private relocatable build.
 
 ## Run a handoff
 
-Use an Apple Silicon Mac with Xcode Command Line Tools, Homebrew, Git, Python 3.10+ and Go with toolchain downloads enabled. Tested with Go 1.26.12 and SQLCipher 4.22.0. Start at the root of a checkout containing M1. Initial installation downloads public dependencies.
+Use an Apple Silicon Mac with Xcode Command Line Tools, Homebrew, Git, Python 3.10+ and Go with toolchain downloads enabled. Tested with Go 1.26.12 and SQLCipher 4.22.0. Start at the root of a checkout containing M2. Initial installation downloads public dependencies.
 
 ```sh
 brew install sqlcipher
@@ -30,7 +30,17 @@ bin/memosatchel init "$HOME/.ms-demo"
 bin/memosatchel owner "$HOME/.ms-demo"
 ```
 
-At the locked owner prompt type `unlock`. Leave this terminal open. Every restart requires an explicit unlock. Only the foreground terminal has owner commands. No TCP listener, vendor account, inference service or application telemetry is required.
+New vaults have no credentials. In the owner terminal, enter these commands for the walkthrough. Existing M1 vaults migrate on unlock and already have A and B. See [migration notes](docs/RECOVERY.md) before opening one.
+
+```text
+unlock
+home
+connect A Inventory propose 0
+connect B Inventory read 0
+test B
+```
+
+Leave this terminal open. Every restart requires an explicit unlock. Only the foreground terminal has owner commands. No TCP listener, vendor account, inference service or application telemetry is required.
 
 ### Connect two local MCP clients
 
@@ -47,7 +57,7 @@ Configure one stdio server in each trusted client. Replace both absolute paths a
 }
 ~~~
 
-A can only propose. B can only recall. Both belong to Inventory. A third read-only fixture C belongs to Other. These are fixed demo scopes. The bridge reads a local bearer file and discovers its tools from the vault. Never put token values into prompts or configuration.
+A can only propose. B can only recall. Both belong to Inventory. Use `space` and `connect` to add separate projects and named connections. The optional `both` scope allows edit proposals only for currently granted records. The bridge reads a local bearer file and discovers its tools from the vault. Never put token values into prompts or configuration.
 
 1. Ask A to call `memory_propose` with these arguments. A retry with identical arguments returns the original pending receipt. Changing the payload under the same key conflicts.
 
@@ -79,9 +89,9 @@ flowchart LR
   V --> D[(SQLCipher + scoped FTS5)]
 ```
 
-The [domain](internal/domain) defines access and bounds. The [application](internal/app) serializes transactions, binds credentials to spaces and rechecks candidate grants. Each reader searches a separate index of approved wording. Queries use literal keyword conjunctions. Resume prioritizes pinned matches. Results include up to five whole items within 3 KiB of serialized result JSON. MCP also carries a text representation and envelope. Model calls are capped at 600 per connection per minute, with 2,048 pending proposals per sender. Grant expiry is exercised via the application API. Targeted edits are denied for proposal-only A.
+The [domain](internal/domain) defines access and bounds. The [application](internal/app) serializes transactions, binds credentials to spaces and rechecks candidate grants. Each reader searches a separate index of approved wording. Queries match approved wording and labels using a keyword conjunction. Simple English questions may omit function words. Resume returns authorized pins first, even without a keyword match. Results include up to five whole items within 3 KiB of serialized result JSON. MCP also carries a text representation and envelope. Model calls are capped at 600 per connection per minute, with 2,048 pending proposals per sender. Connections, records and grants support expiry. Targeted edits are denied for proposal-only A.
 
-**Trust the local account.** A same-user program with filesystem or terminal access can bypass client separation. Isolate untrusted agents at the OS level. Use only trusted local clients for this demo. The vault directory is owner-only and contains plaintext bearer files. Keep it out of sync, backups and logs. The terminal displays proposals and brief previews. Cloud clients may retain every result. Revocation affects future calls only. See the [threat model](docs/THREAT_MODEL.md) and [design decision](docs/adr/0002-runtime.md).
+**Trust the local account.** A same-user program with filesystem or terminal access can bypass client separation. Isolate untrusted agents at the OS level. Use only trusted local clients for this demo. The vault directory is owner-only and contains plaintext bearer files. Keep it out of sync, backups and logs. The terminal displays proposals and brief previews. Cloud clients may retain every result. Revocation affects future calls only. See the [threat model](docs/THREAT_MODEL.md) and [alpha design](docs/adr/0003-local-alpha.md).
 
 ### Troubleshooting and reset
 
@@ -100,13 +110,15 @@ go vet ./...
 go test -count=1 ./...
 go test -race -count=1 ./...
 MEMOSATCHEL_TEST_KEYCHAIN=1 go test -count=1 ./internal/owner
+go test -count=1 -v -run TestRetrieval100 ./internal/app
+bash scripts/offline_test.sh
 bin/memosatchel history > bin/history.html
 bin/memosatchel bench
 ```
 
-The opt-in test creates and removes temporary Keychain items. The [offline history](docs/TRANSPARENCY.md) shows synthetic attempts and evaluates freshness when generated. The [benchmark](docs/BENCHMARK.md) reports five SDK sessions against 10,000 records. Eight-worker median recall exceeded the target on the measured host.
+The opt-in test creates and removes temporary Keychain items. The [offline history](docs/TRANSPARENCY.md) shows synthetic attempts and evaluates freshness when generated. The [benchmark](docs/BENCHMARK.md) reports five SDK sessions against 10,000 records. The synthetic retrieval suite placed the expected record in the top five on 93 of 100 questions with zero forbidden results.
 
-M2 focuses on recovery, deletion, portable data and retrieval quality. Self-hosted HTTPS, sync and managed hosting are later [milestones](docs/PLAN.md). See [requirements](docs/PRD.md), [verification status](docs/STATUS.md) and [changelog](CHANGELOG.md).
+M3 will address owner-hosted HTTPS and deployment transparency. Sync and managed hosting are later [milestones](docs/PLAN.md). See [requirements](docs/PRD.md), [verification status](docs/STATUS.md) and [changelog](CHANGELOG.md).
 
 Start with [contributing](CONTRIBUTING.md), [conduct](CODE_OF_CONDUCT.md), [governance](GOVERNANCE.md) and [agent guidance](AGENTS.md). Use synthetic examples and report vulnerabilities [privately](SECURITY.md).
 

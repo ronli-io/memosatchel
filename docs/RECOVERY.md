@@ -1,0 +1,46 @@
+# Local recovery and migration
+
+Use synthetic records. Try restoring before relying on a backup. Keep all files outside Git and synced folders. Use short absolute paths without spaces in owner commands. The examples use placeholder paths.
+
+## Back up an unlocked vault
+
+Choose two different existing private directories. Use separate storage for the recovery identity. In the owner terminal run
+
+```text
+backup /private/path/inventory.age /separate/path/inventory.agekey
+```
+
+Each run creates a fresh age identity. Both files are mode 0600 and must be new. Keep the matching pair identifiable. The identity is independent of macOS Keychain. Losing it prevents recovery. Anyone with both files can decrypt the backup. Check that the command succeeds before discarding any older backup.
+
+**Older snapshots can bring back deleted content.** On the destination Mac use a fresh directory and trusted backup. Review the contents again before sharing. From a shell run
+
+```sh
+bin/memosatchel restore "$HOME/.ms-restored" /private/path/inventory.age /separate/path/inventory.agekey --accept-history
+bin/memosatchel owner "$HOME/.ms-restored"
+```
+
+Type `unlock`, then `home`. Inspect records by their new IDs. Expect no connections. Create new scoped credentials and issue new grants only after review. Neither old credentials nor a previous sharing decision can authorize a disclosure. A failed initialization can leave an unusable new directory. Retry with another fresh directory after checking the files and Keychain. Never overwrite the source.
+
+## Explicit plaintext transfer
+
+**Warning. JSON includes all private wording and earlier revisions in plaintext.** Anyone who can read this file can read the history. In the owner terminal run `export` for a warning, then explicitly acknowledge the risk.
+
+```text
+export PLAINTEXT /private/path/transfer.memosatchel.json
+```
+
+From a shell use the separate import command. Treat the file and any source labels it contains as untrusted.
+
+```sh
+bin/memosatchel import "$HOME/.ms-imported" /private/path/transfer.memosatchel.json --accept-history
+```
+
+Both transfers use snapshot schema version 1. The 64 MiB limit applies to decoded JSON. Each record has a space, kind, optional private key, expiry and ordered revisions with text, source and date. Runtime IDs are never exported. Grants, pending proposals, activity, previous share wording, indexes, credentials and capture rules stay behind. New vaults receive a new Keychain item and new opaque record IDs.
+
+## Upgrading M1
+
+Quit the owner process before upgrading. Retain the old binary, its Keychain item and a protected copy of the closed directory if rollback matters. A full directory copy contains bearer files. Never transfer it as a portable backup.
+
+Unlock upgrades schema 1 to 2 transactionally and rebuilds recipient indexes. Existing grants and scopes remain in effect. Unavailable metadata defaults to fact and legacy. Old approved proposal duplicates are removed because M1 did not link them to records. Pending proposals remain. Rollback requires the original copy. Do not run the old build against upgraded data.
+
+Export and backup validate every revision against the import rules. Legacy credential-like material can block both operations even after a correction. Inspect history privately. If you choose to remove that history, create a new sanitized record first, verify it, then explicitly delete the old record and retry. Deletion is irreversible. Keep the protected original until migration is verified.

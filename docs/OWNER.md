@@ -1,0 +1,68 @@
+# Owner terminal
+
+Start the [local vault](../README.md) in a private terminal. Commands below run at the `owner>` prompt. The console displays private material during inspection and review. Keep terminal recordings and session logs off. Never paste commands from untrusted proposals.
+
+## Create and share a decision
+
+After `unlock`, try a new project and a read-only connection. These examples use synthetic data.
+
+```text
+space Dispatch
+connect Builder Dispatch read 0
+test Builder
+add Dispatch decision transfer-policy 0 A transfer updates both locations. Pricing is private.
+```
+
+Copy the record ID returned by `add` into the next command in place of `RECORD`. Grant only the wording and labels the recipient may search. Here the pinned decision has two searchable labels and no expiry.
+
+```text
+grant RECORD 1 Builder 0 true warehouse,transfer Update both locations together.
+view Builder transfer
+```
+
+Check the exact text before typing `copy`. Clipboard sync or history may retain a copy. The application rechecks access and compares the preview before copying. A copy event does not verify delivery.
+
+Configure the local MCP client's stdio arguments as `["stdio", "/absolute/path/to/vault", "Builder"]`. Only clients trusted with owner-account access should run this bridge. The credential stays in an owner-only file. Never paste it into a client configuration.
+
+## Command reference
+
+Use single spaces between arguments. The final text or query may contain spaces. A name begins with an uppercase ASCII letter and has at most 32 characters using ASCII letters, digits and underscores. Choose distinct names even on case-sensitive disks. `EXPIRES` is a future Unix timestamp in seconds, or `0` for no expiry. Access stops at that timestamp.
+
+| Command | Effect |
+| --- | --- |
+| `home` | Show lock state. When unlocked, list spaces, active connections, pending count and record IDs with current revisions. |
+| `space NAME` | Create a separate space. No cross-space grants. |
+| `connect ID SPACE SCOPE EXPIRES` | Create a scoped credential. Use `read`, `propose` or `both`. Start with the narrowest scope. |
+| `test ID` | Check the local credential against its connection, scope, expiry and revocation state. This checks the vault side only. |
+| `revoke ID` | Disable the credential permanently. Use a new ID for a replacement. |
+| `add SPACE KIND KEY EXPIRES TEXT` | Create a private fact, preference, decision or handoff. Use the singular lowercase kind. A key is unique in its space. Use `-` to omit it, otherwise use up to 64 ASCII letters, digits, underscores or hyphens. |
+| `inspect RECORD` | Show private revision history and previously approved shares, including withdrawn wording. Keep this output private. Historical shares do not imply current access. |
+| `inbox` | List pending submissions for review. Treat all submitted text as untrusted. |
+| `reject PROPOSAL` | Reject a pending submission without granting access. |
+| `auto ID on` or `auto ID off` | Opt in or out of private capture for four exact new preferences from one connection. See below. Off by default. Edits still require review. This never auto-grants a reader. |
+| `grant RECORD REV ID EXPIRES PIN LABELS TEXT` | Authorize this recipient and revision. `PIN` is `true` or `false`. Separate approved aliases and tags with commas, or use `-` for none. A private fact key is never a searchable label unless explicitly supplied. |
+| `view ID QUERY` | Preview the filtered brief for this recipient. Use `copy` for an explicit clipboard transfer. |
+| `unshare RECORD ID` | Withdraw one recipient's grant. |
+| `correct RECORD REV TEXT` | Create a private revision and clear previous grants. Review and authorize the new revision separately. |
+| `activity` or `activity OFFSET` | Review 30 recent events, newest first. Use 30, 60 and so on for older rows. Use the record and recipient IDs with `inspect`, `unshare` or `revoke`. |
+| `delete RECORD REV` | Permanently remove the record and associated content from this vault. Older backups, previous disclosures and clipboard copies may survive. |
+| `lock` or `quit` | Close vault handles or end the owner session. |
+
+Revision numbers begin at 1. A stale edit or deletion fails. Check `home` and `inspect RECORD` before retrying. Use the [README](../README.md) for backup, recovery and installation instructions.
+
+## Review one or more proposals
+
+`inbox` shows the oldest 20 pending submissions. The following example stages two decisions, edits the private side of the first one, and approves them together. Substitute actual IDs. Never paste untrusted text as commands.
+
+```text
+stage PROPOSAL1 Builder 0 Confirm both warehouses.
+amend PROPOSAL1 Confirm both warehouses and retain the internal reference.
+stage PROPOSAL2 -
+approve-batch
+```
+
+Each preview shows source, project, kind, edit target and expected revision, old and proposed wording, then the private and recipient versions. A dash keeps a proposal private. The expiry applies to the grant. Restaging replaces the staged row. Use `discard` to clear all previews or `reject PROPOSAL` to reject one submission. Locking clears pending previews. A failed batch rolls back as a unit. After an edit, prior grants disappear. Grant each new revision explicitly. The `approve`, `private`, `preview` and `share` shortcuts in the README remain available.
+
+Opt-in automatic capture accepts only new preferences whose entire text is `Use dark mode.`, `Use light mode.`, `Use metric units.` or `Use imperial units.` It saves privately. Other preferences still need review. Obvious credential patterns can be rejected before storage. Screening is incomplete. Do not submit secrets.
+
+Use `activity` to locate recent revision IDs, then `inspect RECORD` for private history. Activity metadata ages out after 30 days on the next successful vault transaction. Deletion clears all linked revisions, grants, share history, proposal copies and search entries. It cannot retract older disclosures. See [backup and restore](RECOVERY.md).

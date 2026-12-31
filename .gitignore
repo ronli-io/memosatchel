@@ -20,3 +20,6 @@ __pycache__/
 *.token
 vault.id
 vault.sock
+*.age
+*.agekey
+*.memosatchel.json
