@@ -189,7 +189,7 @@ func (v *Vault) Import(data []byte) error {
 	}
 	return v.write(func(tx *sql.Tx) error {
 		var used bool
-		if e := tx.QueryRow("select exists(select 1 from records) or exists(select 1 from connections) or exists(select 1 from events) or exists(select 1 from note_sources)").Scan(&used); e != nil {
+		if e := tx.QueryRow("select exists(select 1 from records) or exists(select 1 from connections) or exists(select 1 from events) or exists(select 1 from note_sources) or exists(select 1 from note_checkpoints)").Scan(&used); e != nil {
 			return e
 		}
 		if used {

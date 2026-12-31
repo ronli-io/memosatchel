@@ -45,8 +45,10 @@ func migrate(tx *sql.Tx) error {
 		return e
 	}
 	switch version {
-	case 4:
+	case 5:
 		return nil
+	case 4:
+		return migrateCheckpoints(tx)
 	case 3:
 		return migrateNotes(tx)
 	case 1:
@@ -74,6 +76,21 @@ func migrateNotes(tx *sql.Tx) error {
  record_id text unique references records(id) on delete set null
  );
  pragma user_version=4;`)
+	if err != nil {
+		return err
+	}
+	return migrateCheckpoints(tx)
+}
+
+func migrateCheckpoints(tx *sql.Tx) error {
+	_, err := tx.Exec(`alter table note_sources add column local_rev integer not null default 1;
+ alter table note_sources add column stream blob;
+ create index note_stream on note_sources(stream) where record_id is not null;
+ create table note_checkpoints(
+ stream blob primary key not null, generation integer not null, committed integer not null,
+ added integer not null, updated integer not null, skipped integer not null, missing integer not null
+ );
+ pragma user_version=5;`)
 	return err
 }
 

@@ -52,6 +52,7 @@ type console struct {
 	batch                 []app.Decision
 	capturePrompt         string
 	notes                 *notePrompt
+	forget                *forgetPrompt
 }
 
 // The interactive owner channel never accepts commands over MCP or stdin pipes.
@@ -106,6 +107,8 @@ func (clipboard) Write(b []byte) (int, error) {
 func (c *console) command(line string) (string, error) {
 	v := c.vault
 	// Any intervening input, including lock or malformed input, cancels consent.
+	forget := c.forget
+	c.forget = nil
 	pending := c.notes
 	c.notes = nil
 	id := c.capturePrompt
@@ -121,6 +124,14 @@ func (c *console) command(line string) (string, error) {
 		c.query, c.recipient = "", ""
 	}
 	switch line {
+	case "forget-confirm":
+		if forget == nil {
+			return "", domain.ErrInvalid
+		}
+		if err := v.ForgetSuppression(forget.space, forget.source, forget.id); err != nil {
+			return "", err
+		}
+		return "Cleared one deletion marker. A future confirmed import can restore that item.", nil
 	case "ingest-confirm":
 		return c.commitNotes(pending)
 	case "ingest-cancel":
@@ -177,6 +188,17 @@ func (c *console) command(line string) (string, error) {
 	}
 	fields := strings.SplitN(line, " ", 4)
 	switch fields[0] {
+	case "sync-status":
+		if len(fields) != 3 {
+			return "", domain.ErrInvalid
+		}
+		return c.notesStatus(fields[1], fields[2])
+	case "forget-suppression":
+		if len(fields) != 4 || !v.Unlocked() || !domain.ValidName(fields[1]) || !domain.ValidName(fields[2]) || fields[3] == "" || !domain.ValidKey(fields[3]) || domain.Sensitive(fields[3]) {
+			return "", domain.ErrInvalid
+		}
+		c.forget = &forgetPrompt{fields[1], fields[2], fields[3]}
+		return "Allow the selected deleted note to be imported again? Type forget-confirm next to clear only its deletion marker.", nil
 	case "ingest":
 		if len(fields) != 4 {
 			return "", domain.ErrInvalid

@@ -7,10 +7,13 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/ronli-io/memosatchel/internal/app"
 	"github.com/ronli-io/memosatchel/internal/domain"
 )
+
+const missingScope = "Missing counts only cover items added or updated under schema 5."
 
 type notePrompt struct {
 	path    string
@@ -66,11 +69,16 @@ func (c *console) previewNotes(space, source, path string) (string, error) {
 	}
 	var out strings.Builder
 	fmt.Fprintf(&out, "Private notes preview for %s in %s. Valid dates: %s.\n", source, space, dates)
-	fmt.Fprintf(&out, "rows=%d new=%d rejected=%d duplicates=%d conflicts=%d suppressed=%d archive=off\n", p.New+p.Rejected+p.Duplicates+p.Conflicts+p.Suppressed, p.New, p.Rejected, p.Duplicates, p.Conflicts, p.Suppressed)
-	fmt.Fprintf(&out, "Rough local estimate %d ms. One-time import only. Skipped rows remain unsynced. The plaintext file stays on disk.", estimateMillis(p))
-	if p.New > 0 {
+	fmt.Fprintf(&out, "checkpoint=%d rows=%d new=%d updates=%d rejected=%d duplicates=%d conflicts=%d stale=%d gaps=%d suppressed=%d missing=%d archive=off\n",
+		p.Generation, p.Rows(), p.New, p.Update, p.Rejected, p.Duplicates, p.Conflicts, p.Stale, p.Gaps, p.Suppressed, p.Missing)
+	fmt.Fprintf(&out, "Rough local estimate %d ms. Manual rescan only. Skipped rows remain unsynced. Missing items stay in the vault. The plaintext file stays on disk.", estimateMillis(p))
+	out.WriteString("\n" + missingScope)
+	if p.Update > 0 {
+		out.WriteString("\nUpdates clear existing sharing grants. Review the input before confirming.")
+	}
+	if p.New+p.Update > 0 {
 		c.notes = &notePrompt{path, p}
-		out.WriteString("\nType ingest-confirm next to save only new rows privately, or ingest-cancel.")
+		out.WriteString("\nType ingest-confirm next to save new and updated rows privately, or ingest-cancel.")
 	} else {
 		out.WriteString(" Nothing to import.")
 	}
@@ -89,15 +97,28 @@ func (c *console) commitNotes(prompt *notePrompt) (string, error) {
 	if e = c.vault.CommitNotes(prompt.preview, data); e != nil {
 		return "", e
 	}
-	return fmt.Sprintf("Imported %d private records. No grants created.", prompt.preview.New), nil
+	return fmt.Sprintf("Imported %d new and updated %d private records. No grants created.", prompt.preview.New, prompt.preview.Update), nil
 }
 
 // Allow one full validation pass even if only one row will be written.
 // Budget 0.1 ms per row, rounded up to ten milliseconds.
 func estimateMillis(p app.NotesPreview) int {
-	if p.New == 0 {
+	if p.New+p.Update == 0 {
 		return 0
 	}
-	rows := p.New + p.Rejected + p.Duplicates + p.Conflicts + p.Suppressed
+	rows := p.Rows()
 	return (rows + 99) / 100 * 10
+}
+
+type forgetPrompt struct{ space, source, id string }
+
+func (c *console) notesStatus(space, source string) (string, error) {
+	status, e := c.vault.NotesStatus(space, source)
+	if e != nil {
+		return "", e
+	}
+	if status.Generation == 0 {
+		return "No checkpoint for this source.", nil
+	}
+	return fmt.Sprintf("Last successful write for %s in %s at %s. checkpoint=%d new=%d updates=%d skipped=%d missing=%d. Manual scans only.", source, space, time.Unix(status.Committed, 0).UTC().Format(time.RFC3339), status.Generation, status.Added, status.Updated, status.Skipped, status.Missing) + " " + missingScope, nil
 }
