@@ -1,0 +1,57 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/ronli-io/memosatchel/internal/app"
+	"github.com/ronli-io/memosatchel/internal/history"
+	"github.com/ronli-io/memosatchel/internal/mcp"
+	"github.com/ronli-io/memosatchel/internal/measure"
+	"github.com/ronli-io/memosatchel/internal/owner"
+)
+
+func main() {
+	if run(context.Background(), os.Args[1:]) != nil {
+		fmt.Fprintln(os.Stderr, "MemoSatchel unavailable. Check command, permissions and lock state.")
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, args []string) error {
+	if len(args) == 2 {
+		dir, e := filepath.Abs(args[1])
+		if e != nil {
+			return e
+		}
+		switch args[0] {
+		case "init":
+			return owner.Init(dir)
+		case "owner":
+			return owner.Serve(dir)
+		}
+	}
+	if len(args) == 3 && args[0] == "stdio" {
+		b, r, w, e := app.Connect(ctx, args[1], args[2])
+		if e != nil {
+			return e
+		}
+		return mcp.Run(ctx, b, r, w)
+	}
+	if len(args) == 1 {
+		switch args[0] {
+		case "history":
+			return history.Generate(os.Stdout, time.Now())
+		case "bench":
+			exe, e := os.Executable()
+			if e != nil {
+				return e
+			}
+			return measure.Run(ctx, exe, os.Stdout)
+		}
+	}
+	return fmt.Errorf("usage")
+}
