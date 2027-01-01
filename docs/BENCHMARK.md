@@ -448,3 +448,55 @@ Seed 20261231, 10,000 records, five connections, 500 warmups then 10,000 measure
 | 8 | Propose | 1,000 | 11.838429 | 16.368855 | 19.221993 |
 
 Eight-worker recall missed the 10 ms median target. Recall p95 and p99 and proposal p95 were within the numerical budgets. Repeat on the specified SSD host before drawing release conclusions. No CI timing threshold is enforced.
+
+## Recall by query class
+
+2027-01-01 • CLI at 36956f6. Apple M3 Pro, 12 logical CPUs, 18 GiB RAM, internal SSD, macOS 27.3 arm64, Go 1.26.12, SQLCipher 4.22.0, Go MCP SDK 1.9.1. Direct local build with `. scripts/env.sh`, `go build -o bin/memosatchel ./cmd/memosatchel` and `bin/memosatchel bench`. Uncontrolled cache and power state. This exceeds the reference hardware.
+
+[Workload and checks](../internal/measure/README.md) use 10,000 encrypted synthetic records, five client sessions and 500 warmups per concurrency level. Only recall and propose contribute to the total of 10,000 measured calls per level. Common, unique, hybrid and miss partition recall. Miss combines absent, expired and revoked. The verifier checks decoded structured items and matching text after timing. Validation overhead may affect worker pacing. Earlier trials used weaker checks.
+
+```text
+seed=20261231 os=darwin arch=arm64 cpus=12 go=go1.26.12
+concurrency=1 setup=254.41625ms
+cold_A=9.945334ms
+cold_B=8.227375ms
+cold_C=8.5645ms
+cold_D=8.188041ms
+cold_E=8.098417ms
+warmup recall calls=450 errors=0 p50=598.916µs p95=3.26875ms p99=3.414083ms
+warmup propose calls=50 errors=0 p50=579.333µs p95=672.042µs p99=808.166µs
+warmup hybrid calls=50 errors=0 p50=673.125µs p95=802µs p99=872.333µs
+warmup common calls=150 errors=0 p50=3.129916ms p95=3.336917ms p99=3.446834ms
+warmup unique calls=100 errors=0 p50=548.459µs p95=655.667µs p99=871.875µs
+warmup miss calls=150 errors=0 p50=514.208µs p95=596.5µs p99=702.833µs
+measured recall calls=9000 errors=0 p50=603.042µs p95=3.313875ms p99=3.5615ms
+measured propose calls=1000 errors=0 p50=654.5µs p95=827.583µs p99=1.006917ms
+measured hybrid calls=1000 errors=0 p50=665.875µs p95=790.834µs p99=941.792µs
+measured common calls=3000 errors=0 p50=3.119459ms p95=3.483458ms p99=3.82575ms
+measured unique calls=2000 errors=0 p50=532µs p95=671.708µs p99=813.084µs
+measured miss calls=3000 errors=0 p50=501µs p95=631.375µs p99=757.291µs
+concurrency=8 setup=242.566167ms
+cold_A=9.338ms
+cold_B=8.252542ms
+cold_C=7.866208ms
+cold_D=8.14825ms
+cold_E=7.655833ms
+warmup recall calls=450 errors=0 p50=10.095625ms p95=13.970208ms p99=28.932333ms
+warmup propose calls=50 errors=0 p50=9.1775ms p95=13.855792ms p99=32.916ms
+warmup hybrid calls=50 errors=0 p50=8.589417ms p95=14.215291ms p99=32.922667ms
+warmup common calls=150 errors=0 p50=10.999041ms p95=14.632875ms p99=23.589541ms
+warmup unique calls=100 errors=0 p50=8.594875ms p95=13.66525ms p99=32.812875ms
+warmup miss calls=150 errors=0 p50=8.618959ms p95=13.393375ms p99=28.860542ms
+measured recall calls=9000 errors=0 p50=8.847875ms p95=13.605417ms p99=14.748541ms
+measured propose calls=1000 errors=0 p50=8.631458ms p95=12.068959ms p99=13.784833ms
+measured hybrid calls=1000 errors=0 p50=8.670917ms p95=13.440333ms p99=13.923417ms
+measured common calls=3000 errors=0 p50=10.958583ms p95=13.839ms p99=16.211708ms
+measured unique calls=2000 errors=0 p50=8.590625ms p95=12.941541ms p99=13.978334ms
+measured miss calls=3000 errors=0 p50=8.587209ms p95=13.26675ms p99=13.864667ms
+```
+
+All 20,000 measured calls and 1,000 warmups passed. Aggregate eight-worker recall p50 was 8.848 ms. Common queries took 3.119 ms at one worker versus 0.532 ms for unique terms. With eight workers even misses reached 8.587 ms at the median. A larger page cache in a temporary benchmark overlay gave no consistent benefit in the common-term microbenchmark. The application cache setting is unchanged.
+
+The [mixed vault profile](../internal/measure/README.md#mixed-vault-profile) at 8a64eda used 1,800 calls per trial twice per worker count with CPU and mutex profiling enabled. Elapsed time per completed operation was 1.237 and 1.253 ms with one worker, 1.229 and 1.248 ms with eight. The mutex profile attributed 31.05 seconds of cumulative waiting to the lock released in Vault.Recall across the profile. This is summed goroutine delay, not wall time. CPU samples were dominated by runtime and native call boundaries. They do not isolate a particular SQL operation.
+
+The shared lock protects authorization, expiry, audit and revocation ordering. These results support reducing work in the serialized path. They do not justify loosening those checks or claiming a production speedup. Reference-host measurements remain open.
