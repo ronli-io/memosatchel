@@ -58,3 +58,5 @@ For a single benchmark use [single-run validation](docs/BENCHMARK.md#single-run-
 For common recall read [ADR 0014](docs/adr/0014-ranked-posting-checks.md). Preserve full-page agreement, the sixth row, the strict retry and the final expiry check. Compare [healthy and stale costs](internal/measure/README.md#stale-posting-cost). Run TestStaleLookahead, TestStaleLiteralThenExpansion, TestCommonOrderParity, TestCommonTermLiveRanking, TestPostingWrongReader and TestRankedRecallOrder.
 
 For Linux variability use the [paired procedure](docs/OFFLINE.md#compare-two-search-implementations). It replaces search.go alone with a trusted ancestor version. Verify both reports via scripts/compare_bench.py. Keep the ordinary Linux job single-run and compare like storage media.
+
+For experimental Linux key storage read [ADR 0015](docs/adr/0015-linux-keyring.md) and [the isolated verification procedure](docs/LINUX.md). Keep the libsecret build explicitly tagged. Use the disconnected Docker harness only, never a personal bus or desktop session. The macOS Keychain opt-in remains separate.

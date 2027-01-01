@@ -1,4 +1,4 @@
-//go:build darwin && cgo
+//go:build (darwin && cgo) || (linux && cgo && libsecret)
 
 package owner
 
@@ -13,9 +13,7 @@ import (
 )
 
 func TestLocalInstallation(t *testing.T) {
-	if os.Getenv("MEMOSATCHEL_TEST_KEYCHAIN") != "1" {
-		t.Skip("requires temporary Keychain item")
-	}
+	requireNativeKeyStore(t)
 	dir := filepath.Join(t.TempDir(), "synthetic")
 	if e := Init(dir); e != nil {
 		t.Fatal(e)
@@ -24,11 +22,7 @@ func TestLocalInstallation(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	defer func() {
-		if DeleteKey(string(account)) != nil {
-			t.Error("temporary item cleanup failed")
-		}
-	}()
+	checkKeyCleanup(t, string(account))
 	for range 2 {
 		c := console{vault: app.New(dir), dir: dir}
 		if _, e := c.command("inbox"); e != domain.ErrLocked {
@@ -47,9 +41,7 @@ func TestLocalInstallation(t *testing.T) {
 }
 
 func TestKeychainRecovery(t *testing.T) {
-	if os.Getenv("MEMOSATCHEL_TEST_KEYCHAIN") != "1" {
-		t.Skip("requires isolated Keychain items")
-	}
+	requireNativeKeyStore(t)
 	src := testConsole(t)
 	if _, e := src.command("add Personal preference theme 0 use green"); e != nil {
 		t.Fatal(e)
@@ -83,11 +75,7 @@ func TestKeychainRecovery(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			defer func() {
-				if DeleteKey(string(account)) != nil {
-					t.Error("cleanup failed")
-				}
-			}()
+			checkKeyCleanup(t, string(account))
 			dst := console{dir: dir, vault: app.New(dir)}
 			defer dst.vault.Lock()
 			if _, e = dst.command("unlock"); e != nil {

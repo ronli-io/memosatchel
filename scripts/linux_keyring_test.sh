@@ -1,0 +1,54 @@
+#!/bin/sh
+# Only run in the disconnected, non-root verification container.
+set -eu
+[ "${MS_TEST_ISOLATED:-}" = 1 ] && [ -f /.dockerenv ] && [ "$(id -u)" = 65534 ] &&
+  [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] || exit 1
+umask 077
+export HOME
+HOME=$(mktemp -d)
+export XDG_DATA_HOME="$HOME/data" XDG_CONFIG_HOME="$HOME/config" MS_TEST_SECRET_SERVICE=1
+export GOFLAGS=-tags=libsqlite3,libsecret
+pkg-config --modversion libsecret-1
+dpkg-query -W gnome-keyring dbus-daemon
+go vet ./internal/owner
+go build -o /tmp/ms-owner ./cmd/memosatchel
+go test -race -c -o /tmp/owner.test ./internal/owner
+/tmp/owner.test -test.run '^Test(SecretServiceUnavailable|KeyRuntimeLock)$' -test.v > "$HOME/unavailable.log" || {
+  cat "$HOME/unavailable.log"
+  exit 1
+}
+grep '^--- PASS: TestKeyRuntimeLock ' "$HOME/unavailable.log"
+grep '^--- PASS: TestSecretServiceUnavailable ' "$HOME/unavailable.log"
+# Reuse a disposable login password through stdin only. Each session starts
+# its own daemon and runtime directory. No host mounts or host bus.
+password=$(openssl rand -hex 32)
+for stage in create reopen; do
+  export MS_TEST_KEY_STAGE="$stage" XDG_RUNTIME_DIR="$HOME/$stage-runtime"
+  mkdir -m 700 "$XDG_RUNTIME_DIR"
+  printf '%s' "$password" | dbus-run-session -- sh -ec '
+    gnome-keyring-daemon --unlock --components=secrets >/dev/null
+    if [ "$MS_TEST_KEY_STAGE" = create ]; then
+      /tmp/owner.test -test.v -test.run "^Test(KeychainRoundTrip|NativeBinaryKey|SecretServiceConcurrentCreate|LocalInstallation|KeychainRecovery)$" > "$HOME/test.log" || {
+        cat "$HOME/test.log"
+        exit 1
+      }
+      for name in TestKeychainRoundTrip TestNativeBinaryKey TestSecretServiceConcurrentCreate TestLocalInstallation TestKeychainRecovery; do
+        grep "^--- PASS: $name " "$HOME/test.log"
+      done
+    fi
+    restart_test() {
+      echo "Testing keyring stage $1"
+      MS_TEST_KEY_STAGE="$1" /tmp/owner.test -test.v -test.run "^TestSecretServiceRestart$" > "$HOME/restart.log" || {
+        cat "$HOME/restart.log"
+        exit 1
+      }
+      grep "^--- PASS: TestSecretServiceRestart " "$HOME/restart.log"
+    }
+    restart_test "$MS_TEST_KEY_STAGE"
+    if [ "$MS_TEST_KEY_STAGE" = create ]; then
+      gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets \
+        --method org.freedesktop.Secret.Service.Lock "[objectpath \"/org/freedesktop/secrets/collection/login\"]" >/dev/null
+      restart_test locked
+    fi
+  '
+done

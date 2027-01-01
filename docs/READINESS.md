@@ -7,7 +7,8 @@ Keep the [local alpha](../README.md) on synthetic records. Record each decision 
 - [ ] Repeat the [mixed workload](BENCHMARK.md) on a documented four-core, 8 GB SSD machine. Record cold starts, raw percentiles, errors and workload deviations at one and eight workers.
 - [ ] Rehearse [offline installation](OFFLINE.md) on a separate clean Mac. On an explicitly authorized isolated account, verify Keychain creation, restart, backup recovery and cleanup for the candidate build.
 - [ ] Verify each proposed assistant version, plan and region using synthetic data. Check discovery, permissions, approved wording, lock and revocation. Record which content leaves the device and what the provider retains.
-- [ ] Verify hard storage failures and power-loss behavior on disposable dedicated equipment. Preserve journals. Never fill an owner disk. Linux persistent owner support still requires an approved secure key store.
+- [ ] Verify hard storage failures and power-loss behavior on disposable dedicated equipment. Preserve journals. Never fill an owner disk.
+- [ ] Obtain independent human review for [Linux key custody](adr/0015-linux-keyring.md). Verify a disposable GNOME desktop login, a locked collection, cross-login persistence, recovery and cleanup before broader Linux use.
 - [ ] Before publication check the [governance controls](../GOVERNANCE.md), dependency notices, security contact, release identity and review evidence. A merged PR alone does not document independent approval.
 
 ## M3-06 owner-hosted beta

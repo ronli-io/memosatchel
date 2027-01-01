@@ -10,16 +10,16 @@ Choose two different existing private directories. Use separate storage for the 
 backup /private/path/inventory.age /separate/path/inventory.agekey
 ```
 
-Each run creates a fresh age identity. Both files are mode 0600 and must be new. Keep the matching pair identifiable. The identity is independent of macOS Keychain. Losing it prevents recovery. Anyone with both files can decrypt the backup. Check that the command succeeds before discarding any older backup.
+Each run creates a fresh age identity. Both files are mode 0600 and must be new. Keep the matching pair identifiable. The recovery identity is independent of the operating system key store. Losing it prevents recovery. Anyone with both files can decrypt the backup. Check that the command succeeds before discarding any older backup.
 
-**Older snapshots can bring back deleted content.** On the destination Mac use a fresh directory and trusted backup. Review the contents again before sharing. From a shell run
+**Older snapshots can bring back deleted content.** On the destination Mac or [experimental Linux account](LINUX.md) use a fresh directory and trusted backup. Review the contents again before sharing. From a shell run
 
 ```sh
 bin/memosatchel restore "$HOME/.ms-restored" /private/path/inventory.age /separate/path/inventory.agekey --accept-history
 bin/memosatchel owner "$HOME/.ms-restored"
 ```
 
-Type `unlock`, then `home`. Inspect records by their new IDs. Expect no connections. Create new scoped credentials and issue new grants only after review. Neither old credentials nor a previous sharing decision can authorize a disclosure. A failed initialization can leave an unusable new directory. Retry with another fresh directory after checking the files and Keychain. Never overwrite the source.
+Type `unlock`, then `home`. Inspect records by their new IDs. Expect no connections. Create new scoped credentials and issue new grants only after review. Neither old credentials nor a previous sharing decision can authorize a disclosure. A failed initialization can leave an unusable new directory. Retry with another fresh directory after checking the files and key store. Never overwrite the source.
 
 ## Explicit plaintext transfer
 
@@ -35,13 +35,13 @@ From a shell use the separate import command. Treat the file and any source labe
 bin/memosatchel import "$HOME/.ms-imported" /private/path/transfer.memosatchel.json --accept-history
 ```
 
-Both transfers use snapshot schema version 1. The 64 MiB limit applies to decoded JSON. Each record has a space, kind, optional private key, expiry and ordered revisions with text, source and date. Runtime IDs are never exported. Grants, pending proposals, activity, previous share wording, indexes, credentials and capture rules stay behind. New vaults receive a new Keychain item and new opaque record IDs.
+Both transfers use snapshot schema version 1. The 64 MiB limit applies to decoded JSON. Each record has a space, kind, optional private key, expiry and ordered revisions with text, source and date. Runtime IDs are never exported. Grants, pending proposals, activity, previous share wording, indexes, credentials and capture rules stay behind. New vaults receive a new OS key store item and new opaque record IDs.
 
 ## Storage full during unlock
 
 If the owner terminal says the vault remains locked and asks you to check free space, SQLite reported a capacity limit while opening an existing vault for use. This can happen during a schema upgrade. MemoSatchel closes the handle and leaves the vault locked. It does not retry automatically.
 
-1. Quit the owner process. Leave the entire vault directory intact, including any journal or other sidecar file. Keep the protected pre-upgrade copy, old build and Keychain access.
+1. Quit the owner process. Leave the entire vault directory intact, including any journal or other sidecar file. Keep the protected pre-upgrade copy, old build and key store access.
 2. Check free space and applicable storage limits on the vault volume. Free space outside the vault. Allow room for database growth and the rollback journal. See the [sampled sizes](BENCHMARK.md#schema-8-upgrade-rehearsal).
 3. Start the same new build and enter `unlock` again. After success, check `home` and preview the intended reader’s wording with `view ID QUERY` before sharing anything. If the failure repeats, stop and preserve the files for private troubleshooting. Never force a schema version, delete a journal or initialize over the existing vault.
 
@@ -49,9 +49,9 @@ The specific hint applies to a typed SQLite capacity error after opening the key
 
 ## Upgrading M1
 
-Quit the owner process before upgrading. Retain the old binary, its Keychain item and a protected copy of the closed directory if rollback matters. A full directory copy contains bearer files. Never transfer it as a portable backup.
+Quit the owner process before upgrading. Retain the old binary, its OS key store item and a protected copy of the closed directory if rollback matters. A full directory copy contains bearer files. Never transfer it as a portable backup.
 
-Before unlocking an older vault, stop the owner process and preserve a protected copy of the entire closed vault directory and access to its original Keychain item. Older builds reject schema 8. To roll back, use the original copy with its matching build. Changes made after the upgrade are absent from that copy.
+Before unlocking an older vault, stop the owner process and preserve a protected copy of the entire closed vault directory and access to its original OS key store item. Older builds reject schema 8. To roll back, use the original copy with its matching build. Changes made after the upgrade are absent from that copy.
 
 Schema 8 gives each grant an internal integer key and rebuilds the recipient search tables from the authoritative grants. Allow free space for a second grant table, index rebuilds and the rollback journal. Unlock may take longer on a large vault. On failure the transaction rolls back and the vault stays locked. Preserve the original copy, resolve any storage problem and retry with the new build. Never edit the schema version manually. Portable backups still omit permissions and search indexes. See [ADR 0012](adr/0012-grant-postings.md).
 
