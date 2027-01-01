@@ -405,3 +405,24 @@ go test -count=3 -race -run 'TestUpgradeDiskFull|TestPostingUpgrade|TestDiskFull
 The test requires a closed handle and denied recall. Before a normal unlock can rebuild indexes, the [rollback checks](../internal/app/upgrade_rollback_verify_test.go) reopen the file with SQLCipher, check integrity and foreign keys, verify the old schema, and match records, revisions, shares and grants through all four original search indexes. A normal unlock on a new connection removes the test limit. Both the retry and the next restart must pass the schema 8 checks. The MCP test uses a fake backend to check error redaction and single dispatch.
 
 This is a database page-growth limit. It does not simulate a physical volume running out of space, a failed journal write, abrupt process termination or power loss. No timing target applies to the injected failure.
+
+## Interrupted upgrade
+
+On macOS 27.3 arm64 (Apple M3 Pro), Go 1.26.12 and SQLCipher 4.22.0, run from the repository root with local sockets available.
+
+```sh
+. scripts/env.sh
+go test -race -count=3 -run 'Test(MigrationInterruption|InterruptedArtifacts|SocketRestart|SingleOwner|OwnerCrashRestart)$' ./internal/app ./cmd/memosatchel
+go test -count=3 -run '^$' -bench '^BenchmarkInterruptedUpgrade$' -benchtime=1x ./internal/app
+```
+
+A subprocess migrates 4,096 synthetic schema 7 records with a 16-page test cache and spill enabled. It exits without cleanup immediately before or after commit. Before recovery the uncommitted case requires database growth and a populated rollback journal. The marker scan covers selected synthetic strings only. The correctness test inspects the recovered schema directly before two application unlocks to expose rollback errors.
+
+The benchmark skips that inspection and times the first application unlock, including any rollback and retry. Setup, process exit and subsequent reader checks are outside timing.
+
+| Exit point | Three unlock samples in ms |
+| --- | --- |
+| Before commit | 15.054, 14.272, 14.359 |
+| After commit | 0.414, 0.386, 0.407 |
+
+These are local observations with potentially warm filesystem caches. They do not establish latency targets, physical disk exhaustion behavior, mid-write recovery or power-loss durability.

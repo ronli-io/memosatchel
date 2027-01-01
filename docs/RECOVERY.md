@@ -70,3 +70,10 @@ Unlock upgrades schema 2 to 3 transactionally before applying schema 4. Each con
 For schema 1, the same transaction first upgrades to 2 and rebuilds recipient indexes. Existing grants and scopes remain in effect. Unavailable metadata defaults to fact and legacy. Old approved proposal duplicates are removed because M1 did not link them to records. Pending proposals remain. Rollback requires the original copy. Do not run the old build against upgraded data.
 
 Export and backup validate every revision against the import rules. Legacy credential-like material can block both operations even after a correction. Inspect history privately. If you choose to remove that history, create a new sanitized record first, verify it, then explicitly delete the old record and retry. Deletion is irreversible. Keep the protected original until migration is verified.
+
+## Interrupted owner or upgrade
+
+1. Confirm the old owner process has exited. Keep the vault directory intact, including any `vault.db-journal`. Never delete the journal or copy the database alone during recovery.
+2. Restart the owner from the same private local directory. On macOS and Linux it automatically reclaims an unchanged, same-user 0600 `vault.sock` only when the connection is refused and it holds the directory lock. Live listeners, unexpected files and ambiguous errors block startup.
+3. If startup still fails, check directory ownership and mode 0700. A crash between bind and permission setup can leave a different socket mode. Only after ruling out any running owner and confirming the path is your stale Unix socket may you remove that socket alone. Leave unknown files and symlinks untouched.
+4. Unlock explicitly. SQLCipher can roll back an unfinished transaction and retry the upgrade. A committed upgrade should reopen at the new version. Check grants before resuming client activity. If unlock keeps failing, preserve the entire directory and use the verified backup procedure.

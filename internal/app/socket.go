@@ -9,6 +9,8 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
+	"sync"
 	"time"
 
 	"github.com/ronli-io/memosatchel/internal/domain"
@@ -70,22 +72,45 @@ func (v *Vault) dispatch(r request) (out response) {
 	return
 }
 
+func removeSameSocket(path string, expected os.FileInfo) error {
+	actual, err := os.Lstat(path)
+	if err != nil || actual.Mode().Type() != os.ModeSocket || !os.SameFile(actual, expected) {
+		return domain.ErrDenied
+	}
+	return os.Remove(path)
+}
+
 func (v *Vault) Listen() (func(), error) {
 	path := filepath.Join(v.dir, "vault.sock")
 	info, e := os.Lstat(v.dir)
 	if e != nil || !info.IsDir() || info.Mode().Perm()&0077 != 0 {
 		return nil, domain.ErrDenied
 	}
-	l, e := net.Listen("unix", path)
+	release, e := reserveSocket(v.dir, path, info)
 	if e != nil {
 		return nil, e
 	}
+	l, e := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
+	if e != nil {
+		release()
+		return nil, e
+	}
+	l.SetUnlinkOnClose(false)
+	node, e := os.Lstat(path)
+	if e != nil || node.Mode().Type() != os.ModeSocket {
+		l.Close()
+		release()
+		return nil, domain.ErrDenied
+	}
 	if e = os.Chmod(path, 0600); e != nil {
 		l.Close()
+		removeSameSocket(path, node)
+		release()
 		return nil, e
 	}
 	capacity := make(chan struct{}, 32)
 	go func() {
+		defer runtime.KeepAlive(release)
 		for {
 			c, e := l.Accept()
 			if e != nil {
@@ -109,7 +134,12 @@ func (v *Vault) Listen() (func(), error) {
 			}()
 		}
 	}()
-	return func() { l.Close(); v.Lock() }, nil
+	return sync.OnceFunc(func() {
+		l.Close()
+		v.Lock()
+		removeSameSocket(path, node)
+		release()
+	}), nil
 }
 
 type Bridge struct{ socket, token string }

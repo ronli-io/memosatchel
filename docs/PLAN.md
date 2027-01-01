@@ -84,4 +84,4 @@ M4-05 adds [owner conflict review and undo](OWNER.md#review-conflicts-and-undo) 
 
 M4-06 latency follow-up uses [direct grant lookup](adr/0012-grant-postings.md). Check [local measurements](BENCHMARK.md) separately from reference-host validation. The [schema 8 upgrade rehearsal](BENCHMARK.md#schema-8-upgrade-rehearsal) covers local migration costs and restart integrity. The live pilot remains gated.
 
-The [capacity failure rehearsal](BENCHMARK.md#capacity-failure-and-retry) checks rollback, lock state and successful retry for a database page limit. Filesystem and process-interruption failures are separate cases.
+The [capacity failure rehearsal](BENCHMARK.md#capacity-failure-and-retry) checks rollback, lock state and successful retry for a database page limit. The [interruption rehearsal](BENCHMARK.md#interrupted-upgrade) covers process exit on both sides of commit and [owner restart](adr/0013-owner-restart.md). Physical filesystem faults and power loss remain unverified.

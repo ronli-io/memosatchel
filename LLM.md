@@ -46,3 +46,5 @@ Read [ADR 0012](docs/adr/0012-grant-postings.md) for schema 8. Keep grant writes
 The [schema 8 benchmark](docs/BENCHMARK.md#schema-8-upgrade-rehearsal) uses test-only reconstructed fixtures in internal/app/upgrade_*_test.go. Repeat with one iteration per trial. Report sampled logical file peaks separately from physical disk requirements. Never point test code at an owner vault.
 
 For capacity failures read [recovery](docs/RECOVERY.md#storage-full-during-unlock) and [the controlled test](docs/BENCHMARK.md#capacity-failure-and-retry). Keep the page limit in test code only. Verify the legacy file before any normal unlock can rebuild its indexes.
+
+For abrupt exits see [ADR 0013](docs/adr/0013-owner-restart.md) and [the interruption rehearsal](docs/BENCHMARK.md#interrupted-upgrade). Use synthetic subprocess fixtures only. Keep database recovery distinct from listener ownership and explicit unlock.

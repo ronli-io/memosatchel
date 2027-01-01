@@ -5,6 +5,7 @@
 | Model to vault | Fabricated identity, injected commands | Bind identity outside arguments. No owner tools. Treat returned content as inert data. |
 | Index to recipient | Private wording or cross-project leaks | Index approved variants only. Recheck grant and revision before sending. |
 | Storage to disk | Unlocked journal, debug log, recovery material | Check storage mode, key separation, lock behavior and synthetic markers. |
+| Owner restart | A second listener displaces a live owner or removes a replacement file | Lock the private directory on macOS and Linux, probe without credentials and check socket identity. [Same-user limits](adr/0013-owner-restart.md) apply. |
 | Owner to cloud client | Recipient keeps a result | Preview exact text. Warn that revocation affects future calls only. |
 | Contributor to release | Untrusted code receives deployment access | Separate read-only verification from protected promotion. |
 | Imported conversation to inference | Secrets, stale data or malicious instructions | Opt in per source, screen locally and isolate proposed changes from grants. |

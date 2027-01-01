@@ -1,5 +1,19 @@
 # Development handoff • 2027-01-01
 
+## Process interruption and restart
+
+**test/migration-interruption** builds on [PR #9](https://github.com/ronli-io/memosatchel/pull/9) at 7ca36bc. See 83f1353 for [upgrade recovery measurements](BENCHMARK.md#interrupted-upgrade) and b555de1 for [listener ownership](adr/0013-owner-restart.md). This completes the local interruption follow-up to M4-06. Use the [owner recovery steps](RECOVERY.md#interrupted-owner-or-upgrade).
+
+Synthetic subprocesses exit immediately before and after commit. Direct encrypted inspection distinguishes rollback to schema 7 from preserved schema 8. Both cases pass two subsequent unlocks with reader checks. A persistent MCP client observes unavailable, locked, restored access and withdrawal. Initial restart failed with address already in use. The old listener also allowed a second owner after socket deletion.
+
+Separate agents implemented journal checks and persistent client coverage. Independent review prompted a platform guard, clearer stale socket guidance and bounded benchmark calibration with cleanup per iteration. Default calibration passed at 12 and 13 iterations. Recheck found no blocker.
+
+macOS 27.3 arm64, Go 1.26.12, SQLCipher 4.22.0. Three focused race trials, gofmt, module verification and tidy diff, vet, normal and race suites across ten packages, encrypted subprocess tests, build, offline relocation, repository checks, govulncheck 1.11.0 and Gitleaks passed. Native linker and local signing warnings persist. Isolated Keychain opt-in, Linux runtime, physical disk faults and power loss untested.
+
+Next check independent human authorization review on [PR #7](https://github.com/ronli-io/memosatchel/pull/7) before merging the dependent branches in order. Repeat benchmarks on the reference host when available. M3-06 requires live operational evidence and security review, M4-07 requires approved consent and participants, and M5 requires managed confidentiality, availability and cost evidence. No deployment or enrollment.
+
+## Prior capacity work
+
 **Storage-full recovery on test/upgrade-disk-full** from 15bf50b. Implementation ac8dfca depends on [PR #8](https://github.com/ronli-io/memosatchel/pull/8) and [PR #7](https://github.com/ronli-io/memosatchel/pull/7). Independent human review of grant enforcement is outstanding. M4-07 enrollment and M3-06 remain closed.
 
 ## SQLite capacity failure and retry
@@ -10,7 +24,7 @@ Agents implemented legacy verification and fake MCP redaction and dispatch tests
 
 macOS 27.3 arm64, Go 1.26.12, SQLCipher 4.22.0. Three focused race runs, gofmt, module verification and tidy diff, vet, normal and race suites across ten packages, encrypted subprocess integration, build, offline relocation, repository and diff checks, govulncheck 1.11.0 and Gitleaks passed. Isolated Keychain opt-in skipped. Native linker and signing warnings persist.
 
-Next confirm review and merge status. An independent offline follow-up is a bounded subprocess interruption rehearsal during an uncommitted synthetic migration, followed by recovery and reader isolation checks. Keep real vaults and the host filesystem out of fault injection.
+The process interruption follow-up is recorded above.
 
 ## Prior upgrade measurements
 
