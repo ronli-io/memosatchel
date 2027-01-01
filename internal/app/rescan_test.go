@@ -117,7 +117,7 @@ func TestRescanUpgrade(t *testing.T) {
 		t.Fatal("seed")
 	}
 	// Reconstruct the exact schema 4 mapping with no stream or local revision.
-	_, e = v.db.Exec(`drop table note_checkpoints; drop index note_stream;
+	_, e = v.db.Exec(`drop table archive_links; drop table archives; drop table unsupported; drop table note_checkpoints; drop index note_stream;
  alter table note_sources drop column stream;
  alter table note_sources drop column local_rev;
  pragma user_version=4;`)

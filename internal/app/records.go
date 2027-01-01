@@ -93,24 +93,26 @@ func invalidate(tx *sql.Tx, id string) error {
 func (v *Vault) Delete(id string, rev int) error {
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	return v.write(func(tx *sql.Tx) error {
-		r, e := tx.Exec("delete from records where id=? and current=?", id, rev)
-		if e != nil {
+	return v.write(func(tx *sql.Tx) error { return v.deleteRecord(tx, id, rev) })
+}
+
+func (v *Vault) deleteRecord(tx *sql.Tx, id string, rev int) error {
+	r, e := tx.Exec("delete from records where id=? and current=?", id, rev)
+	if e != nil {
+		return e
+	}
+	if n, _ := r.RowsAffected(); n != 1 {
+		return domain.ErrConflict
+	}
+	if e = invalidate(tx, id); e != nil {
+		return e
+	}
+	for _, stmt := range []string{"delete from proposals where record_id=?", "delete from shares where id=?", "delete from revisions where id=?"} {
+		if _, e = tx.Exec(stmt, id); e != nil {
 			return e
 		}
-		if n, _ := r.RowsAffected(); n != 1 {
-			return domain.ErrConflict
-		}
-		if e = invalidate(tx, id); e != nil {
-			return e
-		}
-		for _, stmt := range []string{"delete from proposals where record_id=?", "delete from shares where id=?", "delete from revisions where id=?"} {
-			if _, e = tx.Exec(stmt, id); e != nil {
-				return e
-			}
-		}
-		return v.audit(tx, "owner", "delete", "done", fmt.Sprintf("%s@%d", id, rev))
-	})
+	}
+	return v.audit(tx, "owner", "delete", "done", fmt.Sprintf("%s@%d", id, rev))
 }
 
 func (v *Vault) Unshare(id, to string) error {

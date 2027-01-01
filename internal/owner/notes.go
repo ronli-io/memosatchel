@@ -21,11 +21,15 @@ type notePrompt struct {
 }
 
 func readNotes(path string) ([]byte, error) {
-	if !filepath.IsAbs(path) || !strings.HasSuffix(path, ".msnotes") {
+	return readPrivateFile(path, ".msnotes", domain.MaxNotesBytes)
+}
+
+func readPrivateFile(path, suffix string, limit int64) ([]byte, error) {
+	if !filepath.IsAbs(path) || !strings.HasSuffix(path, suffix) {
 		return nil, domain.ErrInvalid
 	}
 	info, e := os.Lstat(path)
-	if e != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 || info.Size() > domain.MaxNotesBytes {
+	if e != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 || info.Size() > limit {
 		return nil, domain.ErrInvalid
 	}
 	f, e := os.Open(path)
@@ -37,8 +41,8 @@ func readNotes(path string) ([]byte, error) {
 	if e != nil || !os.SameFile(info, opened) || opened.Mode().Perm()&0077 != 0 {
 		return nil, domain.ErrInvalid
 	}
-	data, e := io.ReadAll(io.LimitReader(f, domain.MaxNotesBytes+1))
-	if e != nil || int64(len(data)) != opened.Size() || len(data) > domain.MaxNotesBytes {
+	data, e := io.ReadAll(io.LimitReader(f, limit+1))
+	if e != nil || int64(len(data)) != opened.Size() || int64(len(data)) > limit {
 		clear(data)
 		return nil, domain.ErrInvalid
 	}

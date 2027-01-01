@@ -53,6 +53,7 @@ type console struct {
 	capturePrompt         string
 	notes                 *notePrompt
 	forget                *forgetPrompt
+	archive               *archivePrompt
 }
 
 // The interactive owner channel never accepts commands over MCP or stdin pipes.
@@ -107,6 +108,8 @@ func (clipboard) Write(b []byte) (int, error) {
 func (c *console) command(line string) (string, error) {
 	v := c.vault
 	// Any intervening input, including lock or malformed input, cancels consent.
+	archive := c.archive
+	c.archive = nil
 	forget := c.forget
 	c.forget = nil
 	pending := c.notes
@@ -124,6 +127,15 @@ func (c *console) command(line string) (string, error) {
 		c.query, c.recipient = "", ""
 	}
 	switch line {
+	case "archive-confirm":
+		return c.confirmArchive(archive)
+	case "archive-cancel":
+		if archive == nil {
+			return "", domain.ErrInvalid
+		}
+		return "Cancelled. No archive change.", nil
+	case "archives":
+		return v.Archives()
 	case "forget-confirm":
 		if forget == nil {
 			return "", domain.ErrInvalid
@@ -188,6 +200,8 @@ func (c *console) command(line string) (string, error) {
 	}
 	fields := strings.SplitN(line, " ", 4)
 	switch fields[0] {
+	case "archive", "archive-read", "archive-link", "archive-remove":
+		return c.archiveCommand(fields)
 	case "sync-status":
 		if len(fields) != 3 {
 			return "", domain.ErrInvalid

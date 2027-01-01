@@ -34,8 +34,8 @@ func TestCaptureMigration(t *testing.T) {
 	}
 	defer v.Lock()
 	var version int
-	if v.db.QueryRow("pragma user_version").Scan(&version) != nil || version != 5 {
-		t.Fatal("expected schema 5")
+	if v.db.QueryRow("pragma user_version").Scan(&version) != nil || version != 6 {
+		t.Fatal("expected schema 6")
 	}
 	if h, e := v.Home(); e != nil || !strings.Contains(h, "capture=manual") {
 		t.Fatal("migration must require fresh opt-in")

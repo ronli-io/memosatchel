@@ -86,6 +86,9 @@ func (v *Vault) open(key []byte, create, empty bool) error {
 }
 
 func (v *Vault) prune(tx *sql.Tx) error {
+	if err := v.expireArchives(tx); err != nil {
+		return err
+	}
 	_, e := tx.Exec("delete from events where at<=?", v.clock().Unix()-30*86400)
 	return e
 }

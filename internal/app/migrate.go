@@ -45,8 +45,10 @@ func migrate(tx *sql.Tx) error {
 		return e
 	}
 	switch version {
-	case 5:
+	case 6:
 		return nil
+	case 5:
+		return migrateArchives(tx)
 	case 4:
 		return migrateCheckpoints(tx)
 	case 3:
@@ -91,6 +93,24 @@ func migrateCheckpoints(tx *sql.Tx) error {
  added integer not null, updated integer not null, skipped integer not null, missing integer not null
  );
  pragma user_version=5;`)
+	if err != nil {
+		return err
+	}
+	return migrateArchives(tx)
+}
+
+func migrateArchives(tx *sql.Tx) error {
+	_, err := tx.Exec(`create table archives(
+ id text primary key not null, space text not null references spaces(name),
+ expires integer not null, body blob not null);
+ create index archive_expiry on archives(expires);
+ create table archive_links(
+ archive text not null references archives(id) on delete cascade,
+ record_id text not null references records(id) on delete cascade,
+ rev integer not null, primary key(archive,record_id));
+ create index archive_evidence on archive_links(record_id,rev);
+ create table unsupported(record_id text primary key references records(id) on delete cascade, rev integer not null);
+ pragma user_version=6;`)
 	return err
 }
 

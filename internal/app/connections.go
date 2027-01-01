@@ -172,7 +172,7 @@ func (v *Vault) PreviewRemote(id, scope string) (RemotePreview, error) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	var out RemotePreview
-	err := v.transaction(func(tx *sql.Tx) error {
+	err := v.write(func(tx *sql.Tx) error {
 		c, _, err := v.connectionCredential(tx, id)
 		if err != nil {
 			return err
