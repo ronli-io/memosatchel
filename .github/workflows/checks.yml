@@ -1,5 +1,13 @@
 name: Repository checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      search_base:
+        description: Full trusted ancestor commit ID for an optional search.go comparison
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
@@ -53,7 +61,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
+          fetch-depth: ${{ inputs.search_base && '0' || '1' }}
       - run: bash scripts/linux_test.sh
         env:
-          MS_SEARCH_BASE: 8faf2d505bbc7a7985727ef42b2730b487845494317c96902f3e91d830850edb
+          MS_SEARCH_BASE: ${{ inputs.search_base }}

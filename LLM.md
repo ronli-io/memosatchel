@@ -54,3 +54,5 @@ For M2-10 and M3-06 offline coverage see [Linux isolation and hosted clipboard c
 For recall profiling use the [mixed vault benchmark](internal/measure/README.md#mixed-vault-profile) and the [end-to-end query breakdown](docs/BENCHMARK.md#recall-by-query-class). Keep the synthetic validator aligned with the SDK's json.Number decoding and server identity metadata. Run the real CLI after changing either. Discard any trial with errors.
 
 For common recall read [ADR 0014](docs/adr/0014-ranked-posting-checks.md). Preserve full-page agreement, the sixth row, the strict retry and the final expiry check. Compare [healthy and stale costs](internal/measure/README.md#stale-posting-cost). Run TestStaleLookahead, TestStaleLiteralThenExpansion, TestCommonOrderParity, TestCommonTermLiveRanking, TestPostingWrongReader and TestRankedRecallOrder.
+
+For Linux variability use the [paired procedure](docs/OFFLINE.md#compare-two-search-implementations). It replaces search.go alone with a trusted ancestor version. Verify both reports via scripts/compare_bench.py. Keep the ordinary Linux job single-run and compare like storage media.

@@ -1,0 +1,152 @@
+trial=baseline
+seed=20261231 os=linux arch=amd64 cpus=4 go=go1.26.12
+concurrency=1 setup=291.548791ms
+cold_A=6.217107ms
+cold_B=5.321106ms
+cold_C=5.241086ms
+cold_D=4.834997ms
+cold_E=4.733785ms
+warmup recall calls=450 errors=0 p50=864.318µs p95=3.795896ms p99=4.101656ms
+warmup propose calls=50 errors=0 p50=777.628µs p95=878.985µs p99=1.047037ms
+warmup hybrid calls=50 errors=0 p50=987.113µs p95=1.086337ms p99=1.137769ms
+warmup common calls=150 errors=0 p50=3.591299ms p95=3.975165ms p99=4.328881ms
+warmup unique calls=100 errors=0 p50=810.402µs p95=927.158µs p99=1.113208ms
+warmup miss calls=150 errors=0 p50=730.757µs p95=864.318µs p99=1.507819ms
+measured recall calls=9000 errors=0 p50=870.149µs p95=3.892668ms p99=4.198906ms
+measured propose calls=1000 errors=0 p50=889.968µs p95=1.08302ms p99=1.198865ms
+measured hybrid calls=1000 errors=0 p50=985.57µs p95=1.152234ms p99=1.343576ms
+measured common calls=3000 errors=0 p50=3.579453ms p95=4.077756ms p99=4.623812ms
+measured unique calls=2000 errors=0 p50=798.276µs p95=948.157µs p99=1.139231ms
+measured miss calls=3000 errors=0 p50=735.294µs p95=879.97µs p99=1.027997ms
+concurrency=8 setup=286.263187ms
+cold_A=6.513633ms
+cold_B=5.534267ms
+cold_C=5.338962ms
+cold_D=4.677588ms
+cold_E=4.824749ms
+warmup recall calls=450 errors=0 p50=10.029379ms p95=14.409607ms p99=16.292226ms
+warmup propose calls=50 errors=0 p50=9.35688ms p95=14.787754ms p99=17.664478ms
+warmup hybrid calls=50 errors=0 p50=9.51474ms p95=14.907545ms p99=17.382364ms
+warmup common calls=150 errors=0 p50=11.591353ms p95=14.932612ms p99=17.151537ms
+warmup unique calls=100 errors=0 p50=9.406834ms p95=12.832414ms p99=14.948686ms
+warmup miss calls=150 errors=0 p50=9.203132ms p95=13.532863ms p99=14.84474ms
+measured recall calls=9000 errors=0 p50=9.706065ms p95=14.374369ms p99=15.622569ms
+measured propose calls=1000 errors=0 p50=9.325357ms p95=12.928531ms p99=14.750242ms
+measured hybrid calls=1000 errors=0 p50=9.469764ms p95=13.937412ms p99=15.319368ms
+measured common calls=3000 errors=0 p50=11.527472ms p95=14.78918ms p99=17.123207ms
+measured unique calls=2000 errors=0 p50=9.334289ms p95=13.335428ms p99=14.946656ms
+measured miss calls=3000 errors=0 p50=9.320578ms p95=13.686696ms p99=14.976086ms
+trial=candidate
+seed=20261231 os=linux arch=amd64 cpus=4 go=go1.26.12
+concurrency=1 setup=285.605692ms
+cold_A=6.141913ms
+cold_B=5.637389ms
+cold_C=5.246737ms
+cold_D=4.879063ms
+cold_E=4.953261ms
+warmup recall calls=450 errors=0 p50=843.519µs p95=2.834062ms p99=3.533044ms
+warmup propose calls=50 errors=0 p50=784.654µs p95=986.398µs p99=1.590352ms
+warmup hybrid calls=50 errors=0 p50=986.482µs p95=1.085072ms p99=1.178832ms
+warmup common calls=150 errors=0 p50=2.61952ms p95=3.39802ms p99=3.820766ms
+warmup unique calls=100 errors=0 p50=790.99µs p95=899.132µs p99=1.432561ms
+warmup miss calls=150 errors=0 p50=731.941µs p95=843.443µs p99=1.151252ms
+measured recall calls=9000 errors=0 p50=811.36µs p95=2.742671ms p99=2.881393ms
+measured propose calls=1000 errors=0 p50=803.934µs p95=956.237µs p99=1.091471ms
+measured hybrid calls=1000 errors=0 p50=949.968µs p95=1.08048ms p99=1.300027ms
+measured common calls=3000 errors=0 p50=2.57542ms p95=2.834865ms p99=3.158647ms
+measured unique calls=2000 errors=0 p50=762.641µs p95=868.806µs p99=1.087682ms
+measured miss calls=3000 errors=0 p50=705.997µs p95=805.897µs p99=942.833µs
+concurrency=8 setup=281.314635ms
+cold_A=6.872507ms
+cold_B=6.04601ms
+cold_C=5.743756ms
+cold_D=5.636715ms
+cold_E=5.443239ms
+warmup recall calls=450 errors=0 p50=7.817438ms p95=10.669147ms p99=12.338271ms
+warmup propose calls=50 errors=0 p50=7.640747ms p95=11.520372ms p99=13.162809ms
+warmup hybrid calls=50 errors=0 p50=7.557327ms p95=11.381433ms p99=12.88022ms
+warmup common calls=150 errors=0 p50=8.824404ms p95=10.871346ms p99=13.100696ms
+warmup unique calls=100 errors=0 p50=7.595854ms p95=9.753942ms p99=10.492327ms
+warmup miss calls=150 errors=0 p50=7.322333ms p95=10.198139ms p99=11.524994ms
+measured recall calls=9000 errors=0 p50=7.729846ms p95=10.621786ms p99=11.592068ms
+measured propose calls=1000 errors=0 p50=7.43257ms p95=9.844558ms p99=11.104997ms
+measured hybrid calls=1000 errors=0 p50=7.489554ms p95=10.47176ms p99=11.146676ms
+measured common calls=3000 errors=0 p50=8.77763ms p95=10.983459ms p99=12.381828ms
+measured unique calls=2000 errors=0 p50=7.389965ms p95=10.055966ms p99=11.086258ms
+measured miss calls=3000 errors=0 p50=7.400516ms p95=10.076512ms p99=10.959118ms
+trial=candidate
+seed=20261231 os=linux arch=amd64 cpus=4 go=go1.26.12
+concurrency=1 setup=293.171245ms
+cold_A=6.690313ms
+cold_B=5.473669ms
+cold_C=5.174157ms
+cold_D=5.143732ms
+cold_E=5.050166ms
+warmup recall calls=450 errors=0 p50=844.5µs p95=2.7867ms p99=2.949677ms
+warmup propose calls=50 errors=0 p50=757.594µs p95=861.901µs p99=972.924µs
+warmup hybrid calls=50 errors=0 p50=951.351µs p95=1.10617ms p99=1.544764ms
+warmup common calls=150 errors=0 p50=2.611893ms p95=2.856902ms p99=3.342888ms
+warmup unique calls=100 errors=0 p50=781.481µs p95=864.304µs p99=1.078917ms
+warmup miss calls=150 errors=0 p50=715.317µs p95=856.688µs p99=1.175478ms
+measured recall calls=9000 errors=0 p50=809.574µs p95=2.734708ms p99=2.881418ms
+measured propose calls=1000 errors=0 p50=794.966µs p95=968.402µs p99=1.132438ms
+measured hybrid calls=1000 errors=0 p50=937.101µs p95=1.062107ms p99=1.245823ms
+measured common calls=3000 errors=0 p50=2.563169ms p95=2.827593ms p99=3.035405ms
+measured unique calls=2000 errors=0 p50=760.327µs p95=871.456µs p99=1.059223ms
+measured miss calls=3000 errors=0 p50=700.535µs p95=804.52µs p99=958.557µs
+concurrency=8 setup=277.117416ms
+cold_A=6.055356ms
+cold_B=5.434124ms
+cold_C=5.264528ms
+cold_D=5.617919ms
+cold_E=5.100288ms
+warmup recall calls=450 errors=0 p50=7.526764ms p95=10.37884ms p99=12.089003ms
+warmup propose calls=50 errors=0 p50=7.286532ms p95=10.608532ms p99=11.737569ms
+warmup hybrid calls=50 errors=0 p50=7.246151ms p95=11.098782ms p99=12.089003ms
+warmup common calls=150 errors=0 p50=8.592801ms p95=10.669508ms p99=15.095181ms
+warmup unique calls=100 errors=0 p50=7.237746ms p95=10.08163ms p99=11.775701ms
+warmup miss calls=150 errors=0 p50=7.065937ms p95=9.644599ms p99=10.495998ms
+measured recall calls=9000 errors=0 p50=7.672065ms p95=10.599869ms p99=11.855466ms
+measured propose calls=1000 errors=0 p50=7.359937ms p95=10.008672ms p99=11.18061ms
+measured hybrid calls=1000 errors=0 p50=7.443873ms p95=10.338531ms p99=11.272731ms
+measured common calls=3000 errors=0 p50=8.733077ms p95=10.978364ms p99=12.545604ms
+measured unique calls=2000 errors=0 p50=7.320208ms p95=10.135636ms p99=11.254403ms
+measured miss calls=3000 errors=0 p50=7.31797ms p95=10.152642ms p99=11.192443ms
+trial=baseline
+seed=20261231 os=linux arch=amd64 cpus=4 go=go1.26.12
+concurrency=1 setup=287.114299ms
+cold_A=6.595903ms
+cold_B=5.583616ms
+cold_C=5.227812ms
+cold_D=5.116934ms
+cold_E=4.936968ms
+warmup recall calls=450 errors=0 p50=825.876µs p95=3.666164ms p99=3.780365ms
+warmup propose calls=50 errors=0 p50=755.04µs p95=864.075µs p99=1.025412ms
+warmup hybrid calls=50 errors=0 p50=952.401µs p95=1.145781ms p99=1.566205ms
+warmup common calls=150 errors=0 p50=3.501871ms p95=3.764151ms p99=4.106941ms
+warmup unique calls=100 errors=0 p50=771.005µs p95=888.126µs p99=952.322µs
+warmup miss calls=150 errors=0 p50=716.217µs p95=818.225µs p99=1.11656ms
+measured recall calls=9000 errors=0 p50=803.637µs p95=3.613581ms p99=3.766769ms
+measured propose calls=1000 errors=0 p50=801.279µs p95=952.935µs p99=1.093047ms
+measured hybrid calls=1000 errors=0 p50=933.628µs p95=1.052042ms p99=1.269566ms
+measured common calls=3000 errors=0 p50=3.385631ms p95=3.722473ms p99=3.849718ms
+measured unique calls=2000 errors=0 p50=753.569µs p95=858.125µs p99=1.013726ms
+measured miss calls=3000 errors=0 p50=697.563µs p95=803.137µs p99=982.683µs
+concurrency=8 setup=271.632307ms
+cold_A=6.151313ms
+cold_B=5.333991ms
+cold_C=5.172842ms
+cold_D=5.253256ms
+cold_E=5.008313ms
+warmup recall calls=450 errors=0 p50=9.464633ms p95=13.674775ms p99=14.78208ms
+warmup propose calls=50 errors=0 p50=9.190551ms p95=14.184055ms p99=17.222057ms
+warmup hybrid calls=50 errors=0 p50=9.065536ms p95=13.923314ms p99=16.946813ms
+warmup common calls=150 errors=0 p50=11.09453ms p95=14.031508ms p99=16.803151ms
+warmup unique calls=100 errors=0 p50=9.043193ms p95=11.988721ms p99=13.674775ms
+warmup miss calls=150 errors=0 p50=8.747052ms p95=12.114363ms p99=13.826503ms
+measured recall calls=9000 errors=0 p50=9.404784ms p95=13.916072ms p99=16.041083ms
+measured propose calls=1000 errors=0 p50=9.056336ms p95=12.797092ms p99=14.556882ms
+measured hybrid calls=1000 errors=0 p50=9.153141ms p95=13.545875ms p99=14.383327ms
+measured common calls=3000 errors=0 p50=11.168166ms p95=14.375826ms p99=16.782596ms
+measured unique calls=2000 errors=0 p50=9.015438ms p95=13.353586ms p99=14.751039ms
+measured miss calls=3000 errors=0 p50=8.997215ms p95=13.452625ms p99=14.675454ms

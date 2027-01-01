@@ -1,6 +1,16 @@
 # Development handoff • 2027-01-01
 
-## M4-06 common-term recall
+## M4-06 Linux comparison
+
+PR #13 merged on main at d885113. Post-merge CI passed. That state alone does not document independent human approval. See [remaining gates](READINESS.md).
+
+On perf/linux-paired, the [two hosted experiments](BENCHMARK.md#paired-linux-recall) at 66dc385 ran the pre-#13 and current search code in the same isolated container per job. Each job ran four trials. All 160,000 measured calls and 8,000 warmups passed. Eight-worker recall improved by 19.41% and 21.65% by mean of trial medians. Host differences remain unexplained. No application, dependency, authorization or deployment changes.
+
+Agents implemented synthetic comparison tests and Linux context collection. Tests first failed on missing helpers. The first ancestor check assumed 40-character IDs and rejected this repository’s 64-character IDs. It now uses the checked-out revision length. A comparison test initially changed a warmup instead of a measured row. Independent review found no blocker and prompted snapshot labels. Both paired hosted jobs passed. Replaying the stored reports reproduced every summary row.
+
+Use [the comparison procedure](OFFLINE.md#compare-two-search-implementations) on trusted revisions only. Normal checks have reverted to one CLI run. Next repeat the workload on a documented four-core, 8 GB SSD machine. The Docker fixtures use tmpfs. Do not infer physical drive latency, cross-host consistency or the cause of a prior regression from these samples. Keychain opt-in and live tests remain outside this work.
+
+## Prior M4-06 common-term recall
 
 PR #12 merged at 8faf2d5 and main CI passed. Branch perf/common-recall changes when the vault checks search postings against current grants. **Independent human review required before merge** under [governance](../GOVERNANCE.md). See [ADR 0014](adr/0014-ranked-posting-checks.md), implementation 3b81f23 and [paired results](BENCHMARK.md#ranked-posting-checks). No migration, new dependencies or client changes.
 

@@ -2,6 +2,7 @@
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+from pathlib import Path
 
 from compare_bench import compare
 
@@ -32,6 +33,22 @@ class TestCompareBench(unittest.TestCase):
         self.assertIn("common", summary)
         self.assertIn("workers=8 common baseline_ms=1.000000 candidate_ms=0.800000 change_pct=-20.00", summary)
         self.assertIn("workers=1 miss baseline_ms=0.000950 candidate_ms=0.000950 change_pct=+0.00", summary)
+
+    def test_both_trials_contribute(self):
+        prefix = "measured recall calls=9000 errors=0 p50="
+        data = fixture().replace(prefix + "1ms", prefix + "2ms", 1)
+        data = data.replace(prefix + "800µs", prefix + "1.6ms", 1)
+        self.assertIn("workers=1 recall baseline_ms=1.500000 candidate_ms=1.200000 change_pct=-20.00",
+                      compare(data))
+
+    def test_recorded_linux_trials(self):
+        reports = Path(__file__).resolve().parents[1] / "docs" / "benchmarks"
+        for job, change in (("push", "-19.41"), ("pr", "-21.65")):
+            with self.subTest(job=job):
+                raw = (reports / f"linux-paired-{job}.txt").read_text(encoding="utf-8")
+                rows = compare(raw).splitlines()
+                recall = next(row for row in rows if row.startswith("workers=8 recall "))
+                self.assertTrue(recall.endswith("change_pct=" + change))
 
     def test_reject_invalid_trials(self):
         data = fixture()
