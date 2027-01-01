@@ -1,5 +1,19 @@
 # Development handoff • 2027-01-01
 
+**M4-05 implemented on feat/conflict-review** from 1ede5fe. Implementation ff45032. M4 depends on [PR #3](https://github.com/ronli-io/memosatchel/pull/3). Independent human authorization review remains open. No deployment.
+
+## M4-05 • Conflict review and undo
+
+Read [ADR 0010](adr/0010-conflict-review.md), [owner commands](OWNER.md#review-conflicts-and-undo) and [recovery](RECOVERY.md). Two agents implemented undo and fake MCP denials. The lead integrated schema 7, decision checks, evidence handling and terminal commands. Initial tests failed on missing methods and commands. TestCompetingEdits, TestNoteDecision, TestStaleNoteDecision and TestConflictConsole cover paused senders, competing edits, stale previews, deletion and confirmation cancellation.
+
+Independent review found lost evidence warnings after relinking. TestUndoUnsupported reproduced the loss. All five variants passed after scoping warnings by revision and handling link changes. Independent static recheck found no further blocker.
+
+Go 1.26.12 and SQLCipher 4.22.0 on macOS arm64. Module verification, tidy diff, formatting, vet, uncached normal and race suites across ten packages, encrypted subprocess integration, build, relocated package, govulncheck 1.11.0, Gitleaks and repository checks passed. See [benchmarks](BENCHMARK.md). Keychain opt-in skipped. Duplicate library and local signing warnings persist.
+
+Next is M4-06. Establish lexical recall on labeled synthetic fixtures with expired, revoked and cross-recipient distractors before evaluating hybrid retrieval. Keep M3-06 and the pilot gated.
+
+## Prior M4-04 status
+
 **M4-04 implemented locally on feat/private-archives** from f85528a. M4 remains local and depends on PR #3. Independent human review remains required for authorization changes.
 
 ## M4-04 • Private archives

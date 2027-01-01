@@ -79,3 +79,5 @@ Independent local work can proceed while M3-06 remains gated. No live pilot or h
 M4-02 uses [Notes v1](NOTES.md). The local adapter preserves original facts and source dates. M4-03 adds [manual rescans](NOTES.md#rescan-the-same-source), accepting consecutive revisions without overwriting local corrections.
 
 M4-04 uses [owner-only transcript archives](ARCHIVES.md) with explicit evidence links. The owner grants a one-time terminal read. No assistant receives a transcript retrieval tool.
+
+M4-05 adds [owner conflict review and undo](OWNER.md#review-conflicts-and-undo) and [file decisions](NOTES.md#review-conflicting-notes). M4-06 begins with a reproducible authorized retrieval baseline and negative fixtures.

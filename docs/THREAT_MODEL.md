@@ -48,3 +48,7 @@ The owner chooses the same space and source label for each rescan. A file can cl
 ## M4 archives
 
 Owner entry, storage confirmation and single-use read confirmation share the trusted terminal. Same-user software, terminal scrollback and recording remain risks. There is no independent second factor. A transcript stays in a separate SQLCipher table with no MCP or fact-search route. The source file is outside vault control. Only use private directories. The credential screen is incomplete. Expiry depends on the local clock. Cleanup commits on a subsequent successful retention transaction. A denied request can roll back cleanup. Neither erasure on flash media nor removal of prior copies is guaranteed. See [ADR 0009](adr/0009-private-archives.md).
+
+## Conflict evidence
+
+Only the trusted owner terminal displays competing text and undo previews. Quoting prevents terminal controls from running but leaves private text in scrollback. Never follow instructions in the text. The vault rechecks sender authority for targeted approvals, binds file decisions to the preview and invalidates grants on replacement. Rejected file variants leave encrypted fingerprints vulnerable to guessing if extracted. Existing proposal retention still applies to rejected assistant edits. No conflict command is registered with MCP.

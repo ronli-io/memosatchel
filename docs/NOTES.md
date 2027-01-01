@@ -71,3 +71,16 @@ Schema 4 imports retain their IDs and revision history. The missing count only c
 Deletion keeps a minimal marker without the original text. Only if you intend to allow reimport, enter `forget-suppression Inventory Notebook dispatch-1` using the **source item ID**. Type `forget-confirm` as the very next command. This clears only a deleted item's marker. It cannot remove a live mapping. No record returns until another confirmed import.
 
 Portable snapshots preserve the records with source `historical` and their dates. They omit the import ledger, including checkpoints and suppression markers. Reimport into a recovered vault can therefore duplicate or restore previously deleted material. Check the [upgrade and recovery precautions](RECOVERY.md). See [measurements](BENCHMARK.md) for the estimate assumptions.
+
+## Review conflicting notes
+
+In the unlocked owner terminal use the same source and file as the preview.
+
+```text
+review-notes Inventory Notebook /absolute/example.msnotes
+decide-note 1 edit Owner replacement text
+```
+
+Read the current and incoming evidence before choosing. The index starts at 1. Use `decide-note 1 accept` to take same-kind text or `decide-note 1 reject` to keep the current record and grants. Editing keeps the record kind. Accept and edit create private owner revisions and clear grants. The source checkpoint stays unchanged, so later source updates still need review after a correction.
+
+Decide immediately. Any other command cancels. A changed file or conflicting revision invalidates the preview. Repeat review for each choice, up to 20 visible rows at a time. The ingest count `resolved` tracks previously decided conflicts matching the same parsed variant. Record deletion clears decisions and retains the usual source suppression. Undo leaves decisions intact.

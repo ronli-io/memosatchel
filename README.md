@@ -33,7 +33,9 @@ Follow the [historical notes walkthrough](docs/NOTES.md) to preview a private `.
 
 Follow the [private archive exercise](docs/ARCHIVES.md) to save a synthetic transcript with a mandatory expiry. Each display needs separate owner confirmation. Archives stay out of MCP search, exports and portable backups. Review linked facts before deleting an archive.
 
-**Upgrade notice.** The first successful unlock migrates older vaults to schema 6. Upgrading from schema 1 or 2 turns off automatic preference rules. Schema 3 settings are preserved. Review [rollback precautions](docs/RECOVERY.md) first. Use synthetic vaults only.
+Use [owner conflict review](docs/OWNER.md#review-conflicts-and-undo) to compare targeted proposals, decide conflicting file rows or undo the latest edit. Restoring text creates a new private revision and clears grants.
+
+**Upgrade notice.** The first successful unlock migrates older vaults to schema 7. Upgrading from schema 1 or 2 turns off automatic preference rules. Schema 3 settings are preserved. Review [rollback precautions](docs/RECOVERY.md) first. Use synthetic vaults only.
 
 ## Host your own local vault
 

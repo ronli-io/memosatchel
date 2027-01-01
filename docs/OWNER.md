@@ -95,3 +95,17 @@ Each preview shows source, project, kind, edit target and expected revision, old
 Local opt-in automatic capture accepts only new preferences whose entire text is `Use dark mode.`, `Use light mode.`, `Use metric units.` or `Use imperial units.` It saves privately. Other preferences still need review. Obvious credential patterns can be rejected before storage. Screening is incomplete. Do not submit secrets.
 
 Use `activity` to locate recent revision IDs, then `inspect RECORD` for private history. Activity metadata ages out after 30 days on the next successful vault transaction. Deletion clears all linked revisions, grants, share history, proposal copies and search entries. It cannot retract older disclosures. See [backup and restore](RECOVERY.md).
+
+## Review conflicts and undo
+
+Run `conflicts` in the unlocked owner terminal to compare pending targeted proposals with current records. Treat quoted text as untrusted. Use `conflicts 20` for the next page. Restart at zero after a decision because positions change. Choose one command using the displayed proposal ID.
+
+```text
+resolve PROPOSAL accept
+resolve PROPOSAL reject
+resolve PROPOSAL edit Owner replacement text
+```
+
+Acceptance and editing require live sender permission and the expected revision. They clear grants and leave competing proposals stale. Reject stale proposals explicitly. Rejecting leaves the record unchanged. For file conflicts use [review-notes](NOTES.md#review-conflicting-notes).
+
+To copy revision 2 over current revision 3, enter `undo RECORD 3`, check both quoted versions, then immediately enter `undo-confirm`. Any intervening command cancels. The result is private revision 4. Prior grants and evidence links stay behind. Check evidence warnings and re-link if appropriate. Repeated undo alternates the last two texts. Undo cannot recover expired or deleted records, remove rejection markers or reverse an entire batch.

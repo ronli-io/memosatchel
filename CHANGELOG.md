@@ -4,6 +4,8 @@
 
 ### Extended pilot preparation
 
+- Added owner review for targeted edits and conflicting notes. Undo creates a private revision and clears grants. Schema 7 tracks file decisions and revision-specific evidence warnings.
+
 - Added optional encrypted transcripts, one-time owner reads, mandatory expiry and revision-specific evidence links in schema 6. Removal can retain or delete dependent facts. Portable backups omit transcripts and evidence metadata.
 
 - Added manual Notes v1 rescans, checkpoint status and confirmed deletion marker removal. Schema 5 keeps source and local revisions separate. Accepted updates clear previous sharing grants.

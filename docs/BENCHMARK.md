@@ -128,3 +128,7 @@ go test -count=1 -run '^TestOAuthFlow$' -v ./internal/remote
 ```
 
 Apple M3 Pro, macOS arm64, Go 1.26.12, SQLCipher 4.22.0. Ten 64 KiB synthetic transcripts averaged 17.79 ms per save, read and remove cycle, including validation and confirmation. Each cycle used 285,332 Go bytes and 433 allocations on average. No linked facts, terminal rendering, user delay or file reads were included. The separate in-memory TLS run had 200 successful recalls, p50 0.636 ms, p95 0.799 ms and p99 0.935 ms.
+
+## M4-05 • 2027-01-01
+
+On the Apple M3 Pro above, Go 1.26.12 and SQLCipher 4.22.0, run `go test -run '^$' -bench '^Benchmark(Rescan|ReviewNotes|Notes)500$' -benchtime=5x -benchmem ./internal/app` with the project environment loaded. For ff45032, five iterations averaged 11.08 ms and 2,250,022 B/op to classify 500 changed same-revision rows and load the first 20 evidence pairs. This excludes file reading, terminal output and applying a decision. Notes500 averaged 30.37 ms and Rescan500 averaged 32.20 ms. These short local runs do not establish tail latency.
