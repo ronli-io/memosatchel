@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"sync"
@@ -13,6 +14,8 @@ import (
 	"github.com/ronli-io/memosatchel/internal/domain"
 	"github.com/ronli-io/memosatchel/internal/storage"
 )
+
+var ErrUnlockFull = errors.New("vault storage full during unlock")
 
 type Vault struct {
 	mu      sync.Mutex
@@ -60,8 +63,14 @@ func (v *Vault) open(key []byte, create, empty bool) error {
 	if e != nil {
 		return e
 	}
+	return v.finishOpen(db, create, empty)
+}
+
+// finishOpen owns the keyed handle. The caller holds v.mu throughout
+// migration so no reader can observe an unfinished or failed upgrade.
+func (v *Vault) finishOpen(db *sql.DB, create, empty bool) error {
 	v.db = db
-	e = v.transaction(func(tx *sql.Tx) error {
+	e := v.transaction(func(tx *sql.Tx) error {
 		if create {
 			if _, err := tx.Exec(storage.Schema); err != nil {
 				return err
@@ -81,6 +90,9 @@ func (v *Vault) open(key []byte, create, empty bool) error {
 	if e != nil {
 		db.Close()
 		v.db = nil
+		if !create && storage.IsFull(e) {
+			return ErrUnlockFull
+		}
 	}
 	return e
 }
