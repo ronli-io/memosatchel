@@ -1,5 +1,19 @@
 # Development handoff • 2027-01-01
 
+**Schema 8 measurement follow-up** on perf/schema-upgrade-rehearsal from 7178615. The test code is eb183b1. [PR #7](https://github.com/ronli-io/memosatchel/pull/7) still needs independent human review of grant enforcement. No new runtime behavior, live study or deployment.
+
+## First unlock and temporary disk use
+
+Read the [nine recorded trials](BENCHMARK.md#schema-8-upgrade-rehearsal) and [rollback guidance](RECOVERY.md). On this M3 Pro the median first unlock took 30.63 ms for 10,000 short grants, 336.02 ms for 100,000 short grants and 354.93 ms for 10,000 longer grants. The largest sampled extra logical size was 41.33 MiB. This excludes backup copies and does not define a minimum free-space requirement.
+
+Two agents implemented the sampler and integrity checks. The lead added reconstructed encrypted fixtures, timing and integration. Initial tests lacked seedUpgrade and checkLegacyIndexes. Independent review prompted a preflight check of all four source indexes and a negative test for an empty index. Recheck found no blocker. The sampler test uses virtual time for transient journal growth. TestSchemaUpgradeRehearsal verifies the real migration and restart in CI. TestPostingUpgrade separately covers rollback.
+
+Go 1.26.12, SQLCipher 4.22.0, macOS 27.3 arm64. Formatting, module verification and tidy diff, vet, normal and race tests across ten packages, encrypted subprocess integration, relocated package, govulncheck 1.11.0, Gitleaks, repository and diff checks passed. Isolated Keychain testing skipped. Native linker and local signing warnings persist.
+
+Next confirm human review and merge status for the grant changes. A useful offline follow-up is a controlled SQLite full-disk failure and retry using a disposable synthetic vault. Keep [M4-07](PILOT.md) and M3-06 gated.
+
+## Prior latency follow-up
+
 **M4-06 latency follow-up on perf/authorized-recall** from 30c3ab6. Implementation 5b9e499. [PR #6](https://github.com/ronli-io/memosatchel/pull/6) merged the offline rehearsal. M4-07 participation and M3-06 remain gated. No deployment.
 
 ## Schema 8 • Direct grant lookup

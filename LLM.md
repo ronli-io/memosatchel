@@ -42,3 +42,5 @@ For M4-06 see [ADR 0011](docs/adr/0011-local-recall.md), internal/app/search.go,
 For M4-07 read [the draft protocol](docs/PILOT.md) and [offline rehearsal](docs/pilot/REHEARSAL.md). TestPilotCards exercises the printed fixtures through SQLCipher. Keep recruitment closed pending human review. Never put participant data, withdrawal codes or completed forms in the workspace.
 
 Read [ADR 0012](docs/adr/0012-grant-postings.md) for schema 8. Keep grant writes in internal/app/review.go, migration in migrate.go and benchmark seeding in fixture.go aligned. Run TestPosting, TestCommonTermLiveRanking and TestRepeatedRecall after changing lookup behavior.
+
+The [schema 8 benchmark](docs/BENCHMARK.md#schema-8-upgrade-rehearsal) uses test-only reconstructed fixtures in internal/app/upgrade_*_test.go. Repeat with one iteration per trial. Report sampled logical file peaks separately from physical disk requirements. Never point test code at an owner vault.

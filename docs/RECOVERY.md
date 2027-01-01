@@ -45,6 +45,8 @@ Before unlocking an older vault, stop the owner process and preserve a protected
 
 Schema 8 gives each grant an internal integer key and rebuilds the recipient search tables from the authoritative grants. Allow free space for a second grant table, index rebuilds and the rollback journal. Unlock may take longer on a large vault. On failure the transaction rolls back and the vault stays locked. Preserve the original copy, resolve any storage problem and retry with the new build. Never edit the schema version manually. Portable backups still omit permissions and search indexes. See [ADR 0012](adr/0012-grant-postings.md).
 
+In the [synthetic rehearsal](BENCHMARK.md#schema-8-upgrade-rehearsal), 100,000 short grants used 22.39 MiB above the starting database size at the sampled peak. With longer wording, 10,000 grants used 41.33 MiB extra. The rollback journal accounts for much of this temporary space. Allow additional headroom and separate space for your protected copy. Record count alone cannot predict the requirement. Never run the synthetic fixture builder on an existing vault.
+
 Schema 7 keeps existing evidence warnings per revision and starts with no file decisions. Portable snapshots preserve surviving revision text but omit decision fingerprints and warnings. After restore, check the source before reimporting.
 
 Schema 6 adds [private transcript archives](ARCHIVES.md). An upgrade starts with no transcripts or links. Both portable formats omit transcripts, evidence links and unsupported warnings. Surviving facts and their revisions remain. Inspect them before re-sharing after restore. Archive expiry does not remove old backup files, original plaintext inputs or raw database copies. Manage the lifetime of those copies separately.

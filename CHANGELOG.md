@@ -4,6 +4,8 @@
 
 ### Extended pilot preparation
 
+- Added a synthetic schema 7 to 8 upgrade rehearsal with first-unlock timing, sampled journal and database sizes, and reader isolation checks after restart.
+
 - Accelerated common-term search with a direct lookup for each grant. Schema 8 rebuilds reader indexes on upgrade. Back up the closed vault before first unlock.
 
 - Added a draft two-week study protocol, participant choices, matched synthetic handoffs and offline checks for assignment, scoring, disclosure boundaries and revocation. Enrollment remains closed.

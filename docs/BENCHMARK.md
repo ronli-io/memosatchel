@@ -348,3 +348,45 @@ measured recall calls=9000 errors=0 p50=9.441708ms p95=14.251791ms p99=15.988458
 measured propose calls=1000 errors=0 p50=9.155125ms p95=13.320667ms p99=14.684542ms
 measured hybrid calls=1000 errors=0 p50=9.162958ms p95=13.948292ms p99=14.622375ms
 ```
+
+## Schema 8 upgrade rehearsal
+
+2027-01-01 • Test code eb183b1 on Apple M3 Pro, 12 logical CPUs, 18 GiB RAM, internal SSD, macOS 27.3 arm64, Go 1.26.12 and SQLCipher 4.22.0. These are local synthetic measurements. Power state and OS caches were uncontrolled.
+
+| Records and grant wording | Median first unlock | Before MiB | After MiB | Journal peak MiB | Combined peak MiB | Extra MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10,000 short | 30.63 ms | 3.74 | 4.41 | 1.55 | 5.96 | 2.22 |
+| 100,000 short | 336.02 ms | 37.28 | 44.50 | 15.17 | 59.67 | 22.39 |
+| 10,000 longer | 354.93 ms | 42.77 | 56.02 | 28.08 | 84.10 | 41.33 |
+
+**Plan for wording size as well as record count.** Adding 1,008 bytes per grant to the smaller fixture produced the largest measured increase. The rollback journal disappeared after commit, but the upgraded database remained larger. The sampled peaks exclude the [protected rollback copy](RECOVERY.md). They cannot establish a safe free-space minimum.
+
+### Reproduce
+
+Run from the repository root. Each invocation creates private temporary directories with fresh random keys. No existing vault path or Keychain account is accepted.
+
+```sh
+. scripts/env.sh
+go test -count=1 -run 'TestSchemaUpgradeRehearsal|TestUpgradePreflight|Test.*UpgradeDisk|TestPostingUpgrade' ./internal/app
+go test -count=3 -run "^$" -bench "^BenchmarkSchemaUpgrade$" -benchtime=1x ./internal/app
+```
+
+The [fixture](../internal/app/upgrade_bench_test.go) reconstructs the schema 7 grant layout and version in an empty encrypted test vault. It approximates a clean earlier database. Historical page layout, fragmentation, multiple revisions and accumulated archives can differ. Each item has one private revision, one grant, one share history entry and one search entry. Four readers in the same space receive equal disjoint partitions. The longer case appends 112 repetitions of a nine-byte word with its leading space. Preflight checks the starting schema and all four reader index counts.
+
+Each trial times the first application unlock with the key already in memory, including database open, migration, index rebuild, pruning and commit. It excludes key retrieval, fixture creation, subsequent checks and restart. The [sampler](../internal/app/upgrade_disk_test.go) reads the logical lengths of the database and rollback journal before, during and after unlock, aiming for 1 ms intervals. Peak is the largest paired sum. Extra is that peak minus the starting size. Journal peak is reported independently. Sequential file stats can miss brief spikes and sampling adds overhead. These figures exclude filesystem allocation effects, snapshots, credentials and unrelated files.
+
+After unlock and again after reopening the vault, the [verifier](../internal/app/upgrade_verify_test.go) checks schema 8, row counts and every posting against its expected reader, grant and revision. It exercises live recall at both ends of each reader partition and checks private and other-reader misses. A smaller 128-record run exercises the same path in ordinary tests. All nine measured trials passed. Use one iteration per trial to keep the time and disk fields paired.
+
+### Recorded trials
+
+```text
+BenchmarkSchemaUpgrade/10000-12 1 31559041 ns/op 4628480 after-B 3923968 before-B 2327088 extra-B 1622576 journal-B 6251056 peak-B 33.00 samples
+BenchmarkSchemaUpgrade/10000-12 1 30579875 ns/op 4628480 after-B 3923968 before-B 2327088 extra-B 1622576 journal-B 6251056 peak-B 32.00 samples
+BenchmarkSchemaUpgrade/10000-12 1 30628375 ns/op 4628480 after-B 3923968 before-B 2327088 extra-B 1622576 journal-B 6251056 peak-B 32.00 samples
+BenchmarkSchemaUpgrade/100000-12 1 335390792 ns/op 46657536 after-B 39092224 before-B 23475560 extra-B 15910248 journal-B 62567784 peak-B 337.0 samples
+BenchmarkSchemaUpgrade/100000-12 1 337732083 ns/op 46657536 after-B 39092224 before-B 23475560 extra-B 15910248 journal-B 62567784 peak-B 339.0 samples
+BenchmarkSchemaUpgrade/100000-12 1 336016416 ns/op 46657536 after-B 39092224 before-B 23475560 extra-B 15910248 journal-B 62567784 peak-B 337.0 samples
+BenchmarkSchemaUpgrade/10000-long-12 1 354928542 ns/op 58736640 after-B 44843008 before-B 43340544 extra-B 29446912 journal-B 88183552 peak-B 356.0 samples
+BenchmarkSchemaUpgrade/10000-long-12 1 365059458 ns/op 58736640 after-B 44843008 before-B 43340544 extra-B 29446912 journal-B 88183552 peak-B 366.0 samples
+BenchmarkSchemaUpgrade/10000-long-12 1 354135667 ns/op 58736640 after-B 44843008 before-B 43340544 extra-B 29446912 journal-B 88183552 peak-B 355.0 samples
+```

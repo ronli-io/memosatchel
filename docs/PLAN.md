@@ -82,4 +82,4 @@ M4-04 uses [owner-only transcript archives](ARCHIVES.md) with explicit evidence 
 
 M4-05 adds [owner conflict review and undo](OWNER.md#review-conflicts-and-undo) and [file decisions](NOTES.md#review-conflicting-notes). M4-06 compares literal retrieval with [bounded local expansion](adr/0011-local-recall.md). Review the [latency and quality evidence](BENCHMARK.md) before the gated M4-07 pilot.
 
-M4-06 latency follow-up uses [direct grant lookup](adr/0012-grant-postings.md). Check [local measurements](BENCHMARK.md) separately from reference-host validation. The live pilot remains gated.
+M4-06 latency follow-up uses [direct grant lookup](adr/0012-grant-postings.md). Check [local measurements](BENCHMARK.md) separately from reference-host validation. The [schema 8 upgrade rehearsal](BENCHMARK.md#schema-8-upgrade-rehearsal) covers local migration costs and restart integrity. The live pilot remains gated.
