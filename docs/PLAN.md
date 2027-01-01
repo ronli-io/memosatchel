@@ -87,3 +87,5 @@ M4-06 latency follow-up uses [direct grant lookup](adr/0012-grant-postings.md). 
 The [capacity failure rehearsal](BENCHMARK.md#capacity-failure-and-retry) checks rollback, lock state and successful retry for a database page limit. The [interruption rehearsal](BENCHMARK.md#interrupted-upgrade) covers process exit on both sides of commit and [owner restart](adr/0013-owner-restart.md). The [isolated Linux checks](OFFLINE.md#isolated-linux-checks) exercise kernel capacity errors on a separate tmpfs and repeat the handoff without external routes. Hardware faults and power loss remain unverified. Track the remaining [validation and approvals](READINESS.md).
 
 For M4-06 use the [query breakdown](BENCHMARK.md#recall-by-query-class) to distinguish common-query service cost from time waiting behind other calls. Keep the aggregate recall budget and verify response correctness before interpreting timings.
+
+M4-06 [ranked posting checks](adr/0014-ranked-posting-checks.md) require independent human review of the grant enforcement path. Compare [healthy and deliberately stale queries](BENCHMARK.md#ranked-posting-checks) separately and repeat on reference hardware.

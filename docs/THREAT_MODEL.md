@@ -3,7 +3,7 @@
 | Boundary | Risk | Control to test |
 | --- | --- | --- |
 | Model to vault | Fabricated identity, injected commands | Bind identity outside arguments. No owner tools. Treat returned content as inert data. |
-| Index to recipient | Private wording or cross-project leaks | Index approved variants only. Recheck grant and revision before sending. |
+| Index to recipient | Private wording or cross-project leaks | Index approved variants only. Recheck grant and revision before sending. [Validate every ranked posting](adr/0014-ranked-posting-checks.md), including the truncation lookahead. Discard a mismatched page before retrying. |
 | Storage to disk | Unlocked journal, debug log, recovery material | Check storage mode, key separation, lock behavior and synthetic markers. |
 | Owner restart | A second listener displaces a live owner or removes a replacement file | Lock the private directory on macOS and Linux, probe without credentials and check socket identity. [Same-user limits](adr/0013-owner-restart.md) apply. |
 | Owner to cloud client | Recipient keeps a result | Preview exact text. Warn that revocation affects future calls only. |

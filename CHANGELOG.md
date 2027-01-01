@@ -4,6 +4,8 @@
 
 ### Extended pilot preparation
 
+- Reduced common-term recall work by validating the ranked page against current grants. A mismatch on any row, including the truncation lookahead, triggers a strict search in the same transaction.
+
 - The synthetic benchmark now reports common, unique and missed queries alongside hybrid and aggregate recall. It rejects unexpected response metadata, inconsistent MCP text, duplicates and results outside the fixture reader’s grants.
 
 - Added isolated Linux checks for a two-client handoff without external routes and a schema upgrade on a full 16 MiB temporary filesystem. Added a disposable hosted macOS clipboard check for reviewed wording and withdrawn access.

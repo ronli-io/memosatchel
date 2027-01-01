@@ -10,7 +10,7 @@ CONTRIBUTING.md GOVERNANCE.md CODE_OF_CONDUCT.md CHANGELOG.md
 docs/THREAT_MODEL.md docs/TRANSPARENCY.md docs/adr/0001-local-first.md
 THIRD_PARTY.md docs/RECOVERY.md docs/OWNER.md docs/OFFLINE.md docs/adr/0003-local-alpha.md
 docs/PILOT.md docs/pilot/PARTICIPANT.md docs/pilot/TASKS.md docs/pilot/REHEARSAL.md
-docs/READINESS.md docs/LEDGER.md docs/adr/0004-remote-boundary.md docs/adr/0005-remote-consent.md docs/adr/0006-capture-pause.md docs/adr/0007-historical-notes.md docs/adr/0008-note-checkpoints.md docs/adr/0009-private-archives.md docs/adr/0010-conflict-review.md docs/adr/0011-local-recall.md docs/adr/0012-grant-postings.md docs/adr/0013-owner-restart.md docs/ARCHIVES.md docs/NOTES.md docs/BENCHMARK.md
+docs/READINESS.md docs/LEDGER.md docs/adr/0004-remote-boundary.md docs/adr/0005-remote-consent.md docs/adr/0006-capture-pause.md docs/adr/0007-historical-notes.md docs/adr/0008-note-checkpoints.md docs/adr/0009-private-archives.md docs/adr/0010-conflict-review.md docs/adr/0011-local-recall.md docs/adr/0012-grant-postings.md docs/adr/0013-owner-restart.md docs/adr/0014-ranked-posting-checks.md docs/ARCHIVES.md docs/NOTES.md docs/BENCHMARK.md
 scripts/linux.Dockerfile scripts/linux_test.sh .github/workflows/checks.yml""".split()
 for name in required:
     path = root / name
