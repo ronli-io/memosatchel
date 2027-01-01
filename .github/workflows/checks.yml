@@ -38,3 +38,11 @@ jobs:
           bash scripts/offline_test.sh
           bin/memosatchel history > bin/history.html
           go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+  linux-isolated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash scripts/linux_test.sh
