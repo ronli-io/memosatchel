@@ -4,9 +4,21 @@ Use only synthetic fixtures in a disposable GNOME account. This path needs indep
 
 ## Isolated verification
 
-From a trusted committed checkout with Docker and Bash, run `bash scripts/linux_test.sh`. Follow the [container requirements](OFFLINE.md#isolated-linux-checks). The image installs libsecret development files, GLib tools, D-Bus and GNOME Keyring. The disconnected verification container uses a temporary home, fresh session buses and a disposable login password supplied through stdin. No personal key store, display, daemon socket or host directory is mounted.
+From a trusted committed checkout with Git, Docker, Bash and Python 3.10+, run `bash scripts/linux_test.sh`. Follow the [container requirements](OFFLINE.md#isolated-linux-checks). The image installs libsecret development files, GLib tools, D-Bus and GNOME Keyring. The disconnected verification container uses a temporary home, fresh session buses and a disposable login password supplied through stdin. No personal key store, display, daemon socket or host directory is mounted.
 
 The test harness builds a second binary with the `libsecret` tag. It checks native key operations with the race detector, restores an encrypted backup, checks that imported history carries no grants and exercises a locked collection. It then starts a separate bus and daemon with the same disposable home and checks that the saved key reopens SQLCipher. Do not run the keyring script directly or set its internal opt-in variables on a personal desktop.
+
+### Owner and stdio rehearsal
+
+The harness runs the tagged executable through the [two-client walkthrough](../README.md#connect-two-local-mcp-clients). Debian’s util-linux `script` supplies a private pseudo-terminal for the owner. The transcript goes to `/dev/null`. A separate test attempts piped commands without a controlling terminal and requires refusal. The SDK starts each stdio adapter with only a locale setting in its environment. This checks independence from the owner’s session variables. It does not isolate processes running as the same user.
+
+| Keyring stage | Required behavior |
+| --- | --- |
+| create | Initialize a fresh encrypted vault. Start locked, unlock and create proposal-only A and read-only B. Check tool discovery and the pending inbox. B sees no pending result. After approval, B receives only the approved wording. Searching for pricing returns nothing. Locking denies the next call. |
+| locked | Start a new owner while the login collection is locked. Unlock fails and the inbox stays inaccessible. |
+| reopen | Start a fresh bus, daemon and owner. Explicitly unlock and verify B’s saved access and the approved wording. Check lock and unlock on the same SDK session, then revoke B and require denial on the next call. |
+
+Each stage requires an explicit pass for both `TestSecretServiceRestart` and `TestNativeHandoff`. The SDK checks both text and structured results and rejects unexpected adapter diagnostics. The CLI fixture disappears with the container’s temporary filesystem. These tests cannot establish desktop login behavior, keyring encryption at rest or compatibility with provider clients.
 
 ## Desktop prerequisites
 

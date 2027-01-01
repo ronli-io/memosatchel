@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Linux verification
+
+- Added an isolated end-to-end test of the owner executable and two stdio adapters. It checks terminal-only input, manual approval, locked-keyring denial, restart and live revocation.
+
 ### Extended pilot preparation
 
 - Added an opt-in Linux owner build backed by libsecret and the GNOME login keyring. Linux without the tag still rejects persistent key access. Clipboard writes remain macOS-only. Added isolated keyring lifecycle and MCP boundary tests.

@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -129,9 +130,23 @@ func nativeRecallOK(r *mcp.CallToolResult, wording, code string) bool {
 		item.Text == wording && item.Revision == 1 && item.Source == "owner" && nativeReplyOK(r, got, false)
 }
 
+// Detect output without retaining or printing diagnostic bytes.
+type nativeDiagnostics struct{ seen atomic.Bool }
+
+func (d *nativeDiagnostics) Write(p []byte) (int, error) {
+	if len(p) > 0 {
+		d.seen.Store(true)
+	}
+	return len(p), nil
+}
+
 func nativeClient(t *testing.T, ctx context.Context, exe, dir, id, tool string) *mcp.ClientSession {
 	t.Helper()
 	cmd := exec.CommandContext(ctx, exe, "stdio", dir, id)
+	// Only the owner needs the keyring session environment.
+	cmd.Env = []string{"LANG=C"}
+	var diagnostics nativeDiagnostics
+	cmd.Stderr = &diagnostics
 	c := mcp.NewClient(&mcp.Implementation{Name: "synthetic", Version: "1"}, &mcp.ClientOptions{Logger: slog.New(slog.DiscardHandler)})
 	s, err := c.Connect(ctx, &mcp.CommandTransport{Command: cmd, MaxLineLength: 64 << 10}, nil)
 	if err != nil {
@@ -140,6 +155,9 @@ func nativeClient(t *testing.T, ctx context.Context, exe, dir, id, tool string) 
 	t.Cleanup(func() {
 		if s.Close() != nil {
 			t.Error("stdio shutdown failed")
+		}
+		if diagnostics.seen.Load() {
+			t.Error("unexpected adapter diagnostics")
 		}
 	})
 	tools, err := s.ListTools(ctx, nil)
@@ -166,5 +184,21 @@ func nativeRecall(t *testing.T, ctx context.Context, s *mcp.ClientSession, query
 	r, err := s.CallTool(ctx, &mcp.CallToolParams{Name: "memory_recall", Arguments: map[string]any{"query": query, "limit": 2}})
 	if err != nil || !nativeRecallOK(r, wantText, wantError) {
 		t.Fatal("unexpected recall response")
+	}
+}
+
+func TestNativeDiagnostics(t *testing.T) {
+	var diagnostics nativeDiagnostics
+	for _, payload := range []string{"", "synthetic-marker", ""} {
+		n, err := diagnostics.Write([]byte(payload))
+		if err != nil || n != len(payload) {
+			t.Fatal("diagnostic sink interrupted the adapter")
+		}
+		if payload != "" && !diagnostics.seen.Load() {
+			t.Fatal("diagnostic went undetected")
+		}
+	}
+	if !diagnostics.seen.Load() {
+		t.Fatal("lost prior diagnostic")
 	}
 }
