@@ -105,7 +105,7 @@ flowchart LR
   V --> D[(SQLCipher + scoped FTS5)]
 ```
 
-The [domain](internal/domain) defines access and bounds. The [application](internal/app) serializes transactions, binds credentials to spaces and rechecks candidate grants. Each reader searches a separate index of approved wording. Queries match approved wording and labels using a keyword conjunction. Simple English questions may omit function words. Resume returns authorized pins first, even without a keyword match. Results include up to five whole items within 3 KiB of serialized result JSON. MCP also carries a text representation and envelope. Model calls are capped at 600 per connection per minute, with 2,048 pending proposals per sender. Connections, records and grants support expiry. Targeted edits are denied for proposal-only A.
+The [domain](internal/domain) defines access and bounds. The [application](internal/app) serializes transactions, binds credentials to spaces and rechecks candidate grants. Each reader searches a separate index of approved wording. Queries match approved wording and labels using a keyword conjunction. Simple English questions may omit function words. If a question has no literal matches, the vault can try [related words](docs/OWNER.md#testing-related-words) locally for up to eight remaining terms. Bare keywords stay literal. Resume returns authorized pins first, even without a keyword match. Results include up to five whole items within 3 KiB of serialized result JSON. MCP also carries a text representation and envelope. Model calls are capped at 600 per connection per minute, with 2,048 pending proposals per sender. Connections, records and grants support expiry. Targeted edits are denied for proposal-only A.
 
 **Trust the local account.** A same-user program with filesystem or terminal access can bypass client separation. Isolate untrusted agents at the OS level. Use only trusted local clients for this demo. The vault directory is owner-only and contains plaintext bearer files. Keep it out of sync, backups and logs. The terminal displays proposals and brief previews. Cloud clients may retain every result. Revocation affects future calls only. See the [threat model](docs/THREAT_MODEL.md) and [alpha design](docs/adr/0003-local-alpha.md).
 
@@ -132,7 +132,7 @@ bin/memosatchel history > bin/history.html
 bin/memosatchel bench
 ```
 
-The opt-in test creates and removes temporary Keychain items. The [offline history](docs/TRANSPARENCY.md) shows synthetic attempts and evaluates freshness when generated. The [benchmark](docs/BENCHMARK.md) reports five SDK sessions against 10,000 records. The synthetic retrieval suite placed the expected record in the top five on 93 of 100 questions with zero forbidden results.
+The opt-in test creates and removes temporary Keychain items. The [offline history](docs/TRANSPARENCY.md) shows synthetic attempts and evaluates freshness when generated. The [benchmark](docs/BENCHMARK.md) reports five SDK sessions against 10,000 records. The synthetic retrieval suite placed the expected record in the top five on 95 of 100 questions with local expansion and 93 with keywords alone. Neither run returned forbidden results. This synthetic fixture informed the vocabulary.
 
 ## Try the M3 offline exercises
 

@@ -1,5 +1,19 @@
 # Development handoff • 2027-01-01
 
+**M4-06 evaluated on feat/hybrid-recall** from 486600e. Code 4cfb452 builds on [PR #4](https://github.com/ronli-io/memosatchel/pull/4) and [PR #3](https://github.com/ronli-io/memosatchel/pull/3). Independent human authorization review remains open. No deployment or pilot.
+
+## M4-06 • Local retrieval
+
+Read [ADR 0011](adr/0011-local-recall.md) and [raw measurements](BENCHMARK.md). TestRetrieval100 scored 93 literal and 95 hybrid top-five hits on 100 synthetic questions with zero forbidden results. The vocabulary was informed by this fixture. Three packaged trials passed all 60,000 measured response checks. Eight-worker recall p50 was 10.059417, 9.845667 and 9.9985 ms against a 10 ms target. Tail latency met the local budget. Consistent median compliance remains unproven.
+
+Two agents implemented domain vocabulary and fake MCP contract coverage. The lead integrated authorized FTS fallback and the benchmark. TestHybridScope, TestHybridPriority, TestSchedule and TestValidateResponses failed before implementation. Tests now cover hypothetical claims, separate personal balances, revoked briefs, stale grants, resume order and exact benchmark wording. Independent static review found no blocker. Added coverage for eight versus nine terms, matching private records and same-space recipient isolation.
+
+Go 1.26.12 and SQLCipher 4.22.0 on macOS arm64. Module verification, tidy diff, gofmt, vet, uncached normal and race tests across ten packages, real encrypted subprocess integration, build, relocated package, govulncheck 1.11.0, Gitleaks and repository checks passed. Keychain opt-in skipped. Native library and local signing warnings persist.
+
+Next is M4-07 preparation. Draft a two-week, 12-person crossover protocol with synthetic equivalent tasks, voluntary aggregate counts, provider limitations and withdrawal instructions. Human review and participant consent must precede the study. Keep M3-06 gated. Profile common-term latency on reference hardware when available.
+
+## Prior M4-05 status
+
 **M4-05 implemented on feat/conflict-review** from 1ede5fe. Implementation ff45032. M4 depends on [PR #3](https://github.com/ronli-io/memosatchel/pull/3). Independent human authorization review remains open. No deployment.
 
 ## M4-05 • Conflict review and undo

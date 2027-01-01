@@ -212,7 +212,7 @@ Test that modified workloads, stale evidence, debug mode and unexpected recipien
 
 ## Implementation trace • 2026-12-31
 
-The [M1 evidence matrix](STATUS.md) maps R1–R9 to specific demonstration cases. [Measured local latency](BENCHMARK.md) covers the mixed synthetic workload in §7. The pilot, release requirements, retrieval evaluation and provider paths remain future gates.
+The [M1 evidence matrix](STATUS.md) maps R1–R9 to specific demonstration cases. [Measured local latency](BENCHMARK.md) covers the mixed synthetic workload in §7. The M4-06 [synthetic retrieval evaluation](BENCHMARK.md) covers literal and related-word recall. Consistent reference-host latency, the pilot, release requirements and provider paths remain open.
 
 The [M2 matrix](PLAN.md#m2--local-acceptance-matrix) traces local R1–R9 and installation evidence. The measured client is the Go SDK. External providers, deployment transparency enforcement and managed confidentiality remain separate gates.
 

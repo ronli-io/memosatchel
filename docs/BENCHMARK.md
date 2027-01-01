@@ -132,3 +132,91 @@ Apple M3 Pro, macOS arm64, Go 1.26.12, SQLCipher 4.22.0. Ten 64 KiB synthetic tr
 ## M4-05 • 2027-01-01
 
 On the Apple M3 Pro above, Go 1.26.12 and SQLCipher 4.22.0, run `go test -run '^$' -bench '^Benchmark(Rescan|ReviewNotes|Notes)500$' -benchtime=5x -benchmem ./internal/app` with the project environment loaded. For ff45032, five iterations averaged 11.08 ms and 2,250,022 B/op to classify 500 changed same-revision rows and load the first 20 evidence pairs. This excludes file reading, terminal output and applying a decision. Notes500 averaged 30.37 ms and Rescan500 averaged 32.20 ms. These short local runs do not establish tail latency.
+
+## M4-06 • Local question expansion • 2027-01-01
+
+For 4cfb452 run `go test -count=1 -v -run 'TestRetrieval100|TestHybrid' ./internal/app` with the project environment loaded. On the original 100 synthetic questions the baseline at 486600e was 93 top-five hits. The paired evaluation now sends the same normalized terms as keywords and as questions through the authorized vault. It scored **93 literal and 95 hybrid hits with zero forbidden results**. Nonempty literal lists kept their ordering and truncation. The vocabulary was informed by this fixture. Five misses remain and these scores do not measure general language understanding.
+
+Use the packaged command above three times. The [workload](../internal/measure/README.md) replaces one of three unique keyword lookups per ten calls with a question using depot for warehouse. Hybrid lines are subsets of recall. Each trial uses fresh 10,000-record encrypted fixtures, five sessions, 500 warmups and 10,000 timed requests per concurrency level. Same M3 Pro, 18 GiB, internal SSD, macOS 27.3 arm64, Go 1.26.12 and SQLCipher 4.22.0. Cache and power state were uncontrolled. This exceeds the reference hardware.
+
+All 60,000 measured calls passed response checks, including 6,000 fallback lookups. The eight-worker recall medians were 10.059417, 9.845667 and 9.9985 ms. **One of three missed the 10 ms target.** Recall p95 and p99 and proposal p95 met their budgets throughout. Profile common-term ranking and contention on reference hardware before claiming consistent compliance. These are local trials only.
+
+Raw output follows in execution order.
+
+```text
+seed=20261231 os=darwin arch=arm64 cpus=12 go=go1.26.12
+concurrency=1 setup=237.208708ms
+cold_A=10.871791ms
+cold_B=9.271ms
+cold_C=8.983ms
+cold_D=8.842625ms
+cold_E=9.215167ms
+warmup recall calls=450 errors=0 p50=608µs p95=3.94925ms p99=4.51075ms
+warmup propose calls=50 errors=0 p50=627.917µs p95=778.75µs p99=1.133041ms
+warmup hybrid calls=50 errors=0 p50=629.125µs p95=842.875µs p99=978.667µs
+measured recall calls=9000 errors=0 p50=569.708µs p95=3.806541ms p99=4.013208ms
+measured propose calls=1000 errors=0 p50=656.792µs p95=815.833µs p99=971.667µs
+measured hybrid calls=1000 errors=0 p50=603.083µs p95=734.667µs p99=849.209µs
+concurrency=8 setup=228.976167ms
+cold_A=10.4305ms
+cold_B=9.927458ms
+cold_C=9.498334ms
+cold_D=8.679875ms
+cold_E=9.013959ms
+warmup recall calls=450 errors=0 p50=9.807ms p95=15.619334ms p99=16.084792ms
+warmup propose calls=50 errors=0 p50=9.793416ms p95=15.573625ms p99=19.033125ms
+warmup hybrid calls=50 errors=0 p50=9.642ms p95=16.020417ms p99=18.621458ms
+measured recall calls=9000 errors=0 p50=10.059417ms p95=15.547667ms p99=17.759292ms
+measured propose calls=1000 errors=0 p50=9.702125ms p95=14.0675ms p99=15.858709ms
+measured hybrid calls=1000 errors=0 p50=9.706667ms p95=15.348791ms p99=15.9465ms
+seed=20261231 os=darwin arch=arm64 cpus=12 go=go1.26.12
+concurrency=1 setup=234.628166ms
+cold_A=10.502958ms
+cold_B=9.464166ms
+cold_C=8.721208ms
+cold_D=8.432459ms
+cold_E=8.252916ms
+warmup recall calls=450 errors=0 p50=565.375µs p95=3.772042ms p99=3.942333ms
+warmup propose calls=50 errors=0 p50=589.958µs p95=646.292µs p99=1.004667ms
+warmup hybrid calls=50 errors=0 p50=595.708µs p95=672.708µs p99=801.25µs
+measured recall calls=9000 errors=0 p50=577.917µs p95=3.913ms p99=4.207583ms
+measured propose calls=1000 errors=0 p50=653.666µs p95=861.25µs p99=1.025792ms
+measured hybrid calls=1000 errors=0 p50=597.459µs p95=783.833µs p99=874.417µs
+concurrency=8 setup=225.194792ms
+cold_A=10.938625ms
+cold_B=9.489084ms
+cold_C=9.344666ms
+cold_D=9.000792ms
+cold_E=8.401834ms
+warmup recall calls=450 errors=0 p50=10.212958ms p95=15.549292ms p99=15.969875ms
+warmup propose calls=50 errors=0 p50=9.912709ms p95=15.627542ms p99=18.502042ms
+warmup hybrid calls=50 errors=0 p50=9.833167ms p95=15.633916ms p99=18.874958ms
+measured recall calls=9000 errors=0 p50=9.845667ms p95=15.570083ms p99=16.7355ms
+measured propose calls=1000 errors=0 p50=9.57975ms p95=13.39425ms p99=15.903625ms
+measured hybrid calls=1000 errors=0 p50=9.58675ms p95=15.391416ms p99=15.917208ms
+seed=20261231 os=darwin arch=arm64 cpus=12 go=go1.26.12
+concurrency=1 setup=224.458208ms
+cold_A=10.41875ms
+cold_B=8.967792ms
+cold_C=9.135958ms
+cold_D=8.710625ms
+cold_E=8.705792ms
+warmup recall calls=450 errors=0 p50=561.125µs p95=3.755875ms p99=3.901417ms
+warmup propose calls=50 errors=0 p50=586µs p95=791.292µs p99=815µs
+warmup hybrid calls=50 errors=0 p50=599.333µs p95=699.291µs p99=776.875µs
+measured recall calls=9000 errors=0 p50=538.959µs p95=3.715083ms p99=3.863083ms
+measured propose calls=1000 errors=0 p50=638.917µs p95=810.541µs p99=949.125µs
+measured hybrid calls=1000 errors=0 p50=577µs p95=723.667µs p99=856.167µs
+concurrency=8 setup=223.510166ms
+cold_A=10.509583ms
+cold_B=9.439875ms
+cold_C=9.289292ms
+cold_D=9.423375ms
+cold_E=8.939917ms
+warmup recall calls=450 errors=0 p50=9.67425ms p95=15.590083ms p99=16.078834ms
+warmup propose calls=50 errors=0 p50=9.661ms p95=15.591917ms p99=18.480042ms
+warmup hybrid calls=50 errors=0 p50=9.493667ms p95=15.590083ms p99=19.186667ms
+measured recall calls=9000 errors=0 p50=9.9985ms p95=15.498542ms p99=18.309791ms
+measured propose calls=1000 errors=0 p50=9.537292ms p95=14.475792ms p99=16.46125ms
+measured hybrid calls=1000 errors=0 p50=9.512875ms p95=15.334792ms p99=16.392834ms
+```
