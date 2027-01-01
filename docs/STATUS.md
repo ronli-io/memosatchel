@@ -1,6 +1,18 @@
 # Development handoff • 2027-01-01
 
-## Process interruption and restart
+## Linux isolation and macOS clipboard
+
+PRs #7 through #10 merged on main through 07f9b2b. Earlier merge holds below are historical. The merge history alone does not establish human review. Follow [the remaining checks](READINESS.md) before any release.
+
+On test/linux-isolation, 7dcf8dc adds [test-only Linux verification](OFFLINE.md#isolated-linux-checks) for M2-10 and an offline M3-06 prerequisite. Independent agents wrote the filesystem guard and handoff route checks. The lead integrated a read-only non-root container and hosted macOS clipboard test. Review found no blocker and led to explicit PASS requirements for focused checks. No production path, authorization or key store changed.
+
+The local Docker build stopped at apt because the Docker volume was full. Removed the newly pulled test image only. No global cleanup. [Hosted Linux verification](https://github.com/ronli-io/memosatchel/actions/runs/53135613292/job/164541644559) passed three disconnected handoffs and three trials each at zero and 128 KiB free on an isolated 16 MiB tmpfs. All ten packages passed normal and race tests with SQLCipher 4.22.0 on Linux amd64, Go 1.26.12. [Eight-worker median recall](BENCHMARK.md#linux-with-external-routes-disabled) was 12.222 ms against a 10 ms goal. Next profile the mixed workload and verify on reference hardware.
+
+The [hosted macOS job](https://github.com/ronli-io/memosatchel/actions/runs/53135873241/job/164542462212) at 2cdaa6f passed the real clipboard comparison and preserved the marker after withdrawal. No personal clipboard access.
+
+macOS 27.3 arm64, Go 1.26.12 and SQLCipher 4.22.0 passed module verification, tidy diff, formatting, vet, normal and race tests, build, offline relocation, repository checks, govulncheck 1.11.0 and Gitleaks. Existing duplicate linker and local signing warnings persist. Isolated Keychain tests skipped. Linux persistent keys, physical storage faults, power loss, external assistant support, live hosting, participant study and managed service remain open.
+
+## Prior process interruption and restart
 
 **test/migration-interruption** builds on [PR #9](https://github.com/ronli-io/memosatchel/pull/9) at 7ca36bc. See 83f1353 for [upgrade recovery measurements](BENCHMARK.md#interrupted-upgrade) and b555de1 for [listener ownership](adr/0013-owner-restart.md). This completes the local interruption follow-up to M4-06. Use the [owner recovery steps](RECOVERY.md#interrupted-owner-or-upgrade).
 
@@ -10,7 +22,7 @@ Separate agents implemented journal checks and persistent client coverage. Indep
 
 macOS 27.3 arm64, Go 1.26.12, SQLCipher 4.22.0. Three focused race trials, gofmt, module verification and tidy diff, vet, normal and race suites across ten packages, encrypted subprocess tests, build, offline relocation, repository checks, govulncheck 1.11.0 and Gitleaks passed. Native linker and local signing warnings persist. Isolated Keychain opt-in, Linux runtime, physical disk faults and power loss untested.
 
-Next check independent human authorization review on [PR #7](https://github.com/ronli-io/memosatchel/pull/7) before merging the dependent branches in order. Repeat benchmarks on the reference host when available. M3-06 requires live operational evidence and security review, M4-07 requires approved consent and participants, and M5 requires managed confidentiality, availability and cost evidence. No deployment or enrollment.
+Repeat benchmarks on the reference host when available. M3-06 requires live operational evidence and security review, M4-07 requires approved consent and participants, and M5 requires managed confidentiality, availability and cost evidence. No deployment or enrollment.
 
 ## Prior capacity work
 

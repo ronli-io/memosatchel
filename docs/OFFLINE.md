@@ -38,3 +38,15 @@ Stop if any check fails. A checksum file traveling with a bundle detects acciden
 ```
 
 Use a fresh vault path. Type `unlock` in the owner terminal. For local MCP clients, point the executable at the absolute path of the installed `memosatchel` file and use the absolute path of the new vault. See the [local walkthrough](../README.md) for commands. Run `quit` before removing a test installation. The vault, Keychain item and manually copied data live separately. Follow the README cleanup instructions only for disposable fixtures.
+
+## Isolated Linux checks
+
+On a trusted development machine with Git, Bash and Docker for Linux containers, run `bash scripts/linux_test.sh` from the repository root. Check Docker disk space first. The script tests committed HEAD only. Image preparation downloads a pinned Go base image, Debian packages, checksum-verified SQLCipher source and locked Go modules. Allow space for image layers and build cache. The script never prunes Docker data.
+
+Only the build has external networking. The non-root test container receives selected source files via stdin, with no host mounts, no capabilities, a read-only root and a 3 GiB temporary build area. It checks for loopback-only interfaces and absent IPv4 and IPv6 routes using numeric documentation addresses before running the two-client handoff. Loopback remains available to local OAuth tests. This exercise cannot detect every attempted network operation or prove remote isolation.
+
+A separate empty 16 MiB tmpfs receives the encrypted fixture and a bounded filler. The test requires a kernel ENOSPC response before exercising migration with zero and 128 KiB free. It verifies the locked state, denied reads, intact schema 7 grants and successful retry and restart. Never point fault tests at host storage. The container exits after vet, normal and race tests and the synthetic benchmark. Persistent Linux keys are unsupported and must fail closed.
+
+## Hosted clipboard check
+
+The disposable GitHub-hosted macOS job explicitly enables TestHostedClipboard. It overwrites the general pasteboard with synthetic content, copies an approved UTF-8 brief through the owner command and compares pasted bytes. After withdrawal the marker must remain unchanged. The test skips by default. Never enable it on a personal machine. This check does not cover clipboard history, sync or Keychain storage.
