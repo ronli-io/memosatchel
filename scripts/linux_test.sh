@@ -20,7 +20,7 @@ image=$(git archive "$revision" scripts/linux.Dockerfile go.mod go.sum |
   docker build --quiet --file scripts/linux.Dockerfile -)
 
 sources() {
-  git archive "$revision" cmd internal docs/pilot/TASKS.md go.mod go.sum scripts/linux_context.sh
+  git archive "$revision" cmd internal docs/pilot/TASKS.md go.mod go.sum scripts/linux_context.sh scripts/linux_keyring_test.sh
   if [[ -n "$base" ]]; then
     git archive --prefix=_baseline/ "$base" internal/app/search.go
   fi
@@ -53,6 +53,7 @@ verify() {
         go vet ./...
         go test -count=1 ./...
         go test -count=1 -race ./...
+        timeout 120 sh scripts/linux_keyring_test.sh
       } >&2
 
       snapshot() {

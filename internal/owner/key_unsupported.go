@@ -1,10 +1,10 @@
-//go:build !darwin || !cgo
+//go:build !cgo || (!darwin && (!linux || !libsecret))
 
 package owner
 
 import "errors"
 
-var errKeyStore = errors.New("local key storage requires macOS and cgo")
+var errKeyStore = errors.New("local key storage unavailable in this build")
 
 func addKey(string, []byte) error { return errKeyStore }
 
