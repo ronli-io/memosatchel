@@ -66,3 +66,7 @@ The vault expands literal misses inside the original authorized transaction. Bot
 ## Grant lookup identity
 
 Schema 8 assigns a fresh internal integer to each grant and uses it as the reader index row ID. These integers can reveal insertion order. Keep them inside the encrypted vault. They carry no authority. A stale row or a row pointing to another recipient must fail the [serving join](../internal/app/search.go) even if its words and record ID match. Replacement, expiry and revocation still apply on every request. No previous answers are reused.
+
+## Capacity failures
+
+The existing-vault unlock transaction runs under the vault mutex. If SQLite reports a full database, close the keyed handle and clear the vault connection before returning the owner-only [recovery hint](RECOVERY.md#storage-full-during-unlock). Never include file paths, SQL errors or partial results in model responses. Neither recall nor proposal submission retries failed storage operations automatically. A local connection page limit tests rollback without filling a shared disk.

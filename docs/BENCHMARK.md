@@ -390,3 +390,18 @@ BenchmarkSchemaUpgrade/10000-long-12 1 354928542 ns/op 58736640 after-B 44843008
 BenchmarkSchemaUpgrade/10000-long-12 1 365059458 ns/op 58736640 after-B 44843008 before-B 43340544 extra-B 29446912 journal-B 88183552 peak-B 366.0 samples
 BenchmarkSchemaUpgrade/10000-long-12 1 354135667 ns/op 58736640 after-B 44843008 before-B 43340544 extra-B 29446912 journal-B 88183552 peak-B 355.0 samples
 ```
+
+## Capacity failure and retry
+
+2027-01-01 • Functional test on macOS 27.3 arm64, Go 1.26.12 and SQLCipher 4.22.0. Reproduce using the [schema upgrade fixture](#schema-8-upgrade-rehearsal) in a temporary directory.
+
+```sh
+. scripts/env.sh
+go test -count=3 -race -run 'TestUpgradeDiskFull|TestPostingUpgrade|TestDiskFullNoRetry|TestCommandFailure|TestIsFull' ./internal/app ./internal/mcp ./internal/owner ./internal/storage
+```
+
+[The application test](../internal/app/upgrade_full_test.go) starts with 4,096 synthetic records in a reconstructed schema 7 vault. It opens the encrypted database and sets SQLite’s connection-local page limit to the current page count or eight pages above it. It then runs the same locked transaction used after opening a keyed database during unlock. Both limits produced SQLITE_FULL in each of three race-enabled runs. No system quota, volume or existing vault was changed.
+
+The test requires a closed handle and denied recall. Before a normal unlock can rebuild indexes, the [rollback checks](../internal/app/upgrade_rollback_verify_test.go) reopen the file with SQLCipher, check integrity and foreign keys, verify the old schema, and match records, revisions, shares and grants through all four original search indexes. A normal unlock on a new connection removes the test limit. Both the retry and the next restart must pass the schema 8 checks. The MCP test uses a fake backend to check error redaction and single dispatch.
+
+This is a database page-growth limit. It does not simulate a physical volume running out of space, a failed journal write, abrupt process termination or power loss. No timing target applies to the injected failure.

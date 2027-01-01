@@ -44,3 +44,5 @@ For M4-07 read [the draft protocol](docs/PILOT.md) and [offline rehearsal](docs/
 Read [ADR 0012](docs/adr/0012-grant-postings.md) for schema 8. Keep grant writes in internal/app/review.go, migration in migrate.go and benchmark seeding in fixture.go aligned. Run TestPosting, TestCommonTermLiveRanking and TestRepeatedRecall after changing lookup behavior.
 
 The [schema 8 benchmark](docs/BENCHMARK.md#schema-8-upgrade-rehearsal) uses test-only reconstructed fixtures in internal/app/upgrade_*_test.go. Repeat with one iteration per trial. Report sampled logical file peaks separately from physical disk requirements. Never point test code at an owner vault.
+
+For capacity failures read [recovery](docs/RECOVERY.md#storage-full-during-unlock) and [the controlled test](docs/BENCHMARK.md#capacity-failure-and-retry). Keep the page limit in test code only. Verify the legacy file before any normal unlock can rebuild its indexes.

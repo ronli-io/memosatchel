@@ -37,6 +37,16 @@ bin/memosatchel import "$HOME/.ms-imported" /private/path/transfer.memosatchel.j
 
 Both transfers use snapshot schema version 1. The 64 MiB limit applies to decoded JSON. Each record has a space, kind, optional private key, expiry and ordered revisions with text, source and date. Runtime IDs are never exported. Grants, pending proposals, activity, previous share wording, indexes, credentials and capture rules stay behind. New vaults receive a new Keychain item and new opaque record IDs.
 
+## Storage full during unlock
+
+If the owner terminal says the vault remains locked and asks you to check free space, SQLite reported a capacity limit while opening an existing vault for use. This can happen during a schema upgrade. MemoSatchel closes the handle and leaves the vault locked. It does not retry automatically.
+
+1. Quit the owner process. Leave the entire vault directory intact, including any journal or other sidecar file. Keep the protected pre-upgrade copy, old build and Keychain access.
+2. Check free space and applicable storage limits on the vault volume. Free space outside the vault. Allow room for database growth and the rollback journal. See the [sampled sizes](BENCHMARK.md#schema-8-upgrade-rehearsal).
+3. Start the same new build and enter `unlock` again. After success, check `home` and preview the intended reader’s wording with `view ID QUERY` before sharing anything. If the failure repeats, stop and preserve the files for private troubleshooting. Never force a schema version, delete a journal or initialize over the existing vault.
+
+The specific hint applies to a typed SQLite capacity error after opening the keyed database. Other failures, including an inaccessible directory, can produce the general denial message. [The controlled rehearsal](BENCHMARK.md#capacity-failure-and-retry) does not cover every filesystem failure.
+
 ## Upgrading M1
 
 Quit the owner process before upgrading. Retain the old binary, its Keychain item and a protected copy of the closed directory if rollback matters. A full directory copy contains bearer files. Never transfer it as a portable backup.
