@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"regexp"
 	"strconv"
 	"sync"
 	"time"
@@ -35,6 +36,9 @@ func validResponse(job request, result *mcp.CallToolResult) bool {
 	return err == nil && text.Text == string(expected)
 }
 
+// The fixture generates IDs with crypto/rand.Text in the pinned Go toolchain.
+var fixtureProposalID = regexp.MustCompile(`^[A-Z2-7]{26}$`)
+
 func valid(job request, result *mcp.CallToolResult) bool {
 	op := job.op
 	if result == nil || result.IsError || len(result.InputRequests) != 0 {
@@ -53,7 +57,7 @@ func valid(job request, result *mcp.CallToolResult) bool {
 	}
 	if op == "propose" {
 		id, _ := data["proposal_id"].(string)
-		return id != "" && data["status"] == "pending"
+		return fixtureProposalID.MatchString(id) && data["status"] == "pending"
 	}
 	items, ok := data["items"].([]any)
 	truncated, flag := data["truncated"].(bool)

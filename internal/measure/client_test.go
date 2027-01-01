@@ -1,6 +1,7 @@
 package measure
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"testing"
 
@@ -21,7 +22,8 @@ func TestValidateResponses(t *testing.T) {
 		{"absent", map[string]any{"items": []any{}, "truncated": false}, true},
 		{"expiredonly", map[string]any{"items": []any{}, "truncated": true}, false},
 		{"revokedonly", map[string]any{"items": []any{"bad"}, "truncated": false}, false},
-		{"propose", map[string]any{"proposal_id": "p", "status": "pending"}, true},
+		{"propose", map[string]any{"proposal_id": rand.Text(), "status": "pending"}, true},
+		{"propose", map[string]any{"proposal_id": rand.Text(), "status": "accepted"}, false},
 		{"propose", map[string]any{"status": "pending"}, false},
 		{"absent", nil, false},
 	} {
@@ -37,6 +39,31 @@ func TestValidateResponses(t *testing.T) {
 			result.IsError = true
 			if valid(job, result) {
 				t.Error("tool error counted as success")
+			}
+		})
+	}
+}
+
+func TestMeasuredProposalID(t *testing.T) {
+	const id = "ABCDEFGHIJKLMNOPQRST234567"
+	for _, tc := range []struct {
+		name, id string
+		want     bool
+	}{
+		{"fixture", id, true},
+		{"short", id[:25], false},
+		{"long", id + "A", false},
+		{"lowercase", "a" + id[1:], false},
+		{"invalid digit", id[:25] + "8", false},
+		{"space", id[:25] + " ", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			result := &mcp.CallToolResult{
+				StructuredContent: map[string]any{"proposal_id": tc.id, "status": "pending"},
+				Content:           []mcp.Content{&mcp.TextContent{Text: `{"proposal_id":"` + tc.id + `","status":"pending"}`}},
+			}
+			if validResponse(request{op: "propose"}, result) != tc.want {
+				t.Fatal("incorrect proposal ID verdict")
 			}
 		})
 	}

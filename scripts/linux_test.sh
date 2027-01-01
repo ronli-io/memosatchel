@@ -81,5 +81,5 @@ verify() {
 if [[ -n "$base" ]]; then
   sources | verify | python3 scripts/compare_bench.py
 else
-  sources | verify
+  sources | verify | python3 scripts/compare_bench.py --single
 fi
