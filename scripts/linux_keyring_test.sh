@@ -10,9 +10,12 @@ export XDG_DATA_HOME="$HOME/data" XDG_CONFIG_HOME="$HOME/config" MS_TEST_SECRET_
 export GOFLAGS=-tags=libsqlite3,libsecret
 pkg-config --modversion libsecret-1
 dpkg-query -W gnome-keyring dbus-daemon
-go vet ./internal/owner
+script --version
+export SHELL=/bin/sh
+go vet ./internal/owner ./cmd/memosatchel
 go build -o /tmp/ms-owner ./cmd/memosatchel
 go test -race -c -o /tmp/owner.test ./internal/owner
+go test -race -c -o /tmp/cli.test ./cmd/memosatchel
 /tmp/owner.test -test.run '^Test(SecretServiceUnavailable|KeyRuntimeLock)$' -test.v > "$HOME/unavailable.log" || {
   cat "$HOME/unavailable.log"
   exit 1
@@ -43,6 +46,11 @@ for stage in create reopen; do
         exit 1
       }
       grep "^--- PASS: TestSecretServiceRestart " "$HOME/restart.log"
+      MS_TEST_KEY_STAGE="$1" /tmp/cli.test -test.v -test.run "^TestNativeHandoff$" > "$HOME/cli.log" || {
+        cat "$HOME/cli.log"
+        exit 1
+      }
+      grep "^--- PASS: TestNativeHandoff " "$HOME/cli.log"
     }
     restart_test "$MS_TEST_KEY_STAGE"
     if [ "$MS_TEST_KEY_STAGE" = create ]; then

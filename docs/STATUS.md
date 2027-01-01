@@ -1,8 +1,18 @@
 # Development handoff • 2027-01-02
 
+## M2-09 • Linux terminal and stdio handoff
+
+PR #16 merged at be3718a and PR #15 merged separately at 63ba6ef. [Combined main CI](https://github.com/ronli-io/memosatchel/actions/runs/53189567262) passed. No independent human approval was visible in the PR #15 review list. Keep the [key custody review and desktop gates](READINESS.md) open.
+
+The [isolated Linux test at 4b3ec46](https://github.com/ronli-io/memosatchel/actions/runs/53191372515/job/164717306631) passed all three stages of the [CLI rehearsal](LINUX.md#owner-and-stdio-rehearsal) with util-linux 2.41.5. The built executable refused piped commands, honored the locked collection and recovered approved access after daemon restart. The same reader session received denial immediately after revocation. See the final PR checks for the additional restricted adapter environment and stderr detection. The CLI fixture and keyring live only in temporary container storage.
+
+Separate agents implemented the bounded terminal reader and SDK checks in cmd/memosatchel/native_*_test.go. Missing guard, prompt, response and diagnostic helpers failed compilation before implementation. Local focused race tests, vet, normal Go suites, repository checks, ten Python tests and shell and workflow lint passed on macOS 27.3 arm64 with Go 1.26.12 and SQLCipher 4.22.0. Duplicate linker warnings persisted. Independent review prompted stderr detection and found no remaining blockers. No personal clipboard or Keychain opt-in, production change or deployment.
+
+Next verify a real disposable GNOME desktop login and logout on an approved test account. Do not infer provider support, human approval or desktop keyring protection from container checks. Reference SSD and live pilot evidence remain open.
+
 ## M2-01 and M2-09 • Linux owner keys
 
-PR #14 merged at 442609f and main checks passed. Branch `feat/linux-secret-service` adds an opt-in [GNOME login keyring build](LINUX.md). The default Linux build still denies persistent keys. Clipboard export stays macOS-only. No new MCP operations or database migration. [ADR 0015](adr/0015-linux-keyring.md) needs independent human review under [governance](../GOVERNANCE.md) before merge.
+PR #14 merged at 442609f and main checks passed. Branch `feat/linux-secret-service` adds an opt-in [GNOME login keyring build](LINUX.md). The default Linux build still denies persistent keys. Clipboard export stays macOS-only. No new MCP operations or database migration. [ADR 0015](adr/0015-linux-keyring.md) requires independent human review under [governance](../GOVERNANCE.md).
 
 The [isolated Linux run at e60deeb](https://github.com/ronli-io/memosatchel/actions/runs/53186449353/job/164701699965) passed with libsecret 0.21.7, GNOME Keyring 48.0-1 and dbus-daemon 1.16.6-0+deb13u1. It exercised binary keys, one winner among eight concurrent creators, private runtime directory checks, missing and locked service denial, backup restore and reopening SQLCipher after a new bus and daemon. The final patch also restricts the unavailable-service test to the isolated harness. Use PR checks for final revision evidence.
 
@@ -14,7 +24,7 @@ Next obtain human review and rehearse setup, lock, restart and cleanup on a disp
 
 ### 2027-01-02 • M1-07 and M4-06 single-run checks
 
-PR #14 merged at 442609f. PR #15 remains separate and needs independent human review for Linux key custody. Branch test/reference-evidence adds [single-run validation and a measured macOS sample](BENCHMARK.md#single-run-validation) at 9b212ed. Linux CI applies the same check to ordinary runs. No application, authorization, storage or deployment changes.
+PR #14 merged at 442609f. PR #15 subsequently merged separately. Independent human review for Linux key custody remains unverified. Branch test/reference-evidence adds [single-run validation and a measured macOS sample](BENCHMARK.md#single-run-validation) at 9b212ed. Linux CI applies the same check to ordinary runs. No application, authorization, storage or deployment changes.
 
 Agents tested the benchmark against malformed receipts and invalid reports. The missing assess function and five malformed ID cases initially failed. The new validator checks the pinned Go 1.26.12 fixture format. All 21,000 calls passed on the M3 Pro with SQLCipher 4.22.0. The linker warned about duplicate SQLCipher flags. Clean checkout add99e5 passed repository checks, ten Python tests, shell and workflow lint, module checks, formatting, vet, normal and race tests, offline relocation, govulncheck and Gitleaks. Independent review found no blocker and prompted documentation of Python 3.10+ on the host. Personal Keychain and clipboard tests stayed disabled. Next repeat on documented four-core, 8 GB SSD hardware and record deviations. See the [readiness gates](READINESS.md).
 

@@ -48,6 +48,8 @@ M0 and M1-01 through M1-07 implemented on macOS. See [case evidence](STATUS.md) 
 
 See [the handoff](STATUS.md) for evidence, environment limits and next work. Remote authorization remains M3.
 
+M2-09 [Linux terminal and stdio rehearsal](LINUX.md#owner-and-stdio-rehearsal) covers the built executable across disposable login keyring sessions. Keep independent human review, desktop verification and external assistant smoke tests separate.
+
 ## M3 • Owner-hosted beta acceptance matrix
 
 | Case | Gate |
