@@ -23,3 +23,5 @@ vault.sock
 *.age
 *.agekey
 *.memosatchel.json
+*.msnotes
+*.mstranscript

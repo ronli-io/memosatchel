@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Extended pilot preparation
+
+- Added owner review for targeted edits and conflicting notes. Undo creates a private revision and clears grants. Schema 7 tracks file decisions and revision-specific evidence warnings.
+
+- Added optional encrypted transcripts, one-time owner reads, mandatory expiry and revision-specific evidence links in schema 6. Removal can retain or delete dependent facts. Portable backups omit transcripts and evidence metadata.
+
+- Added manual Notes v1 rescans, checkpoint status and confirmed deletion marker removal. Schema 5 keeps source and local revisions separate. Accepted updates clear previous sharing grants.
+
+- Added owner-only preview, cancellation and private import of versioned historical notes. Schema 4 tracks source IDs for duplicate detection and deletion suppression inside the original vault.
+
+- Added persistent per-connection pause and manual resume in the owner terminal. Pausing preserves recall and blocks pending approvals.
+- Added immediate confirmation for local automatic preference capture. Schema 3 resets existing rules to manual review on upgrade. Back up before unlocking an older vault.
+
 - Added the product baseline, contributor guidance, agent onboarding and offline repository checks. No application release yet.
 - Added a macOS local demonstration with Keychain, SQLCipher FTS5, scoped MCP stdio tools, terminal review, correction, revocation and filtered briefs.
 - Added two-process integration tests, offline synthetic deployment history, latency measurements and read-only CI checks.

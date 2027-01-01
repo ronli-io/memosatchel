@@ -25,7 +25,7 @@ func (v *Vault) Bind(id string) (*Binding, error) {
 	return &Binding{vault: v, token: token}, nil
 }
 
-func (b *Binding) Scope() (read, propose bool, err error) {
+func (b *Binding) Scope() (read, propose, paused bool, err error) {
 	v := b.vault
 	v.mu.Lock()
 	defer v.mu.Unlock()
@@ -35,6 +35,7 @@ func (b *Binding) Scope() (read, propose bool, err error) {
 			return e
 		}
 		now := v.clock().Unix()
+		paused = c.Paused
 		read, propose = c.Allows("recall", now), c.Allows("propose", now)
 		if !read && !propose {
 			return domain.ErrDenied

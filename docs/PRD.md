@@ -217,3 +217,7 @@ The [M1 evidence matrix](STATUS.md) maps R1–R9 to specific demonstration cases
 The [M2 matrix](PLAN.md#m2--local-acceptance-matrix) traces local R1–R9 and installation evidence. The measured client is the Go SDK. External providers, deployment transparency enforcement and managed confidentiality remain separate gates.
 
 The [M3 matrix](PLAN.md#m3--owner-hosted-beta-acceptance-matrix) separates offline OAuth and [signed timeline exercises](LEDGER.md) from live owner-hosted and official deployment gates. M3-06 remains open.
+
+The [M4 matrix](PLAN.md#m4--extended-pilot-acceptance-matrix) starts with local per-connection capture. M4-01 covers owner consent and pause for structured MCP submissions. Provider-side collection, per-chat exclusions and historical ingestion remain outside that case.
+
+M4-03 adds [owner-initiated Notes v1 rescans](NOTES.md#rescan-the-same-source). Its checkpoint tracks committed local writes. Provider-side synchronization and source completeness remain unverified.

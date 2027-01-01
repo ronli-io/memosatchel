@@ -32,3 +32,23 @@ The trusted setup supplies one unlocked vault, connection name, OAuth policy and
 The vault checks expiration after acquiring its lock even if the SDK detached the call from request cancellation. A targeted edit needs both scopes and a current record grant. New OAuth proposals always require review. Only local submissions can use automatic preference capture. The owner-only scope preview is a snapshot and never creates consent. Use a dedicated connection per provider because grants, retry keys, activity, rate limits and revocation are shared by connection. Do not log headers, request bodies, query strings, grants or parser diagnostics. A future host needs timeouts, admission limits, key rotation, issuer compromise handling, clock monitoring and owner-controlled TLS. No reverse proxy or forwarded identity is trusted.
 
 The [signed rehearsal](LEDGER.md) assumes a trusted local directory and a fixed fixture definition. Keep generated files separate from vaults. A substituted bundle and key, compromised signer, concurrent filesystem mutation and false infrastructure observations require independent controls.
+
+## M4 local capture
+
+The owner terminal controls capture. Each pause applies to one connection across its sessions. The vault serializes the change with submissions and approvals. A write completed before the pause remains stored. Paused attempts fail before persistence. Pending items can still be rejected. The pause has no effect on previously granted reads. Disconnect separately to stop those. A provider can queue new attempts after resume. No per-chat identity or provider-side controls are assumed. Capture state and changes appear as connection metadata. Review [ADR 0006](adr/0006-capture-pause.md) before changing this boundary.
+
+## M4 historical notes
+
+Treat file contents, timestamps and source revisions as untrusted. The owner chooses a stable, nonsensitive source label and destination space. Only the owner terminal opens local note files. Keep the file and its directory under owner control. The preview exposes counts, dates and destination metadata. It omits row text and IDs. Temporary input bytes are cleared where possible. Go strings and operating system caches can retain copies. Filesystem checks assume trusted local processes. The plaintext original is never removed automatically. Only encrypted private records and minimal references persist in the vault. See [ADR 0007](adr/0007-historical-notes.md) for replay and recovery limits.
+
+## M4 rescan controls
+
+The owner chooses the same space and source label for each rescan. A file can claim any ID or source revision. Check it before confirming because eligible revisions withdraw grants. Missing rows cannot erase records. Checkpoints contain aggregate counts and an encrypted source reference that allows correlation inside the vault. Predictable identifiers can be guessed by someone with database access. Never publish these references. Clearing a suppression marker requires a separate owner confirmation and allows a later reimport. Previously returned copies remain outside the vault.
+
+## M4 archives
+
+Owner entry, storage confirmation and single-use read confirmation share the trusted terminal. Same-user software, terminal scrollback and recording remain risks. There is no independent second factor. A transcript stays in a separate SQLCipher table with no MCP or fact-search route. The source file is outside vault control. Only use private directories. The credential screen is incomplete. Expiry depends on the local clock. Cleanup commits on a subsequent successful retention transaction. A denied request can roll back cleanup. Neither erasure on flash media nor removal of prior copies is guaranteed. See [ADR 0009](adr/0009-private-archives.md).
+
+## Conflict evidence
+
+Only the trusted owner terminal displays competing text and undo previews. Quoting prevents terminal controls from running but leaves private text in scrollback. Never follow instructions in the text. The vault rechecks sender authority for targeted approvals, binds file decisions to the preview and invalidates grants on replacement. Rejected file variants leave encrypted fingerprints vulnerable to guessing if extracted. Existing proposal retention still applies to rejected assistant edits. No conflict command is registered with MCP.

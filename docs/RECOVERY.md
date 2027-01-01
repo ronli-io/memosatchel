@@ -41,6 +41,18 @@ Both transfers use snapshot schema version 1. The 64 MiB limit applies to decode
 
 Quit the owner process before upgrading. Retain the old binary, its Keychain item and a protected copy of the closed directory if rollback matters. A full directory copy contains bearer files. Never transfer it as a portable backup.
 
-Unlock upgrades schema 1 to 2 transactionally and rebuilds recipient indexes. Existing grants and scopes remain in effect. Unavailable metadata defaults to fact and legacy. Old approved proposal duplicates are removed because M1 did not link them to records. Pending proposals remain. Rollback requires the original copy. Do not run the old build against upgraded data.
+Before unlocking an older vault, stop the owner process and preserve a protected copy of the entire closed vault directory and access to its original Keychain item. Older builds reject schema 7. To roll back, use the original copy with its matching build. Changes made after the upgrade are absent from that copy.
+
+Schema 7 keeps existing evidence warnings per revision and starts with no file decisions. Portable snapshots preserve surviving revision text but omit decision fingerprints and warnings. After restore, check the source before reimporting.
+
+Schema 6 adds [private transcript archives](ARCHIVES.md). An upgrade starts with no transcripts or links. Both portable formats omit transcripts, evidence links and unsupported warnings. Surviving facts and their revisions remain. Inspect them before re-sharing after restore. Archive expiry does not remove old backup files, original plaintext inputs or raw database copies. Manage the lifetime of those copies separately.
+
+Schema 5 adds vault-local [rescan checkpoints](NOTES.md#rescan-the-same-source). Schema 4 rows retain duplicate detection and suppression. Missing-item counts begin when a row is first added or updated under schema 5. Portable recovery excludes these checkpoints.
+
+Schema 4 adds source references for [historical notes](NOTES.md). Upgrading from 3 preserves existing consent. Use the current build to restore snapshots with historical records. The source reference table and deletion suppression markers stay out of snapshots. Replaying files after recovery can duplicate records.
+
+Unlock upgrades schema 2 to 3 transactionally before applying schema 4. Each connection starts unpaused with automatic preference capture off. Reconfirm any desired local rules after reviewing [the capture controls](OWNER.md#capture-controls). Pauses and capture settings survive restart and stay out of portable backups, which contain no connections.
+
+For schema 1, the same transaction first upgrades to 2 and rebuilds recipient indexes. Existing grants and scopes remain in effect. Unavailable metadata defaults to fact and legacy. Old approved proposal duplicates are removed because M1 did not link them to records. Pending proposals remain. Rollback requires the original copy. Do not run the old build against upgraded data.
 
 Export and backup validate every revision against the import rules. Legacy credential-like material can block both operations even after a correction. Inspect history privately. If you choose to remove that history, create a new sanitized record first, verify it, then explicitly delete the old record and retry. Deletion is irreversible. Keep the protected original until migration is verified.

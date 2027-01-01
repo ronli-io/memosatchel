@@ -68,9 +68,33 @@ func (c *console) local(line string) (string, error) {
 		return v.Inspect(rest)
 	case "reject":
 		return "Rejected", v.Reject(rest)
+	case "pause", "resume":
+		if len(args) != 1 {
+			return "", domain.ErrInvalid
+		}
+		if err := v.SetPaused(rest, cmd == "pause"); err != nil {
+			return "", err
+		}
+		if cmd == "pause" {
+			return "Paused proposals and approvals for " + rest + " across all sessions. Recall permissions are unchanged.", nil
+		}
+		return "Resumed " + rest + " with manual review.", nil
 	case "auto":
-		if len(args) == 2 && (args[1] == "on" || args[1] == "off") {
-			return "Private preference capture " + args[1], v.Auto(args[0], args[1] == "on")
+		if len(args) != 2 {
+			return "", domain.ErrInvalid
+		}
+		id := args[0]
+		switch args[1] {
+		case "off":
+			return "Private preference capture off", v.Auto(id, false)
+		case "on":
+			info, err := v.PreviewRemote(id, "propose")
+			if err != nil {
+				return "", err
+			}
+			c.capturePrompt = id
+			prefs := domain.CapturePreferences()
+			return fmt.Sprintf("For %s in %s, automatically save these exact local preferences as private records without review across all sessions?\n%s\nNo automatic sharing. No session exclusions. Provider histories are unaffected. Use pause %s to stop all submissions. Type auto %s confirm next to enable.", id, info.Space, strings.Join(prefs[:], " "), id, id), nil
 		}
 	case "add":
 		a := strings.SplitN(rest, " ", 5)

@@ -26,3 +26,13 @@ Record the milestone, last verified case, affected paths, commands with outcomes
 Read [ADR 0002](docs/adr/0002-runtime.md) and [the evidence matrix](docs/STATUS.md). Follow a request through internal/mcp, internal/app/socket.go and the vault transaction methods. SQLCipher schema lives in internal/storage. The terminal and Keychain adapter are in internal/owner. Start with `. scripts/env.sh` on macOS. CODEX_START_HERE.md and the bundled handoff describe the original assignment. See [ADR 0003](docs/adr/0003-local-alpha.md) for the M2 schema, recovery boundaries and local policy. Check docs/STATUS.md for next work.
 
 For M3 follow [ADR 0004](docs/adr/0004-remote-boundary.md) through internal/remote, internal/domain/remote.go, internal/app/binding.go and internal/mcp/http.go. The [offline timeline](docs/LEDGER.md) lives in internal/ledger. Keep M3-06 separate from synthetic evidence.
+
+For M4-01 read [ADR 0006](docs/adr/0006-capture-pause.md). Check internal/app/migrate.go for schema 3, internal/domain/policy.go for capture permissions and internal/owner for confirmation. The first successful upgrade resets local automatic capture. See [recovery precautions](docs/RECOVERY.md).
+
+For M4-02 see [ADR 0007](docs/adr/0007-historical-notes.md) and [the fixture guide](docs/NOTES.md). Follow internal/owner/notes.go through internal/domain/notes.go and internal/app/notes.go. Schema 4 source mappings are vault-local and excluded from portable snapshots.
+
+M4-03 uses [ADR 0008](docs/adr/0008-note-checkpoints.md). Follow internal/domain/rescan.go, internal/app/notes.go and internal/app/checkpoint.go for the schema 5 rescan policy. Checkpoints describe confirmed writes only.
+
+For M4-04 see [ADR 0009](docs/adr/0009-private-archives.md). Follow internal/owner/archive.go, internal/app/archive.go and internal/app/archive_remove.go for schema 6, owner confirmation, retention and evidence removal. Preserve separation from portable backups and model tools.
+
+For M4-05 see [ADR 0010](docs/adr/0010-conflict-review.md), internal/app/conflict.go, undo.go and internal/owner/conflict.go. Schema 7 decisions leave source cursors intact. Preserve TestUndoUnsupported when changing archive links or revision history.

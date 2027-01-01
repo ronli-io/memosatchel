@@ -26,9 +26,12 @@ func (v *Vault) Home() (string, error) {
 		rows, err := tx.Query(`select 'Space',name from spaces
     union all select 'Connection',id||' in '||space||' '||
       case when reader and writer then 'both' when reader then 'read' else 'propose' end||
-      ' expires='||expires||' auto='||auto from connections
+      ' expires='||expires||' capture='||
+      case when writer=0 then 'unavailable' when paused then 'paused'
+      when auto then 'automatic' else 'manual' end from connections
       where revoked=0 and (expires=0 or expires>?)
-    union all select 'Record',id||' rev='||current||' in '||space||' '||kind||' expires='||expires from records
+    union all select 'Record',id||' rev='||current||' in '||space||' '||kind||' expires='||expires||
+    case when exists(select 1 from unsupported u where u.record_id=records.id and u.rev=records.current) then ' unsupported' else '' end from records
     order by 1 desc,2`, v.clock().Unix())
 		if err != nil {
 			return err
@@ -62,6 +65,13 @@ func (v *Vault) Inspect(id string) (string, error) {
 			return domain.ErrDenied
 		}
 		fmt.Fprintf(&b, "Record %q in %q · %q key=%q current=%d expires=%d\n", id, space, kind, key, current, expires)
+		var unsupported bool
+		if e := tx.QueryRow("select exists(select 1 from unsupported where record_id=? and rev=?)", id, current).Scan(&unsupported); e != nil {
+			return e
+		}
+		if unsupported {
+			b.WriteString("Evidence unsupported. Review before sharing.\n")
+		}
 		rows, err := tx.Query(`select rev,'Private',source,updated,body,'' from revisions where id=?
   union all select rev,'Shared',recipient,cast(at as text),body,labels from shares where id=?
   order by 1 desc,2,4`, id, id)

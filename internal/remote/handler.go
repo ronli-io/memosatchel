@@ -65,7 +65,7 @@ func New(v *app.Vault, p domain.RemotePolicy, key ed25519.PublicKey) (http.Handl
 	if e != nil {
 		return nil, e
 	}
-	read, write, e := b.Scope()
+	read, write, _, e := b.Scope()
 	if e != nil {
 		return nil, e
 	}
@@ -79,12 +79,17 @@ func New(v *app.Vault, p domain.RemotePolicy, key ed25519.PublicKey) (http.Handl
 	middleware := auth.RequireBearerToken(verifier(p, key), &auth.RequireBearerTokenOptions{ResourceMetadataURL: origin + metadataPath})
 	protected := middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		info := auth.TokenInfoFromContext(r.Context())
-		read, write, e := b.Scope()
+		read, write, paused, e := b.Scope()
 		if e != nil && !errors.Is(e, domain.ErrDenied) {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			return
 		}
 		allowRead, allowWrite := slices.Contains(info.Scopes, "memory:recall"), slices.Contains(info.Scopes, "memory:propose")
+		// A paused writer keeps only recall already granted by both the
+		// signed token and the live connection. Never upgrade a writer-only token.
+		if paused && allowRead && read {
+			allowWrite = false
+		}
 		if !time.Now().Before(info.Expiration) || e != nil || allowRead && !read || allowWrite && !write {
 			w.WriteHeader(http.StatusForbidden)
 			return

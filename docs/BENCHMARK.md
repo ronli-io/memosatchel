@@ -94,3 +94,41 @@ go test -count=1 -run '^TestOAuthFlow$' -v ./internal/remote
 One SDK session took 6.851 ms to connect and list tools with synthetic discovery and code exchange. After 20 warmups, 200 serial recalls had zero errors. Nearest-rank p50 was 0.636 ms, p95 0.809 ms and p99 0.865 ms. The fixed fixture contains one record and one approved result for the same query each time. Only keys, identifiers and protocol randomness vary. Each call includes TLS over an in-memory pipe, token verification and an encrypted vault transaction. This small smoke workload excludes DNS, network latency, real consent, provider overhead and concurrent load. Use the separate §7 workload for local alpha performance.
 
 M3-06a rerun on the same configuration and fixture took 7.427 ms for setup. Over 200 measured recalls there were zero errors, with p50 0.630 ms, p95 0.798 ms and p99 0.951 ms. This measures the OAuth recall path only.
+
+M4-01 rerun with the same fixture and configuration measured 6.875 ms setup and 200 successful recalls with p50 0.631 ms, p95 0.813 ms and p99 0.861 ms. This is the active read path. The pause transition is covered separately by functional tests.
+
+## M4-02 • Historical notes • 2026-12-31
+
+On Apple M3 Pro, macOS arm64, Go 1.26.12 and SQLCipher 4.22.0, run from the repository root.
+
+```sh
+. scripts/env.sh
+go test -run '^$' -bench '^BenchmarkNotes500$' -benchtime=5x -benchmem ./internal/app
+```
+
+Five new 500-row batches averaged 26.24 ms per preview plus encrypted commit, 3,804,265 Go bytes and 65,743 Go allocations per batch. Zero errors. Each batch uses a new synthetic source in the same vault, short fixed facts, sequential item IDs and a fixed timestamp. File reads, user interaction, opening the vault and native memory are excluded.
+
+The console uses a rough planning allowance of 0.1 ms per input row rounded up to 10 ms, or zero if there is nothing to import. This estimates 50 ms for the fixture. Longer text, device load, file I/O and database size can change actual time. This is a mean over a small batch exercise, with no percentile or service target implied.
+
+## M4-03 • Manual rescan • 2026-12-31
+
+```sh
+. scripts/env.sh
+go test -run TestRescan -bench '^Benchmark(Rescan|Notes)500$' -benchtime=5x -benchmem ./internal/app
+```
+
+Apple M3 Pro, macOS arm64, Go 1.26.12, SQLCipher 4.22.0. Five 500-item batches per case, zero errors. New items averaged 30.65 ms per batch. Consecutive updates averaged 31.61 ms per batch, 4,828,747 Go bytes and 89,148 Go allocations. The rescan benchmark seeds 500 numbered facts and one reader with no active grants. Each timed iteration generates the next synthetic file in memory, previews, reparses and commits all 500 updates and the checkpoint. The new-item benchmark reuses its input bytes. These are local means. File I/O, user interaction, active grant fan-out and network sync were excluded.
+
+## M4-04 • Encrypted archive cycle • 2027-01-01
+
+```sh
+. scripts/env.sh
+go test -run '^TestArchive' -bench '^BenchmarkArchiveCycle$' -benchtime=10x -benchmem ./internal/app
+go test -count=1 -run '^TestOAuthFlow$' -v ./internal/remote
+```
+
+Apple M3 Pro, macOS arm64, Go 1.26.12, SQLCipher 4.22.0. Ten 64 KiB synthetic transcripts averaged 17.79 ms per save, read and remove cycle, including validation and confirmation. Each cycle used 285,332 Go bytes and 433 allocations on average. No linked facts, terminal rendering, user delay or file reads were included. The separate in-memory TLS run had 200 successful recalls, p50 0.636 ms, p95 0.799 ms and p99 0.935 ms.
+
+## M4-05 • 2027-01-01
+
+On the Apple M3 Pro above, Go 1.26.12 and SQLCipher 4.22.0, run `go test -run '^$' -bench '^Benchmark(Rescan|ReviewNotes|Notes)500$' -benchtime=5x -benchmem ./internal/app` with the project environment loaded. For ff45032, five iterations averaged 11.08 ms and 2,250,022 B/op to classify 500 changed same-revision rows and load the first 20 evidence pairs. This excludes file reading, terminal output and applying a decision. Notes500 averaged 30.37 ms and Rescan500 averaged 32.20 ms. These short local runs do not establish tail latency.

@@ -1,4 +1,72 @@
-# Development handoff • 2026-12-31
+# Development handoff • 2027-01-01
+
+**M4-05 implemented on feat/conflict-review** from 1ede5fe. Implementation ff45032. M4 depends on [PR #3](https://github.com/ronli-io/memosatchel/pull/3). Independent human authorization review remains open. No deployment.
+
+## M4-05 • Conflict review and undo
+
+Read [ADR 0010](adr/0010-conflict-review.md), [owner commands](OWNER.md#review-conflicts-and-undo) and [recovery](RECOVERY.md). Two agents implemented undo and fake MCP denials. The lead integrated schema 7, decision checks, evidence handling and terminal commands. Initial tests failed on missing methods and commands. TestCompetingEdits, TestNoteDecision, TestStaleNoteDecision and TestConflictConsole cover paused senders, competing edits, stale previews, deletion and confirmation cancellation.
+
+Independent review found lost evidence warnings after relinking. TestUndoUnsupported reproduced the loss. All five variants passed after scoping warnings by revision and handling link changes. Independent static recheck found no further blocker.
+
+Go 1.26.12 and SQLCipher 4.22.0 on macOS arm64. Module verification, tidy diff, formatting, vet, uncached normal and race suites across ten packages, encrypted subprocess integration, build, relocated package, govulncheck 1.11.0, Gitleaks and repository checks passed. See [benchmarks](BENCHMARK.md). Keychain opt-in skipped. Duplicate library and local signing warnings persist.
+
+Next is M4-06. Establish lexical recall on labeled synthetic fixtures with expired, revoked and cross-recipient distractors before evaluating hybrid retrieval. Keep M3-06 and the pilot gated.
+
+## Prior M4-04 status
+
+**M4-04 implemented locally on feat/private-archives** from f85528a. M4 remains local and depends on PR #3. Independent human review remains required for authorization changes.
+
+## M4-04 • Private archives
+
+See [archive commands](ARCHIVES.md), [ADR 0009](adr/0009-private-archives.md) and [recovery limits](RECOVERY.md). Schema 6 adds one-shot owner access and explicit evidence links. No model tool can read a transcript. Expiry denies reads immediately and cleanup commits on unlock or a successful pruning transaction. Backups exclude archives, links and unsupported flags.
+
+Two agents implemented domain policy and fake MCP denial tests. The lead integrated schema, retention, terminal confirmation and removal. Initial red cases lacked archive APIs and commands. Independent review reproduced stale grant counts after expiry. TestArchiveExpiryPreview failed at the exact deadline, then passed after applying pruning to PreviewRemote. Recheck passed. TestArchiveIsolation, TestArchiveRemoval, TestArchiveRestart, TestArchiveRollback and TestArchiveCommands cover isolation, single-use permissions, rollback, correction protection and shared evidence.
+
+Go 1.26.12 and SQLCipher 4.22.0 on macOS arm64. Formatting, module verification and tidy diff, vet, normal and race suites across ten packages, encrypted subprocess tests, relocated package, repository checks, govulncheck 1.11.0, Gitleaks and diff checks passed. Keychain opt-in skipped. Native linker and signing warnings persist. See [measurements](BENCHMARK.md). Next case is M4-05 conflict review and undo.
+
+## Prior M4-03 status
+
+**M4-03 implemented locally on feat/notes-rescan** from 3438730. [PR #3](https://github.com/ronli-io/memosatchel/pull/3) still needs independent human authorization review. Local M4 branches build on that pending work. No hosted checks for M4, provider access or deployment.
+
+## M4-03 • Owner-confirmed incremental rescans
+
+Read the [rescan guide](NOTES.md#rescan-the-same-source), [migration notes](RECOVERY.md) and [ADR 0008](adr/0008-note-checkpoints.md). Accepted revisions invalidate grants. Manual scans leave owner edits intact. Missing counts cover schema 5 additions and updates only. Restore excludes source mappings, checkpoints and suppression markers.
+
+Separate agents implemented the revision policy and fake MCP denials. The lead integrated schema 5, checkpoint writes, suppression management and console commands. Initial tests failed on missing checkpoint methods and status commands. TestRescanAtomic forces a checkpoint failure after a revision change, verifies rollback including grants, then retries. TestRescanUpgrade and TestNotesRescan cover migration, restart, duplicates, cancellation and explicit reset. Independent review found no blocker. It prompted a regression test and coverage warning in preview and status for legacy records.
+
+Go 1.26.12 and SQLCipher 4.22.0, macOS arm64. Module verification, tidy diff, gofmt, vet, normal and race suites for ten packages, real encrypted subprocess integration, relocated package, govulncheck 1.11.0, Gitleaks, repository and diff checks passed. Reuse the M2 commands below. Keychain opt-in skipped. Native linker and relocation warnings persist. See [500-row measurements](BENCHMARK.md).
+
+Original M4-04 handoff. Start with a failing acceptance test that a notes import without separate archive opt-in stores no transcript or raw file. Define archive retention, independent retrieval permissions and deletion behavior before adding storage. Keep M3-06 gated.
+
+## Prior M4-02 status
+
+**M4-02 implemented locally on feat/historical-notes** based on M4-01 at 112258c. PR #3 still requires independent human review. Keep both pilot cases separate from the pending authorization PR. No live provider or deployment enabled.
+
+## M4-02 • One-time structured notes
+
+Use [the fixture guide](NOTES.md) and [ADR 0007](adr/0007-historical-notes.md). Schema 4 preserves schema 3 consent. Preview is owner-only. Confirmation reparses the same input in the same unlock and compares the plan before writing private rows atomically. Mapping and deletion suppression stay in the original vault. Portable recovery or changing source labels permits reimport. No archive or ongoing sync.
+
+Separate agents implemented the bounded parser and fake MCP contracts. The lead integrated migration, owner commands, private import, suppression, rollback tests and [batch measurements](BENCHMARK.md). Red tests showed missing APIs and a fixture accidentally repeating a rejected ID. The fixture now changes a different row to test file substitution. Independent review found no blocker and prompted explicit recovery and source-label limits. The reviewer's first offline toolchain command failed with checksum checks disabled. Retrying with only the proxy disabled passed.
+
+Go 1.26.12, SQLCipher 4.22.0 on macOS arm64. Repository checks, formatting, module verification, tidy diff, vet, normal and race suites across ten packages, real encrypted and subprocess integration, offline relocation, govulncheck 1.11.0, Gitleaks and diff checks passed. Reuse M2 commands below. Keychain opt-in skipped. Native linker and relocation warnings persist. No hosted M4 run. TestNotesPrivate, TestNotesUpgrade, TestIngest and TestIngestOwnerBoundary cover key paths.
+
+Original M4-03 handoff. Start with a failing rescan test for a newer revision of an existing source ID. Preserve owner corrections, suppress deleted sources and advance checkpoints only after successful transactions. Keep live M3-06 gated.
+
+## Prior M4-01 status
+
+**M4-01 implemented locally on feat/capture-pause.** This branch builds on c194e9b from [PR #3](https://github.com/ronli-io/memosatchel/pull/3), which passed all four hosted checks and was awaiting mandatory human review at last check. Keep this branch separate from the pending PR. M3-06 remains open. No provider or live pilot was enabled.
+
+## M4-01 • Local capture consent and pause
+
+Read [ADR 0006](adr/0006-capture-pause.md), [upgrade precautions](RECOVERY.md) and the [owner commands](OWNER.md#capture-controls). Schema 3 migrates on successful unlock, clearing previous automatic opt-ins. Use synthetic data only. Connection-wide pause blocks new submissions, retries and approvals. Authorized recall continues. Resume returns to manual review. No per-session exclusion or provider queue control exists.
+
+Separate agents implemented domain policy and MCP contracts against a fake. The lead integrated the migration, owner consent prompt, application policy, HTTP and subprocess tests. Red tests exposed missing consent, pause and migration support. TestCaptureMigration, TestCaptureConsent, TestCapturePause, TestPlannerCapturePause and TestPlannerLifecycle cover upgrade, persistence, isolation, reconnect and existing sessions. Independent review identified a 403 for combined-scope recall during pause. TestPausePreservesOAuthRecall reproduced it. The handler now drops proposal access from that token while preserving authorized recall and denying a proposal-only bearer.
+
+Independent recheck passed. Go 1.26.12 and SQLCipher 4.22.0 on macOS arm64 passed module verification, tidy diff, gofmt, vet, normal and race tests across ten packages, real encrypted integration, offline relocation, govulncheck 1.11.0 and Gitleaks. Use the M2 verification commands below. Keychain opt-in skipped. Native duplicate linker and package signing warnings persist. [TLS measurements](BENCHMARK.md) are synthetic. No hosted run for M4-01 yet.
+
+Original M4-02 handoff. Define a bounded synthetic export and write preview and cancellation tests before persisting anything. Keep imported text out of logs, require explicit owner action and preserve the separate recovery format. See [the acceptance matrix](PLAN.md). Human review remains required for authorization changes.
+
+## Prior M3 status
 
 **M3-01 through M3-05 and M3-06a verified offline. M3-06 is open.** Work started from the M2 merge c9af449. No remote listener, real identity provider, deployment or new publishing job. Next action is human security review of [ADR 0004](adr/0004-remote-boundary.md) and the [threat model](THREAT_MODEL.md) before enabling any hosted path. Check the [M3 matrix](PLAN.md) for operational gates.
 
@@ -10,7 +78,7 @@ Separate agents implemented manual review enforcement and fake MCP owner-command
 
 Independent read-only review found no blocker. Clarified that preview needs no follow-up action and revocation permanently affects local clients too. See [ADR 0005](adr/0005-remote-consent.md) for the local capture decision and remaining consent work.
 
-The initial verification session ended without a recoverable result. The replacement run used Go 1.26.12 and SQLCipher 4.22.0 on macOS arm64. Module verify and tidy diff, formatting, vet, normal and race tests across ten packages, two-process integration, relocated build, govulncheck 1.11.0 and Gitleaks passed. Keychain opt-in skipped. See the M2 commands below. The previous hosted results apply to 79f1908 only.
+The initial verification session ended without a recoverable result. The replacement run used Go 1.26.12 and SQLCipher 4.22.0 on macOS arm64. Module verify and tidy diff, formatting, vet, normal and race tests across ten packages, two-process integration, relocated build, govulncheck 1.11.0 and Gitleaks passed. Keychain opt-in skipped. See the M2 commands below. Hosted checks for the M3-06a branch and pull request subsequently passed at c194e9b.
 
 ## M3 evidence
 

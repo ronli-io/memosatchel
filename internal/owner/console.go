@@ -50,6 +50,11 @@ type console struct {
 	dir, query, recipient string
 	preview               []byte
 	batch                 []app.Decision
+	capturePrompt         string
+	notes, noteReview     *notePrompt
+	undo                  *undoPrompt
+	forget                *forgetPrompt
+	archive               *archivePrompt
 }
 
 // The interactive owner channel never accepts commands over MCP or stdin pipes.
@@ -103,11 +108,52 @@ func (clipboard) Write(b []byte) (int, error) {
 
 func (c *console) command(line string) (string, error) {
 	v := c.vault
+	// Any intervening input, including lock or malformed input, cancels consent.
+	review, undo := c.noteReview, c.undo
+	c.noteReview, c.undo = nil, nil
+	archive := c.archive
+	c.archive = nil
+	forget := c.forget
+	c.forget = nil
+	pending := c.notes
+	c.notes = nil
+	id := c.capturePrompt
+	c.capturePrompt = ""
+	if id != "" && line == "auto "+id+" confirm" {
+		if err := v.Auto(id, true); err != nil {
+			return "", err
+		}
+		return "Local automatic capture enabled for " + id, nil
+	}
 	if line == "remote-preview" || strings.HasPrefix(line, "remote-preview ") {
 		c.preview = nil
 		c.query, c.recipient = "", ""
 	}
 	switch line {
+	case "archive-confirm":
+		return c.confirmArchive(archive)
+	case "archive-cancel":
+		if archive == nil {
+			return "", domain.ErrInvalid
+		}
+		return "Cancelled. No archive change.", nil
+	case "archives":
+		return v.Archives()
+	case "forget-confirm":
+		if forget == nil {
+			return "", domain.ErrInvalid
+		}
+		if err := v.ForgetSuppression(forget.space, forget.source, forget.id); err != nil {
+			return "", err
+		}
+		return "Cleared one deletion marker. A future confirmed import can restore that item.", nil
+	case "ingest-confirm":
+		return c.commitNotes(pending)
+	case "ingest-cancel":
+		if pending == nil {
+			return "", domain.ErrInvalid
+		}
+		return "Cancelled. Nothing imported.", nil
 	case "unlock":
 		id, e := os.ReadFile(filepath.Join(c.dir, "vault.id"))
 		if e != nil {
@@ -157,6 +203,26 @@ func (c *console) command(line string) (string, error) {
 	}
 	fields := strings.SplitN(line, " ", 4)
 	switch fields[0] {
+	case "conflicts", "resolve", "review-notes", "decide-note", "undo", "undo-confirm":
+		return c.reviewCommand(fields, review, undo)
+	case "archive", "archive-read", "archive-link", "archive-remove":
+		return c.archiveCommand(fields)
+	case "sync-status":
+		if len(fields) != 3 {
+			return "", domain.ErrInvalid
+		}
+		return c.notesStatus(fields[1], fields[2])
+	case "forget-suppression":
+		if len(fields) != 4 || !v.Unlocked() || !domain.ValidName(fields[1]) || !domain.ValidName(fields[2]) || fields[3] == "" || !domain.ValidKey(fields[3]) || domain.Sensitive(fields[3]) {
+			return "", domain.ErrInvalid
+		}
+		c.forget = &forgetPrompt{fields[1], fields[2], fields[3]}
+		return "Allow the selected deleted note to be imported again? Type forget-confirm next to clear only its deletion marker.", nil
+	case "ingest":
+		if len(fields) != 4 {
+			return "", domain.ErrInvalid
+		}
+		return c.previewNotes(fields[1], fields[2], fields[3])
 	case "delete":
 		c.batch = nil
 		c.preview = nil

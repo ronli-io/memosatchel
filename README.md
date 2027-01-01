@@ -21,6 +21,22 @@ go test -count=1 -v -run '^TestDemo$' ./cmd/memosatchel
 
 Expect `Inventory handoff, correction, lock and revocation verified` and `PASS`. Two client processes launch separate stdio servers against a temporary SQLCipher vault. The test removes the vault on exit and uses an ephemeral key. No assistant account or Keychain prompt is needed.
 
+## Control local capture
+
+At the owner prompt, use `home` to see capture status. For an existing writer A, `pause A` stops new submissions and approval of pending proposals across all its sessions. Recall permissions remain unchanged. Use `resume A` to return to manual review. See [capture controls](docs/OWNER.md#capture-controls).
+
+## Import synthetic notes
+
+Follow the [historical notes walkthrough](docs/NOTES.md) to preview a private `.msnotes` file and confirm new records or consecutive revisions in an existing space. **Updates withdraw prior sharing grants.** The adapter skips duplicates, conflicts, revision gaps, stale rows and deleted source IDs. Check the last committed batch with `sync-status Inventory Notebook`. Rescans are manual. A portable restore loses this duplicate history.
+
+## Keep transcripts separately
+
+Follow the [private archive exercise](docs/ARCHIVES.md) to save a synthetic transcript with a mandatory expiry. Each display needs separate owner confirmation. Archives stay out of MCP search, exports and portable backups. Review linked facts before deleting an archive.
+
+Use [owner conflict review](docs/OWNER.md#review-conflicts-and-undo) to compare targeted proposals, decide conflicting file rows or undo the latest edit. Restoring text creates a new private revision and clears grants.
+
+**Upgrade notice.** The first successful unlock migrates older vaults to schema 7. Upgrading from schema 1 or 2 turns off automatic preference rules. Schema 3 settings are preserved. Review [rollback precautions](docs/RECOVERY.md) first. Use synthetic vaults only.
+
 ## Host your own local vault
 
 Run once with a **new**, short directory path outside the checkout. The macOS login Keychain must be available. Keep the same binary for subsequent sessions.

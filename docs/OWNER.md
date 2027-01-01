@@ -32,6 +32,25 @@ Use `propose` for new submissions only. Use `both` to include proposed edits to 
 
 This exercise creates no OAuth binding or consent record. A future host should use a dedicated connection. Revoking the connection also disables any local clients sharing it. Previously returned text can remain with the recipient.
 
+## Capture controls
+
+Use one connection per source that needs independent controls. At the owner prompt, replace Planner with an existing writer. Use synthetic data.
+
+1. Run `home` to see each active connection. Readers show `capture=unavailable`. Writers start in manual mode. Submitted text can enter the review inbox in this mode.
+2. Run `auto Planner on` to see the four eligible preferences. Only the exact next command `auto Planner confirm` enables the local rule. Any intervening command cancels the prompt. Use `auto Planner off` to stop automatic saving and keep manual submissions open.
+3. Run `pause Planner` to block new proposals, retries and pending approvals through that connection. Existing proposals remain available for inspection and rejection. A pause clears the automatic rule and survives closing and reopening the vault. Separate reader grants still work.
+4. Run `resume Planner` to allow manual proposals and approvals again. Check `home` before opting back into any automatic rule.
+
+All sessions for the same connection share this setting. No per-chat exclusions are available. Clients can keep a cached tool list, hold their own copies or retry after resume. MemoSatchel cannot pause provider-side collection, remove prior disclosures or stop activity on another connection. Use `revoke` to disable recall as well. No background transcript capture is enabled.
+
+## Historical notes
+
+Use `ingest SPACE SOURCE /absolute/file.msnotes` in the owner terminal. Check the [fixture format and recovery limits](NOTES.md) before using `ingest-confirm`. To abandon the preview use `ingest-cancel`. The input file remains plaintext. A confirmed update clears prior grants. Use `sync-status SPACE SOURCE` for the last committed batch. For intentionally clearing a deleted item marker, see [rescan controls](NOTES.md#allow-a-deleted-note-to-return).
+
+## Private archives
+
+Use `archive SPACE EXPIRES /absolute/file.mstranscript` to request storage, `archives` to list metadata and `archive-read ID` to request a single display. Storage, read and removal prompts require immediate `archive-confirm`. Read [the full guide](ARCHIVES.md) for limits, evidence linking, retention and deletion consequences.
+
 ## Command reference
 
 Use single spaces between arguments. The final text or query may contain spaces. A name begins with an uppercase ASCII letter and has at most 32 characters using ASCII letters, digits and underscores. Choose distinct names even on case-sensitive disks. `EXPIRES` is a future Unix timestamp in seconds, or `0` for no expiry. Access stops at that timestamp.
@@ -48,7 +67,8 @@ Use single spaces between arguments. The final text or query may contain spaces.
 | `inspect RECORD` | Show private revision history and previously approved shares, including withdrawn wording. Keep this output private. Historical shares do not imply current access. |
 | `inbox` | List pending submissions for review. Treat all submitted text as untrusted. |
 | `reject PROPOSAL` | Reject a pending submission without granting access. |
-| `auto ID on` or `auto ID off` | Opt in or out of private capture for four exact new preferences from one connection. See below. Off by default. Edits still require review. This never auto-grants a reader. |
+| `pause ID` or `resume ID` | Pause a writer or resume manual submissions. |
+| `auto ID on`, `auto ID confirm`, `auto ID off` | Preview, immediately confirm or disable private capture for four exact new preferences from one connection. See below. Off by default. Edits still require review. This never auto-grants a reader. |
 | `grant RECORD REV ID EXPIRES PIN LABELS TEXT` | Authorize this recipient and revision. `PIN` is `true` or `false`. Separate approved aliases and tags with commas, or use `-` for none. A private fact key is never a searchable label unless explicitly supplied. |
 | `view ID QUERY` | Preview the filtered brief for this recipient. Use `copy` for an explicit clipboard transfer. |
 | `unshare RECORD ID` | Withdraw one recipient's grant. |
@@ -75,3 +95,17 @@ Each preview shows source, project, kind, edit target and expected revision, old
 Local opt-in automatic capture accepts only new preferences whose entire text is `Use dark mode.`, `Use light mode.`, `Use metric units.` or `Use imperial units.` It saves privately. Other preferences still need review. Obvious credential patterns can be rejected before storage. Screening is incomplete. Do not submit secrets.
 
 Use `activity` to locate recent revision IDs, then `inspect RECORD` for private history. Activity metadata ages out after 30 days on the next successful vault transaction. Deletion clears all linked revisions, grants, share history, proposal copies and search entries. It cannot retract older disclosures. See [backup and restore](RECOVERY.md).
+
+## Review conflicts and undo
+
+Run `conflicts` in the unlocked owner terminal to compare pending targeted proposals with current records. Treat quoted text as untrusted. Use `conflicts 20` for the next page. Restart at zero after a decision because positions change. Choose one command using the displayed proposal ID.
+
+```text
+resolve PROPOSAL accept
+resolve PROPOSAL reject
+resolve PROPOSAL edit Owner replacement text
+```
+
+Acceptance and editing require live sender permission and the expected revision. They clear grants and leave competing proposals stale. Reject stale proposals explicitly. Rejecting leaves the record unchanged. For file conflicts use [review-notes](NOTES.md#review-conflicting-notes).
+
+To copy revision 2 over current revision 3, enter `undo RECORD 3`, check both quoted versions, then immediately enter `undo-confirm`. Any intervening command cancels. The result is private revision 4. Prior grants and evidence links stay behind. Check evidence warnings and re-link if appropriate. Repeated undo alternates the last two texts. Undo cannot recover expired or deleted records, remove rejection markers or reverse an entire batch.

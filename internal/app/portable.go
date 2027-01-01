@@ -60,7 +60,7 @@ func (s snapshot) valid() bool {
 			return false
 		}
 		for _, r := range m.History {
-			if !validBody(m.Kind, r.Text) || (r.Source != "owner" && r.Source != "legacy" && !domain.ValidName(r.Source)) {
+			if !validBody(m.Kind, r.Text) || (r.Source != "owner" && r.Source != "legacy" && r.Source != "historical" && !domain.ValidName(r.Source)) {
 				return false
 			}
 			if _, e := time.Parse(time.RFC3339, r.Updated); e != nil {
@@ -189,7 +189,7 @@ func (v *Vault) Import(data []byte) error {
 	}
 	return v.write(func(tx *sql.Tx) error {
 		var used bool
-		if e := tx.QueryRow("select exists(select 1 from records) or exists(select 1 from connections) or exists(select 1 from events)").Scan(&used); e != nil {
+		if e := tx.QueryRow("select exists(select 1 from records) or exists(select 1 from connections) or exists(select 1 from events) or exists(select 1 from note_sources) or exists(select 1 from note_checkpoints) or exists(select 1 from archives)").Scan(&used); e != nil {
 			return e
 		}
 		if used {

@@ -19,13 +19,18 @@ var credential = regexp.MustCompile(`(?i)(-----BEGIN [A-Z ]*PRIVATE KEY-----|AGE
 func Sensitive(s string) bool { return credential.MatchString(s) }
 
 // Only literal formatting choices qualify. Model-supplied kind alone carries no trust.
+func CapturePreferences() [4]string {
+	return [4]string{"Use metric units.", "Use imperial units.", "Use dark mode.", "Use light mode."}
+}
+
 func (p Proposal) LowRiskPreference() bool {
 	if p.Kind != "preference" || p.TargetID != "" {
 		return false
 	}
-	switch p.Text {
-	case "Use metric units.", "Use imperial units.", "Use dark mode.", "Use light mode.":
-		return true
+	for _, text := range CapturePreferences() {
+		if p.Text == text {
+			return true
+		}
 	}
 	return false
 }

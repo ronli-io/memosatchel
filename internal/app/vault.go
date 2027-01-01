@@ -86,6 +86,9 @@ func (v *Vault) open(key []byte, create, empty bool) error {
 }
 
 func (v *Vault) prune(tx *sql.Tx) error {
+	if err := v.expireArchives(tx); err != nil {
+		return err
+	}
 	_, e := tx.Exec("delete from events where at<=?", v.clock().Unix()-30*86400)
 	return e
 }
@@ -156,7 +159,7 @@ type identity struct {
 
 func lookup(tx *sql.Tx, field, value string) (identity, error) {
 	var c identity
-	e := tx.QueryRow("select id,space,reader,writer,revoked,expires from connections where "+field+"=?", value).Scan(&c.ID, &c.Space, &c.Read, &c.Propose, &c.Revoked, &c.Expires)
+	e := tx.QueryRow("select id,space,reader,writer,revoked,expires,paused from connections where "+field+"=?", value).Scan(&c.ID, &c.Space, &c.Read, &c.Propose, &c.Revoked, &c.Expires, &c.Paused)
 	if e != nil || !domain.ValidName(c.ID) {
 		return identity{}, domain.ErrDenied
 	}
@@ -262,4 +265,12 @@ func (v *Vault) propose(token string, p domain.Proposal, policy capturePolicy) (
 		return domain.Receipt{}, e
 	}
 	return out, nil
+}
+
+// Unlocked lets the owner console reject file access before reading input.
+// The transaction still checks the lock independently.
+func (v *Vault) Unlocked() bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.db != nil
 }

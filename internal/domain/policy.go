@@ -21,18 +21,26 @@ var (
 type Connection struct {
 	Space                  string
 	Read, Propose, Revoked bool
+	Paused                 bool
 	Expires                int64
 }
 
+func (c Connection) active(now int64) bool {
+	return !c.Revoked && c.Space != "" && (c.Expires == 0 || now < c.Expires)
+}
+
+// CanConfigureCapture checks whether the owner can change capture settings
+// for this writer, including resuming a paused connection.
+func (c Connection) CanConfigureCapture(now int64) bool {
+	return c.Propose && c.active(now) && ValidName(c.Space)
+}
+
 func (c Connection) Allows(operation string, now int64) bool {
-	if c.Revoked || c.Space == "" || (c.Expires != 0 && now >= c.Expires) {
-		return false
-	}
 	switch operation {
 	case "recall":
-		return c.Read
+		return c.Read && c.active(now)
 	case "propose":
-		return c.Propose
+		return !c.Paused && c.CanConfigureCapture(now)
 	default:
 		return false
 	}
