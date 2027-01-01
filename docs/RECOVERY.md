@@ -41,7 +41,9 @@ Both transfers use snapshot schema version 1. The 64 MiB limit applies to decode
 
 Quit the owner process before upgrading. Retain the old binary, its Keychain item and a protected copy of the closed directory if rollback matters. A full directory copy contains bearer files. Never transfer it as a portable backup.
 
-Before unlocking an older vault, stop the owner process and preserve a protected copy of the entire closed vault directory and access to its original Keychain item. Older builds reject schema 7. To roll back, use the original copy with its matching build. Changes made after the upgrade are absent from that copy.
+Before unlocking an older vault, stop the owner process and preserve a protected copy of the entire closed vault directory and access to its original Keychain item. Older builds reject schema 8. To roll back, use the original copy with its matching build. Changes made after the upgrade are absent from that copy.
+
+Schema 8 gives each grant an internal integer key and rebuilds the recipient search tables from the authoritative grants. Allow free space for a second grant table, index rebuilds and the rollback journal. Unlock may take longer on a large vault. On failure the transaction rolls back and the vault stays locked. Preserve the original copy, resolve any storage problem and retry with the new build. Never edit the schema version manually. Portable backups still omit permissions and search indexes. See [ADR 0012](adr/0012-grant-postings.md).
 
 Schema 7 keeps existing evidence warnings per revision and starts with no file decisions. Portable snapshots preserve surviving revision text but omit decision fingerprints and warnings. After restore, check the source before reimporting.
 
