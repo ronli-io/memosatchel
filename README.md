@@ -21,6 +21,10 @@ go test -count=1 -v -run '^TestDemo$' ./cmd/memosatchel
 
 Expect `Inventory handoff, correction, lock and revocation verified` and `PASS`. Two client processes launch separate stdio servers against a temporary SQLCipher vault. The test removes the vault on exit and uses an ephemeral key. No assistant account or Keychain prompt is needed.
 
+## Rehearse the handoff study
+
+[Enrollment is closed](docs/PILOT.md). Try the [synthetic rehearsal](docs/pilot/REHEARSAL.md) with no participant records or assistant accounts. Run `go test -count=1 -v -run '^TestPilotCards$' ./internal/app` after loading the build environment. Both readers must receive exactly three approved facts and lose access after revocation. The test uses an in-memory clipboard.
+
 ## Control local capture
 
 At the owner prompt, use `home` to see capture status. For an existing writer A, `pause A` stops new submissions and approval of pending proposals across all its sessions. Recall permissions remain unchanged. Use `resume A` to return to manual review. See [capture controls](docs/OWNER.md#capture-controls).

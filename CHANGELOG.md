@@ -4,6 +4,8 @@
 
 ### Extended pilot preparation
 
+- Added a draft two-week study protocol, participant choices, matched synthetic handoffs and offline checks for assignment, scoring, disclosure boundaries and revocation. Enrollment remains closed.
+
 - Added local related-word matching for short English questions after literal misses. Keyword queries and the MCP schema are unchanged. The packaged benchmark measures this path separately.
 
 - Added owner review for targeted edits and conflicting notes. Undo creates a private revision and clears grants. Schema 7 tracks file decisions and revision-specific evidence warnings.

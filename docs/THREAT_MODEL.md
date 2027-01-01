@@ -11,6 +11,10 @@
 
 An unrestricted agent running as the owner, a compromised unlocked machine and a malicious binary can exceed these controls. Require isolation for untrusted tools. Review this model when adding a new trust boundary.
 
+## Pilot preparation
+
+The [study materials](PILOT.md) and answer key are public synthetic fixtures. They must remain separate from participant records. Repository access, web search or shared model context can expose the answer without a handoff. Disable those paths in both conditions. A small cohort can be identifiable even after removing names. Keep coded counts and optional themes outside Git, separate contact details, honor withdrawal before aggregation and suppress rare breakdowns. A non-identifying incident hold survives withdrawal. No runtime collection is part of the rehearsal.
+
 ## M1 limitations
 
 The OS account and foreground terminal authenticate the owner. The Keychain service is com.memosatchel.vault.v1. Bearer files in the 0700 directory are plaintext and usable by any software with the same access. Separate clients exercise credential scopes, without sandboxing the host apps. Owner review displays quoted untrusted proposal text on the terminal. Terminal history, clipboard sync, crash dumps, swap, native libraries and memory remnants are outside the marker tests. Closing handles does not guarantee erasure of Go strings or native buffers.

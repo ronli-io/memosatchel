@@ -1,5 +1,19 @@
 # Development handoff • 2027-01-01
 
+**M4-07 offline preparation only** on feat/pilot-rehearsal from 24c5459, rehearsal commit 89ad3d8. The live study remains open as an acceptance case. Enrollment is closed. No participants, provider trials, deployment or study results. Pending human authorization reviews for [PR #3](https://github.com/ronli-io/memosatchel/pull/3), [PR #4](https://github.com/ronli-io/memosatchel/pull/4) and [PR #5](https://github.com/ronli-io/memosatchel/pull/5) remain relevant.
+
+## M4-07 • Offline rehearsal
+
+Start with the [draft protocol](PILOT.md) and [synthetic checks](pilot/REHEARSAL.md). The 600-second attempt cap, withdrawal through day 21 and deletion by day 22 are proposals for human review. Two agents prepared the participant sheet and task cards. The lead integrated the protocol, scoring checks and SQLCipher rehearsal. The repository check initially failed on the missing rehearsal. The final version passed and rejected four temporary mutations covering unbalanced assignment, a missed timing target, a disclosure override and an impossible cohort count.
+
+Independent review flagged a missing safety hold disclosure, public answers accessible through search and an isolation probe after revocation. Fixed all three and obtained an independent recheck. TestPilotCards verifies both approved handoffs, both forbidden project and budget probes with both readers live, exact brief copying in memory and denial after revocation.
+
+macOS 27.3 arm64, Python 3.15.3, Go 1.26.12 and SQLCipher 4.22.0. Repository check, module verification, tidy diff, gofmt, vet, uncached normal and race tests across ten packages, encrypted subprocess integration, build, offline relocation, govulncheck 1.11.0, Gitleaks and diff checks passed. Isolated Keychain opt-in skipped. Native linker and signing warnings persist. No runtime changes or new latency claims.
+
+Next is independent human review of the build and protocol. Verify the proposed provider pair, secure contact, dates, withdrawal process and approval record privately before inviting anyone. Consent must precede assignment. Keep M3-06 gated. While waiting, investigate the [eight-worker median](BENCHMARK.md) with synthetic data. Do not put completed study forms in the checkout.
+
+## Prior M4-06 status
+
 **M4-06 evaluated on feat/hybrid-recall** from 486600e. Code 4cfb452 builds on [PR #4](https://github.com/ronli-io/memosatchel/pull/4) and [PR #3](https://github.com/ronli-io/memosatchel/pull/3). Independent human authorization review remains open. No deployment or pilot.
 
 ## M4-06 • Local retrieval
