@@ -36,3 +36,7 @@ go tool pprof -top "$d/app.test" "$d/mutex"
 ```
 
 One and eight workers cycle through the nine recall operations of the ten-call workload. Use a multiple of 36 for equal reader and query coverage. Each trial uses a fresh encrypted fixture. Setup and shutdown are excluded from benchmark timing, although profiles can sample setup. This measures elapsed time per completed operation across workers, including result checks. It omits stdio and proposals. Mutex delay can accumulate across waiting goroutines. Use the CLI for individual response latency.
+
+## Stale posting cost
+
+Run `go test -run '^$' -bench '^BenchmarkStaleCommonRecall$' -benchtime=200x -count=2 ./internal/app` from the repository root with the normal encrypted build environment. The fixture changes one grant label per reader without updating its search row. That row wins exact-label priority on every common query but must be rejected before the response. This deliberately exercises a strict retry on every call. Compare with BenchmarkVaultRecall on healthy data. Never modify an owner vault to reproduce this case.

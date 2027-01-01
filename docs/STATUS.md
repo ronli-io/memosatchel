@@ -1,6 +1,16 @@
 # Development handoff • 2027-01-01
 
-## M4-06 recall profiling
+## M4-06 common-term recall
+
+PR #12 merged at 8faf2d5 and main CI passed. Branch perf/common-recall changes when the vault checks search postings against current grants. **Independent human review required before merge** under [governance](../GOVERNANCE.md). See [ADR 0014](adr/0014-ranked-posting-checks.md), implementation 3b81f23 and [paired results](BENCHMARK.md#ranked-posting-checks). No migration, new dependencies or client changes.
+
+The vault checks every row of a ranked keyword page including the sixth. A mismatch discards the page and repeats the strict query once under the original transaction and cutoff. The final expiry check and audit remain in place. Two baseline and two revised runs passed 80,000 measured SDK calls. Common eight-worker p50 fell from 10.918–10.960 to 8.170–8.184 ms. The deliberately stale vault benchmark slowed from about 2.91 to 4.59 ms/op.
+
+Agents added the full-rank SQLCipher oracle and repeated MCP order checks. The first oracle build lacked its helper and the initial SDK fake returned the wrong page. Discarded exploratory builds during that work. A temporary projection without rejection failed stale ranking and all four lookahead mutations. The integrated code passed three focused race runs on macOS 27.3 arm64 with Go 1.26.12 and SQLCipher 4.22.0. Independent review found no functional blocker and confirmed the governance gate.
+
+Next obtain review of the posting comparison, fallback and audit boundary. Repeat on reference hardware, including the stale cost. Keychain opt-in, live pilot and deployment remain outside this run. See [readiness](READINESS.md).
+
+## Prior M4-06 recall profiling
 
 PR #11 merged at 82d6472 and its main CI passed. On perf/recall-evidence, 8a64eda and 36956f6 tighten the synthetic benchmark and add a [query breakdown](BENCHMARK.md#recall-by-query-class). No serving, authorization, storage or protocol changes. The final M3 Pro run passed 20,000 measured calls and 1,000 warmups with 8.848 ms aggregate eight-worker recall p50. The same run measured 10.959 ms for its common subset.
 
