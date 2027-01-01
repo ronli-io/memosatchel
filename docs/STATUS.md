@@ -1,6 +1,16 @@
 # Development handoff • 2026-12-31
 
-**M3-01 through M3-05 verified offline. M3-06 is open.** Work started from the M2 merge c9af449. No remote listener, real identity provider, deployment or new publishing job. Next action is human security review of [ADR 0004](adr/0004-remote-boundary.md) and the [threat model](THREAT_MODEL.md) before enabling any hosted path. Check the [M3 matrix](PLAN.md) for operational gates.
+**M3-01 through M3-05 and M3-06a verified offline. M3-06 is open.** Work started from the M2 merge c9af449. No remote listener, real identity provider, deployment or new publishing job. Next action is human security review of [ADR 0004](adr/0004-remote-boundary.md) and the [threat model](THREAT_MODEL.md) before enabling any hosted path. Check the [M3 matrix](PLAN.md) for operational gates.
+
+## M3-06a • Offline consent checks
+
+From 79f1908, the [owner preview](OWNER.md) uses the same scope calculation as the OAuth resource. TestRemotePreview and TestPreviewRemoteExpiry cover narrowing, withdrawal, expiry, privacy and lock. TestPreviewMatchesResource checks the signed request path, idempotent retry, revocation and denial of pending approval. The preview grants no access.
+
+Separate agents implemented manual review enforcement and fake MCP owner-command contracts. The lead integrated the scope policy, SQLCipher snapshot, terminal and signed HTTP tests. Initial tests exposed stale clipboard state and automatic approval of scoped submissions when local capture was enabled before or after binding. TestScopedProposalRequiresReview now checks actual inbox state. TestStreamableDeniesOwnerCommands covers 48 denial paths.
+
+Independent read-only review found no blocker. Clarified that preview needs no follow-up action and revocation permanently affects local clients too. See [ADR 0005](adr/0005-remote-consent.md) for the local capture decision and remaining consent work.
+
+The initial verification session ended without a recoverable result. The replacement run used Go 1.26.12 and SQLCipher 4.22.0 on macOS arm64. Module verify and tidy diff, formatting, vet, normal and race tests across ten packages, two-process integration, relocated build, govulncheck 1.11.0 and Gitleaks passed. Keychain opt-in skipped. See the M2 commands below. The previous hosted results apply to 79f1908 only.
 
 ## M3 evidence
 
@@ -15,7 +25,7 @@ Three agents implemented domain policy, HTTP transport and ledger respectively. 
 
 Same native toolchain as M2 below, with golang-jwt/jwt/v5 5.3.1 and x/oauth2 0.35.0. Repository checks, formatting, module verification and tidy diff, vet, all ten packages including subprocess and encrypted tests, race, build, relocated package smoke, govulncheck 1.11.0, Gitleaks and diff checks passed. Use the commands below and the M3 benchmark command. Module cache was populated. Keychain-only tests were skipped for M3 because they require isolated opt-in. Native duplicate linker and ad hoc signature warnings persist.
 
-Hosted run 52948428603 on the prior PR passed baseline and failed the macOS step with Go missing. The local workflow now installs Go and logs its selected version. Hosted verification of this change remains pending. Keep live provider compatibility, enforced network isolation, independent signing, public history, recovery timing and observation claims open.
+Hosted run 52948428603 on the prior PR passed baseline and failed the macOS step with Go missing. The local workflow now installs Go and logs its selected version. Hosted verification passed on the feature branch, PR #2 and main at 79f1908 (run 52950624440). Keep live provider compatibility, enforced network isolation, independent signing, public history, recovery timing and observation claims open.
 
 ## M2 historical evidence
 

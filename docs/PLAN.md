@@ -57,6 +57,7 @@ See [the handoff](STATUS.md) for evidence, environment limits and next work. Rem
 | M3-03 · R3, R6, R9 | Exercise SDK discovery, authorization code with S256 PKCE, encrypted recall, withdrawal and revocation offline. Measure local cost. |
 | M3-04 · §10 | Verify signed fixture manifests, evidence and artifact digests. Block unsigned or substituted bytes and record the reason. |
 | M3-05 · §10 | Rehearse publication gates, failed and partial attempts, rollback, mismatch and stale inventory in a verifiable timeline. |
+| M3-06a · R9 offline | Preview the requested scope ceiling and live grant count in the owner terminal. Require review for new OAuth proposals. Test disconnect and denial of owner operations. |
 | M3-06 · live gates | Obtain human security review. Verify real owner-hosted setup, consent, scope preview, disconnect, independent always-on operation, provider clients, outbound isolation and all operational §10 requirements. |
 
-M3-01 through M3-05 are synthetic prerequisites. Keep the beta closed while M3-06 is outstanding. Follow [the handoff](STATUS.md) and [ADR 0004](adr/0004-remote-boundary.md).
+M3-01 through M3-05 and M3-06a are synthetic prerequisites. Keep the beta closed while M3-06 is outstanding. Follow [the handoff](STATUS.md) and [ADR 0004](adr/0004-remote-boundary.md).

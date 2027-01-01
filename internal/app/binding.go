@@ -73,5 +73,5 @@ func (b *Binding) Propose(ctx context.Context, p domain.Proposal) (domain.Receip
 	if !time.Now().Before(b.expires) || !b.propose || p.TargetID != "" && !b.read {
 		return domain.Receipt{}, domain.ErrDenied
 	}
-	return v.propose(b.token, p)
+	return v.propose(b.token, p, manualReview)
 }

@@ -97,3 +97,22 @@ func (p RemotePolicy) Authorize(a AccessClaims, now time.Time) (read, propose bo
 	}
 	return read, propose, nil
 }
+
+// RemoteScopes returns the requested discovery ceiling only if the entire
+// request fits the live connection. The issuer can grant a narrower subset.
+func RemoteScopes(read, propose, canRead, canPropose bool) ([]string, error) {
+	if !read && !propose {
+		return nil, ErrInvalid
+	}
+	if read && !canRead || propose && !canPropose {
+		return nil, ErrDenied
+	}
+	var scopes []string
+	if read {
+		scopes = append(scopes, "memory:recall")
+	}
+	if propose {
+		scopes = append(scopes, "memory:propose")
+	}
+	return scopes, nil
+}

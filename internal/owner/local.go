@@ -1,6 +1,7 @@
 package owner
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 	"unicode"
@@ -38,6 +39,27 @@ func (c *console) local(line string) (string, error) {
 			}
 			return "Connected", v.AddConnection(args[0], args[1], args[2], until)
 		}
+	case "remote-preview":
+		if len(args) != 2 {
+			return "", domain.ErrInvalid
+		}
+		p, err := v.PreviewRemote(args[0], args[1])
+		if err != nil {
+			return "", err
+		}
+		var out strings.Builder
+		fmt.Fprintf(&out, "Offline preview only. No access granted.\n%s in %s, connection expires=%d\nMaximum scopes: %s", args[0], p.Space, p.Expires, strings.Join(p.Scopes, " "))
+		if args[1] != "propose" {
+			fmt.Fprintf(&out, "\nRecall approved wording only, active grants=%d. Future grants also apply.", p.ActiveGrants)
+		}
+		if args[1] != "read" {
+			out.WriteString("\nNew proposals require manual review.")
+		}
+		if args[1] == "both" {
+			out.WriteString(" Edits require both scopes and a current grant.")
+		}
+		fmt.Fprintf(&out, "\nNo action needed. The command revoke %s permanently disables this connection for all clients, including local ones. Previously returned text may be retained.", args[0])
+		return out.String(), nil
 	case "test":
 		return v.TestConnection(rest)
 	case "revoke":
