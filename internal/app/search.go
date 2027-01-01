@@ -7,9 +7,13 @@ import (
 	"github.com/ronli-io/memosatchel/internal/domain"
 )
 
-// Only natural questions lose function words. For ordinary keyword searches
-// every term is required. Quote each term to keep FTS operators inert.
-func searchTerms(query string) (match, exact string) {
+// Quote each term to keep FTS operators inert.
+func quoteTerm(term string) string { return `"` + strings.ReplaceAll(term, `"`, `""`) + `"` }
+
+type searchPlan struct{ literal, exact, fallback string }
+
+// Only natural questions lose function words.
+func questionTerms(query string) []string {
 	fields := strings.Fields(query)
 	if len(fields) > 1 && strings.HasSuffix(query, "?") {
 		switch strings.ToLower(fields[0]) {
@@ -24,17 +28,55 @@ func searchTerms(query string) (match, exact string) {
 				terms = append(terms, word)
 			}
 			if len(terms) > 0 {
-				fields = terms
+				return terms
 			}
 		}
 	}
+	return nil
+}
+
+func searchTerms(query string) searchPlan {
+	var plan searchPlan
+	fields := questionTerms(query)
+	if fields == nil {
+		fields = strings.Fields(query)
+	} else {
+		plan.fallback = conceptMatch(fields)
+	}
 	if len(fields) == 1 {
-		exact = fields[0]
+		plan.exact = fields[0]
 	}
 	for i, term := range fields {
-		fields[i] = `"` + strings.ReplaceAll(term, `"`, `""`) + `"`
+		fields[i] = quoteTerm(term)
 	}
-	return strings.Join(fields, " AND "), exact
+	plan.literal = strings.Join(fields, " AND ")
+	return plan
+}
+
+// Require every concept. Only the fixed vocabulary can add alternatives,
+// and only on short questions. Never relax unknown terms or use private keys.
+func conceptMatch(terms []string) string {
+	if len(terms) > 8 {
+		return ""
+	}
+	groups := make([]string, len(terms))
+	changed := false
+	for i, term := range terms {
+		groups[i] = quoteTerm(term)
+		alts := domain.ConceptAlternatives(term)
+		if len(alts) == 0 {
+			continue
+		}
+		changed = true
+		for _, alt := range alts {
+			groups[i] += " OR " + quoteTerm(alt)
+		}
+		groups[i] = "(" + groups[i] + ")"
+	}
+	if !changed {
+		return ""
+	}
+	return strings.Join(groups, " AND ")
 }
 
 type searchCandidate struct {
@@ -43,9 +85,9 @@ type searchCandidate struct {
 	expires int64
 }
 
-// A resume request gets pinned context independently of the keyword query.
+// An empty match selects only the independent resume pins.
 // Both passes require the same current grants and authoritative wording.
-func (v *Vault) candidates(tx *sql.Tx, c identity, q domain.Recall, pins bool) ([]searchCandidate, error) {
+func (v *Vault) candidates(tx *sql.Tx, c identity, resume bool, match, exact string) ([]searchCandidate, error) {
 	// The connection ID has already been validated by lookup.
 	table := "fts" + c.ID
 	// Resolve timestamps after ranking. Common terms may match thousands of
@@ -57,13 +99,15 @@ func (v *Vault) candidates(tx *sql.Tx, c identity, q domain.Recall, pins bool) (
  and (g.expires=0 or g.expires>?) and (m.expires=0 or m.expires>?)`
 	now := v.clock().Unix()
 	args := []any{c.ID, c.Space, now, now}
-	if pins {
+	if match == "" {
+		if !resume {
+			return nil, domain.ErrInvalid
+		}
 		stmt += " and g.pinned=1 order by g.id limit 6"
 	} else {
-		if q.Mode == "resume" {
+		if resume {
 			stmt += " and g.pinned=0"
 		}
-		match, exact := searchTerms(q.Query)
 		stmt += " and " + table + " match ? order by "
 		args = append(args, match)
 		// Only the recipient's explicitly approved labels participate. Never

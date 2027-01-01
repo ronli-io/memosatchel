@@ -38,7 +38,7 @@ func TestSchedule(t *testing.T) {
 			}
 			counts[j.op]++
 		}
-		for op, pct := range map[string]int{"propose": 10, "warehouse": 30, "item": 30, "absent": 10, "expiredonly": 10, "revokedonly": 10} {
+		for op, pct := range map[string]int{"propose": 10, "warehouse": 30, "item": 20, "hybrid": 10, "absent": 10, "expiredonly": 10, "revokedonly": 10} {
 			if counts[op] != size*pct/100 {
 				t.Errorf("unexpected %s count %d", op, counts[op])
 			}

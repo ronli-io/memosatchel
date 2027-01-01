@@ -22,14 +22,17 @@ func schedule(n int) []request {
 	rng := rand.New(rand.NewPCG(seed, uint64(n)))
 	jobs := make([]request, n)
 	for i := range jobs {
-		op := [...]string{"propose", "warehouse", "warehouse", "warehouse", "item", "item", "item", "absent", "expiredonly", "revokedonly"}[i%10]
+		op := [...]string{"propose", "warehouse", "warehouse", "warehouse", "item", "item", "hybrid", "absent", "expiredonly", "revokedonly"}[i%10]
 		client := 1 + rng.IntN(4)
 		query := op
 		switch op {
-		case "item":
+		case "item", "hybrid":
 			id := 8 + rng.IntN(9992)
 			client = 1 + id%4
 			query = "item" + strconv.Itoa(id)
+			if op == "hybrid" {
+				query = "Where is depot " + query + "?"
+			}
 		case "propose":
 			client = 0
 		}
