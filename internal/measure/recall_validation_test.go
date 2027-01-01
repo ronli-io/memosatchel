@@ -89,6 +89,15 @@ func TestMeasuredTextParity(t *testing.T) {
 			if validResponse(job, result) != tc.want {
 				t.Fatal("incorrect text verdict")
 			}
+			info := map[string]any{"name": "memosatchel", "version": "0.1.0-dev"}
+			result.Meta = mcp.Meta{mcp.MetaKeyServerInfo: info}
+			if validResponse(job, result) != tc.want {
+				t.Fatal("unexpected SDK metadata verdict")
+			}
+			info["other"] = "unexpected"
+			if validResponse(job, result) {
+				t.Fatal("accepted unexpected server metadata")
+			}
 			result.Meta = mcp.Meta{"other": "unexpected"}
 			if validResponse(job, result) {
 				t.Fatal("accepted unexpected metadata")

@@ -37,8 +37,15 @@ func validResponse(job request, result *mcp.CallToolResult) bool {
 
 func valid(job request, result *mcp.CallToolResult) bool {
 	op := job.op
-	if result == nil || result.IsError || len(result.Meta) != 0 {
+	if result == nil || result.IsError || len(result.InputRequests) != 0 {
 		return false
+	}
+	// The SDK annotates modern responses with the local server identity.
+	if len(result.Meta) > 0 {
+		info, _ := result.Meta[mcp.MetaKeyServerInfo].(map[string]any)
+		if len(result.Meta) != 1 || len(info) != 2 || info["name"] != "memosatchel" || info["version"] != "0.1.0-dev" {
+			return false
+		}
 	}
 	data, _ := result.StructuredContent.(map[string]any)
 	if len(data) != 2 {
