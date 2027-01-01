@@ -21,6 +21,8 @@ MemoSatchel gives individuals one searchable collection of facts, preferences an
 
 Existing tools such as [Memory Fort](https://github.com/GalaxyRuler/memory-fort) already offer local cross-tool recall. Test whether users value reviewing the exact text each assistant is allowed to see enough to maintain a shared collection. The strongest failure signal is people reverting to pasting the entire previous conversation.
 
+See the [draft protocol](PILOT.md) and [synthetic rehearsal](pilot/REHEARSAL.md). Enrollment remains closed.
+
 Run a two-week opt-in pilot with 12 people who use at least two assistants. Compare each participant’s usual handoff with the same task using the vault. Randomize order and use equivalent projects. Measure time to correct continuation, missing facts, accidental disclosures and number of reviews. Collect voluntary aggregate counts and interviews only.
 
 - At least 9 of 12 complete a first cross-assistant handoff in five minutes after installation using a local connection or a brief. Track remote setup separately.
