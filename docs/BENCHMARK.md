@@ -1,5 +1,31 @@
 # Local benchmark • 2026-12-31
 
+## Single-run validation
+
+From the repository root after building, run the commands together so a failed CLI or cleanup stops the check.
+
+```sh
+report=$(mktemp) &&
+  bin/memosatchel bench > "$report" &&
+  python3 scripts/compare_bench.py --single < "$report"
+```
+
+Keep raw stdout in the file. The Python 3.10+ checker accepts one UTF-8 report up to 64 KiB with LF line endings from macOS or Linux on arm64 or amd64. It checks the seed, header, setup, five cold starts per trial, worker order, exact warmup and measured counts by operation, zero errors and ordered positive percentiles. Malformed input exits unsuccessfully without echoing the report. On success it prints the report and one summary per worker count. Use the original file for replay.
+
+The [PRD §7](PRD.md) targets apply to measured aggregate recall and proposal calls. Equality counts as `met`. An `over` result identifies a target miss while keeping valid measurements available for comparison. Report validation alone cannot certify the host, provenance, power state or storage medium. Record commit, OS, CPU, RAM, disk, library versions and deviations separately.
+
+### Local sample on 2027-01-02
+
+[Raw report](benchmarks/macos-single-9b212ed.txt) at 9b212ed on macOS 27.3 arm64, Apple M3 Pro, 12 logical CPUs, 18 GiB RAM, internal SSD, Go 1.26.12, SQLCipher 4.22.0 and MCP Go SDK 1.9.1. The normal build ran the [mixed workload](../internal/measure/README.md) with all 20,000 measured calls and 1,000 warmups successful. OS caches and power state were uncontrolled. This host exceeds the reference specification.
+
+| Workers | Recall p50 (ms) | Recall p95 (ms) | Recall p99 (ms) | Proposal p95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Target | ≤ 10 | ≤ 30 | ≤ 80 | ≤ 50 |
+| 1 | 0.596417 | 2.339708 | 2.511542 | 0.847750 |
+| 8 | 7.533792 | 10.045750 | 11.590291 | 9.787750 |
+
+Replay with `python3 scripts/compare_bench.py --single < docs/benchmarks/macos-single-9b212ed.txt`. All eight comparisons met their targets on this run. The [reference host check](READINESS.md) remains open.
+
 ## M2 packaged macOS build
 
 Application sources in 5047e72, measured before formatting. Apple M3 Pro with 12 logical CPUs, 18 GiB RAM and an internal SSD, macOS 27.3 arm64, Go 1.26.12, SQLCipher 4.22.0 and MCP Go SDK 1.9.1. This machine exceeds the four-core 8 GB reference. Power and cache state were uncontrolled.

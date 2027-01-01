@@ -12,7 +12,7 @@ Each trial uses 500 warmup calls and 10,000 measured calls, first with one worke
 | 2 | Unique item keyword directed to its reader | Exact expected wording, one item, untruncated |
 | 1 | Related-word question using depot for warehouse plus a unique item keyword | Exact expected wording, one item, untruncated |
 | 1 each | Absent, expired, revoked keywords | Zero items, untruncated |
-| 1 | Durable proposal with a unique key | Pending status and a proposal ID |
+| 1 | Durable proposal with a unique key | Pending status and a 26-character proposal ID from the pinned Go base32 alphabet A–Z and 2–7 |
 
 Workers dispatch again after the previous call completes. Latency runs from SDK tool dispatch to the decoded response, including stdio, authorization, database work, audit and serialization. Workload generation, queue wait, result checks, fixture setup and startup are outside this timer. No model, remote transport or human approval participates.
 
@@ -21,6 +21,8 @@ The common, unique, hybrid and miss lines partition the aggregate recall line. M
 The benchmark validates the fixture contract after timing. IDs must be canonical decimal numbers from 8 through 9999 in the expected reader partition. Each item must have its exact approved wording, revision 1, owner source and an RFC 3339 timestamp. Single-item requests also require the requested ID. The single text block must reproduce the closed response struct byte for byte. Only the SDK’s expected local server name and version may appear in response metadata. Extra metadata fails the check. This is specific to MemoSatchel’s own adapter and synthetic seed. The common query checks visibility and count. Separate ranking tests cover order. The original M2 workload used three literal item calls without a hybrid question.
 
 Each line reports attempted calls, errors and nearest-rank p50/p95/p99 over successful samples for that phase and operation. A transport or tool error or unexpected response shape counts as a failure. Discard incomplete runs and treat any nonzero error count as a failed benchmark. A trial has a ten-minute timeout after setup. The harness stops clients and removes its temporary directory on normal return.
+
+Use [single-run validation](../../docs/BENCHMARK.md#single-run-validation) to check a complete raw report and evaluate the measured aggregate latencies. The parser does not verify the reported hardware or independently establish durability.
 
 For a vault-only breakdown, run `go test -run "^$" -bench "^BenchmarkVaultRecall$" -benchtime=200x -count=2 -benchmem ./internal/app` after loading the build environment. This rotates four readers through the same seeded dataset, with live SQLCipher authorization and audit writes. Common, unique and absent lookups run separately without stdio or concurrent requests. Use the packaged workload for end-to-end percentiles.
 

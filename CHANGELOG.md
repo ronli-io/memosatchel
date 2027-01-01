@@ -6,6 +6,8 @@
 
 - Added an optional Linux comparison for two search implementations on the same runner. It checks the workload and error counts before reporting latency changes. Ordinary CI still runs one benchmark.
 
+- Added single-run validation for macOS and Linux benchmark reports. It checks call counts, errors and latency targets at one and eight workers. Malformed synthetic proposal IDs now fail the benchmark.
+
 - Reduced common-term recall work by validating the ranked page against current grants. A mismatch on any row, including the truncation lookahead, triggers a strict search in the same transaction.
 
 - The synthetic benchmark now reports common, unique and missed queries alongside hybrid and aggregate recall. It rejects unexpected response metadata, inconsistent MCP text, duplicates and results outside the fixture reader’s grants.

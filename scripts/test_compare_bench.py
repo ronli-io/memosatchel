@@ -1,10 +1,12 @@
-"""Synthetic same-host comparison checks. No runner logs or vault data needed."""
+"""Synthetic budget and comparison checks. No runner logs or vault data needed."""
+import subprocess
+import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 
-from compare_bench import compare
+from compare_bench import assess, compare
 
 
 def fixture():
@@ -24,6 +26,93 @@ def fixture():
                     lines.append(f"{phase} {op} calls={size * tenths // 10} errors=0 "
                                  f"p50={median} p95=2.5ms p99=3ms")
     return "\n".join(lines) + "\n"
+
+
+def single_trial():
+    return fixture().split("trial=candidate\n", 1)[0].removeprefix("trial=baseline\n")
+
+
+class TestAssessBench(unittest.TestCase):
+    met = "recall_p50=met recall_p95=met recall_p99=met propose_p95=met"
+
+    def test_recorded_mac_trial(self):
+        reports = Path(__file__).resolve().parents[1] / "docs" / "benchmarks"
+        raw = (reports / "macos-single-9b212ed.txt").read_text(encoding="utf-8")
+        self.assertEqual(assess(raw), f"workers=1 {self.met}\nworkers=8 {self.met}")
+
+    def test_single_cli(self):
+        command = [sys.executable, str(Path(__file__).with_name("compare_bench.py")), "--single"]
+        data = single_trial().replace("5ms\n", "5000µs\n", 1).encode("utf-8")
+        result = subprocess.run(command, input=data.rstrip(b"\n"), capture_output=True, check=True)
+        self.assertEqual(result.stdout, data + assess(data.decode("utf-8")).encode("ascii") + b"\n")
+        self.assertEqual(result.stderr, b"")
+        cases = {
+            "oversized": data + b"x" * 65537,
+            "invalid utf8": data + b"synthetic-private-marker\xff",
+            "carriage return": data.replace(b"\n", b"\r\n", 1),
+            "vertical tab": data.replace(b"\n", b"\v", 1),
+            "escape": data + b"\x1b[2J",
+        }
+        for name, invalid in cases.items():
+            with self.subTest(case=name):
+                result = subprocess.run(command, input=invalid, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b"")
+                self.assertEqual(result.stderr, b"Invalid or incomplete benchmark. Discard this run.\n")
+
+    def test_inclusive_limits_and_hosts(self):
+        data = single_trial().replace("recall calls=9000 errors=0 p50=1ms p95=2.5ms p99=3ms",
+                                      "recall calls=9000 errors=0 p50=10ms p95=30ms p99=80ms")
+        data = data.replace("propose calls=1000 errors=0 p50=1ms p95=2.5ms p99=3ms",
+                            "propose calls=1000 errors=0 p50=1ms p95=50ms p99=100ms")
+        for system in ("linux", "darwin"):
+            for arch in ("amd64", "arm64"):
+                with self.subTest(system=system, arch=arch):
+                    raw = data.replace("linux", system).replace("amd64", arch)
+                    self.assertEqual(assess(raw), f"workers=1 {self.met}\nworkers=8 {self.met}")
+
+    def test_independent_measured_budgets(self):
+        first, second = single_trial().split("concurrency=8")
+        timings = "p50=1ms p95=2.5ms p99=3ms"
+        cases = (
+            ("recall_p50", "measured recall calls=9000", "p50=10.000001ms p95=20ms p99=30ms"),
+            ("recall_p95", "measured recall calls=9000", "p50=1ms p95=30.000001ms p99=40ms"),
+            ("recall_p99", "measured recall calls=9000", "p50=1ms p95=2ms p99=80.000001ms"),
+            ("propose_p95", "measured propose calls=1000", "p50=1ms p95=50.000001ms p99=60ms"),
+        )
+        for metric, row, slow in cases:
+            with self.subTest(metric=metric):
+                prefix = row + " errors=0 "
+                changed = second.replace(prefix + timings, prefix + slow)
+                over = self.met.replace(metric + "=met", metric + "=over")
+                self.assertEqual(assess(first + "concurrency=8" + changed),
+                                 f"workers=1 {self.met}\nworkers=8 {over}")
+        # Neither warmups nor individual query classes set the aggregate budget.
+        slow = "p50=100ms p95=150ms p99=200ms"
+        data = single_trial().replace(timings, slow, 1).replace(
+            "measured common calls=3000 errors=0 " + timings,
+            "measured common calls=3000 errors=0 " + slow)
+        self.assertEqual(assess(data), f"workers=1 {self.met}\nworkers=8 {self.met}")
+
+    def test_reject_invalid_evidence_without_echo(self):
+        data = single_trial()
+        canary = "synthetic-private-marker"
+        cases = (
+            "", fixture(), data + data, data + canary, data.replace("linux", canary),
+            data.split("concurrency=8")[0], data.replace("cold_E=5ms\n", "", 1),
+            data.replace("errors=0", "errors=1", 1),
+            data.replace("calls=3000 errors=0", "calls=3000 errors=1"),
+            data.replace("calls=9000", "calls=8999"), data.replace("p99=3ms", "p99=2ms"),
+            data.replace("cpus=4", "cpus=0"), data.replace("amd64", "unknown"),
+        )
+        for index, invalid in enumerate(cases):
+            with self.subTest(case=index):
+                output = StringIO()
+                with redirect_stdout(output), redirect_stderr(output):
+                    with self.assertRaises(ValueError) as failure:
+                        assess(invalid)
+                self.assertNotIn(canary, str(failure.exception))
+                self.assertEqual(output.getvalue(), "")
 
 
 class TestCompareBench(unittest.TestCase):

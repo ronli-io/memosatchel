@@ -138,6 +138,8 @@ bin/memosatchel history > bin/history.html
 bin/memosatchel bench
 ```
 
+To [check a benchmark against the latency targets](docs/BENCHMARK.md#single-run-validation), save the raw CLI output and run `python3 scripts/compare_bench.py --single` with that file on stdin. It checks both worker counts before printing any results.
+
 The opt-in test creates and removes temporary Keychain items. The [offline history](docs/TRANSPARENCY.md) shows synthetic attempts and evaluates freshness when generated. The [benchmark](docs/BENCHMARK.md) reports five SDK sessions against 10,000 records. For common terms, the vault [checks the entire ranked page](docs/adr/0014-ranked-posting-checks.md) and repeats the search with stricter filtering if a posting is stale. The [recall breakdown](docs/BENCHMARK.md#recall-by-query-class) separates common, unique, hybrid and missed queries. A wrong reader, mismatched wording or inconsistent MCP text fails the run. The synthetic retrieval suite placed the expected record in the top five on 95 of 100 questions with local expansion and 93 with keywords alone. Neither run returned forbidden results. This synthetic fixture informed the vocabulary.
 
 ## Try the M3 offline exercises

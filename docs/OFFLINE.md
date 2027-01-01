@@ -62,6 +62,8 @@ MS_SEARCH_BASE=$(git rev-parse --verify 8faf2d5^{commit}) || exit 1
 MS_SEARCH_BASE="$MS_SEARCH_BASE" bash scripts/linux_test.sh
 ```
 
+The ordinary Linux job applies [single-run validation](BENCHMARK.md#single-run-validation) outside the container. Malformed or incomplete reports fail the job. Host-dependent target misses remain visible in the log.
+
 Alternatively run the **Repository checks** workflow manually on a trusted candidate branch and supply the full ancestor commit ID in `search_base`. Only this opt-in mode requests full history. Missing, abbreviated, unrelated or unchanged search baselines fail validation when a nonempty ID is supplied. Omitting the input runs the usual single benchmark.
 
 The script builds both executables with one toolchain and alternates baseline, candidate, candidate, baseline. Each trial starts new fixtures. Context lines label the build and each completed trial. They report a fixed CPU family label, visible system memory in MiB and cgroup v2 quota and throttling counters where readable. Missing values appear as unknown. Counters are cumulative within the container. The paired timing report is buffered until validation completes. Discard any failed job.

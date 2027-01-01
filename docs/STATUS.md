@@ -2,6 +2,14 @@
 
 ## M4-06 Linux comparison
 
+### 2027-01-02 • M1-07 and M4-06 single-run checks
+
+PR #14 merged at 442609f. PR #15 remains separate and needs independent human review for Linux key custody. Branch test/reference-evidence adds [single-run validation and a measured macOS sample](BENCHMARK.md#single-run-validation) at 9b212ed. Linux CI applies the same check to ordinary runs. No application, authorization, storage or deployment changes.
+
+Agents tested the benchmark against malformed receipts and invalid reports. The missing assess function and five malformed ID cases initially failed. The new validator checks the pinned Go 1.26.12 fixture format. All 21,000 calls passed on the M3 Pro with SQLCipher 4.22.0. The linker warned about duplicate SQLCipher flags. Next repeat on documented four-core, 8 GB SSD hardware and record deviations. See the [readiness gates](READINESS.md).
+
+### Paired runs
+
 PR #13 merged on main at d885113. Post-merge CI passed. That state alone does not document independent human approval. See [remaining gates](READINESS.md).
 
 On perf/linux-paired, the [two hosted experiments](BENCHMARK.md#paired-linux-recall) at 66dc385 ran the pre-#13 and current search code in the same isolated container per job. Each job ran four trials. All 160,000 measured calls and 8,000 warmups passed. Eight-worker recall improved by 19.41% and 21.65% by mean of trial medians. Host differences remain unexplained. No application, dependency, authorization or deployment changes.
