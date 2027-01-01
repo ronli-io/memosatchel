@@ -36,3 +36,5 @@ M4-03 uses [ADR 0008](docs/adr/0008-note-checkpoints.md). Follow internal/domain
 For M4-04 see [ADR 0009](docs/adr/0009-private-archives.md). Follow internal/owner/archive.go, internal/app/archive.go and internal/app/archive_remove.go for schema 6, owner confirmation, retention and evidence removal. Preserve separation from portable backups and model tools.
 
 For M4-05 see [ADR 0010](docs/adr/0010-conflict-review.md), internal/app/conflict.go, undo.go and internal/owner/conflict.go. Schema 7 decisions leave source cursors intact. Preserve TestUndoUnsupported when changing archive links or revision history.
+
+For M4-06 see [ADR 0011](docs/adr/0011-local-recall.md), internal/app/search.go, recall.go and internal/domain/concepts.go. Compare TestRetrieval100 with TestHybridScope and TestHybridPriority. Benchmark hybrid calls are a subset of recall. Keep all searches behind the same live authorization checks.

@@ -13,6 +13,9 @@ func TestValidateResponses(t *testing.T) {
 		ok     bool
 	}{
 		{"item", map[string]any{"items": []any{map[string]any{"text": "warehouse item42"}}, "truncated": false}, true},
+		{"hybrid", map[string]any{"items": []any{map[string]any{"text": "warehouse item42"}}, "truncated": false}, true},
+		{"hybrid", map[string]any{"items": []any{map[string]any{"text": "warehouse item43"}}, "truncated": false}, false},
+		{"hybrid", map[string]any{"items": []any{}, "truncated": false}, false},
 		{"warehouse", map[string]any{"items": []any{}, "truncated": false}, false},
 		{"absent", map[string]any{"items": []any{}, "truncated": false}, true},
 		{"expiredonly", map[string]any{"items": []any{}, "truncated": true}, false},
@@ -22,12 +25,16 @@ func TestValidateResponses(t *testing.T) {
 		{"absent", nil, false},
 	} {
 		t.Run(tc.op, func(t *testing.T) {
+			job := request{op: tc.op, query: "item42"}
+			if tc.op == "hybrid" {
+				job.query = "Where is depot item42?"
+			}
 			result := &mcp.CallToolResult{StructuredContent: tc.fields}
-			if valid(tc.op, result) != tc.ok {
+			if valid(job, result) != tc.ok {
 				t.Error("incorrect response classification")
 			}
 			result.IsError = true
-			if valid(tc.op, result) {
+			if valid(job, result) {
 				t.Error("tool error counted as success")
 			}
 		})

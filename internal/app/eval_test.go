@@ -1,6 +1,8 @@
 package app
 
 import (
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/ronli-io/memosatchel/internal/domain"
@@ -85,13 +87,33 @@ func TestRetrieval100(t *testing.T) {
 		approved[id] = text
 		seedSearch(t, v, id, "Inventory", "B", text, "", false)
 	}
-	total, hits, forbidden := 0, 0, 0
+	total, hits, forbidden, lexical := 0, 0, 0, 0
 	for _, fixture := range inventoryQuestions {
 		for _, question := range fixture.questions {
 			total++
+			// Sending the same normalized terms as keywords disables expansion
+			// while retaining the live authorization and result-size checks.
+			keywords := strings.Join(questionTerms(question), " ")
+			base, e := v.Recall(token, domain.Recall{Query: keywords, Limit: 5})
+			if e != nil {
+				t.Fatal(e)
+			}
+			baseFound := false
+			for _, item := range base.Items {
+				if text, ok := approved[item.ID]; !ok || item.Text != text {
+					t.Fatal("forbidden lexical hit")
+				}
+				baseFound = baseFound || item.ID == fixture.id
+			}
+			if baseFound {
+				lexical++
+			}
 			res, e := v.Recall(token, domain.Recall{Query: question, Limit: 5})
 			if e != nil {
 				t.Fatal(e)
+			}
+			if len(base.Items) > 0 && (base.Truncated != res.Truncated || !slices.Equal(base.Items, res.Items)) {
+				t.Fatal("literal ordering changed")
 			}
 			if len(res.Items) > 5 {
 				t.Fatal("response overflow")
@@ -109,8 +131,8 @@ func TestRetrieval100(t *testing.T) {
 			}
 		}
 	}
-	t.Logf("questions=%d top5=%d forbidden=%d", total, hits, forbidden)
-	if total != 100 || hits < 90 || forbidden != 0 {
+	t.Logf("questions=%d lexical=%d top5=%d forbidden=%d", total, lexical, hits, forbidden)
+	if total != 100 || lexical < 93 || hits < 95 || hits < lexical || forbidden != 0 {
 		t.Fatal("retrieval gate failed")
 	}
 }

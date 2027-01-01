@@ -5,13 +5,15 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-func valid(op string, result *mcp.CallToolResult) bool {
+func valid(job request, result *mcp.CallToolResult) bool {
+	op := job.op
 	if result == nil || result.IsError {
 		return false
 	}
@@ -28,8 +30,13 @@ func valid(op string, result *mcp.CallToolResult) bool {
 	switch op {
 	case "warehouse":
 		return len(items) > 0
-	case "item":
-		return len(items) == 1 && !truncated
+	case "item", "hybrid":
+		if len(items) != 1 || truncated {
+			return false
+		}
+		item, _ := items[0].(map[string]any)
+		key := strings.TrimSuffix(strings.TrimPrefix(job.query, "Where is depot "), "?")
+		return item["text"] == "warehouse "+key
 	default:
 		return len(items) == 0 && !truncated
 	}
@@ -48,7 +55,7 @@ func call(ctx context.Context, client *mcp.ClientSession, job request, key strin
 	start := time.Now()
 	result, err := client.CallTool(ctx, params)
 	elapsed := time.Since(start)
-	return sample{elapsed, err == nil && valid(job.op, result)}
+	return sample{elapsed, err == nil && valid(job, result)}
 }
 
 func batch(ctx context.Context, out io.Writer, clients []*mcp.ClientSession, workers int, phase string, size int) int {
@@ -74,11 +81,11 @@ func batch(ctx context.Context, out io.Writer, clients []*mcp.ClientSession, wor
 	wg.Wait()
 
 	failures := 0
-	for _, op := range []string{"recall", "propose"} {
+	for _, op := range []string{"recall", "propose", "hybrid"} {
 		var durations []time.Duration
 		failed := 0
 		for i, v := range results {
-			if (jobs[i].op == "propose") != (op == "propose") {
+			if jobs[i].op != op && !(op == "recall" && jobs[i].op != "propose") {
 				continue
 			}
 			if v.ok {
@@ -87,7 +94,9 @@ func batch(ctx context.Context, out io.Writer, clients []*mcp.ClientSession, wor
 				failed++
 			}
 		}
-		failures += failed
+		if op != "hybrid" {
+			failures += failed
+		}
 		p50, p95, p99 := percentiles(durations)
 		fmt.Fprintf(out, "%s %s calls=%d errors=%d p50=%s p95=%s p99=%s\n", phase, op, len(durations)+failed, failed, p50, p95, p99)
 	}

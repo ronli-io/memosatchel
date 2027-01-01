@@ -80,4 +80,4 @@ M4-02 uses [Notes v1](NOTES.md). The local adapter preserves original facts and 
 
 M4-04 uses [owner-only transcript archives](ARCHIVES.md) with explicit evidence links. The owner grants a one-time terminal read. No assistant receives a transcript retrieval tool.
 
-M4-05 adds [owner conflict review and undo](OWNER.md#review-conflicts-and-undo) and [file decisions](NOTES.md#review-conflicting-notes). M4-06 begins with a reproducible authorized retrieval baseline and negative fixtures.
+M4-05 adds [owner conflict review and undo](OWNER.md#review-conflicts-and-undo) and [file decisions](NOTES.md#review-conflicting-notes). M4-06 compares literal retrieval with [bounded local expansion](adr/0011-local-recall.md). Review the [latency and quality evidence](BENCHMARK.md) before the gated M4-07 pilot.

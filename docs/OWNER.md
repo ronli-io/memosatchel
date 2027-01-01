@@ -109,3 +109,9 @@ resolve PROPOSAL edit Owner replacement text
 Acceptance and editing require live sender permission and the expected revision. They clear grants and leave competing proposals stale. Reject stale proposals explicitly. Rejecting leaves the record unchanged. For file conflicts use [review-notes](NOTES.md#review-conflicting-notes).
 
 To copy revision 2 over current revision 3, enter `undo RECORD 3`, check both quoted versions, then immediately enter `undo-confirm`. Any intervening command cancels. The result is private revision 4. Prior grants and evidence links stay behind. Check evidence warnings and re-link if appropriate. Repeated undo alternates the last two texts. Undo cannot recover expired or deleted records, remove rejection markers or reverse an entire batch.
+
+## Testing related words
+
+Share the synthetic text `Warehouse rules apply.` with a test reader. With no other matching grants, ask that reader to recall `Where are depot rules?`. The approved warehouse text should appear. Searching for the bare keywords `depot rules` should return nothing. The same rules apply to brief previews. Verify the wording before copying.
+
+Short English questions can match related words only after a literal miss. For example, company may match employer even when the company is a supplier. A match does not establish a fact. See the [word groups](../internal/domain/concepts.go) and [limits](adr/0011-local-recall.md).

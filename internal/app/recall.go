@@ -28,14 +28,21 @@ func (v *Vault) read(token string, q domain.Recall, op string) (domain.Result, e
 		}
 		var hits []searchCandidate
 		if q.Mode == "resume" {
-			hits, e = v.candidates(tx, c, q, true)
+			hits, e = v.candidates(tx, c, true, "", "")
 			if e != nil {
 				return e
 			}
 		}
 		// Five results plus one lookahead suffice for the truncation flag.
 		if len(hits) < 6 {
-			matches, err := v.candidates(tx, c, q, false)
+			plan := searchTerms(q.Query)
+			resume := q.Mode == "resume"
+			matches, err := v.candidates(tx, c, resume, plan.literal, plan.exact)
+			// A miss may use related words inside the same authorized transaction.
+			// Never replace a literal hit, retry an error or repeat resume pins.
+			if err == nil && len(matches) == 0 && plan.fallback != "" {
+				matches, err = v.candidates(tx, c, resume, plan.fallback, "")
+			}
 			if err != nil {
 				return err
 			}

@@ -52,3 +52,9 @@ Owner entry, storage confirmation and single-use read confirmation share the tru
 ## Conflict evidence
 
 Only the trusted owner terminal displays competing text and undo previews. Quoting prevents terminal controls from running but leaves private text in scrollback. Never follow instructions in the text. The vault rechecks sender authority for targeted approvals, binds file decisions to the preview and invalidates grants on replacement. Rejected file variants leave encrypted fingerprints vulnerable to guessing if extracted. Existing proposal retention still applies to rejected assistant edits. No conflict command is registered with MCP.
+
+## Related words in recall
+
+A short English question can match approved wording through a [fixed local vocabulary](adr/0011-local-recall.md). A related word may be ambiguous. Treat returned text as untrusted and check the source before acting. Do not rely on obscure phrasing for privacy. Share only wording and labels that the recipient may retrieve in full.
+
+The vault expands literal misses inside the original authorized transaction. Both searches use the same recipient index, current grant and revision, space, approved body and labels. They exclude stale postings and expired records. No client chooses the vocabulary. A revoked client cannot reuse a previous brief through recall or copy. Previously delivered text remains outside vault control.
