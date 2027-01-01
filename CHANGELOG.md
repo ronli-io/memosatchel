@@ -4,6 +4,8 @@
 
 ### Extended pilot preparation
 
+- Added an opt-in Linux owner build backed by libsecret and the GNOME login keyring. Linux without the tag still rejects persistent key access. Clipboard writes remain macOS-only. Added isolated keyring lifecycle and MCP boundary tests.
+
 - Added an optional Linux comparison for two search implementations on the same runner. It checks the workload and error counts before reporting latency changes. Ordinary CI still runs one benchmark.
 
 - Reduced common-term recall work by validating the ranked page against current grants. A mismatch on any row, including the truncation lookahead, triggers a strict search in the same transaction.

@@ -2,6 +2,8 @@
 
 Start the [local vault](../README.md) in a private terminal. Commands below run at the `owner>` prompt. The console displays private material during inspection and review. Keep terminal recordings and session logs off. Never paste commands from untrusted proposals.
 
+On [experimental Linux builds](LINUX.md) unlock the GNOME login keyring first. Use `lock` or `quit` before leaving the session. A desktop lock alone does not close an open vault.
+
 If `unlock` reports a storage limit, the vault stays locked. Follow the [recovery steps](RECOVERY.md#storage-full-during-unlock) before retrying. Never remove database or journal files to make space.
 
 ## Create and share a decision
@@ -72,7 +74,7 @@ Use single spaces between arguments. The final text or query may contain spaces.
 | `pause ID` or `resume ID` | Pause a writer or resume manual submissions. |
 | `auto ID on`, `auto ID confirm`, `auto ID off` | Preview, immediately confirm or disable private capture for four exact new preferences from one connection. See below. Off by default. Edits still require review. This never auto-grants a reader. |
 | `grant RECORD REV ID EXPIRES PIN LABELS TEXT` | Authorize this recipient and revision. `PIN` is `true` or `false`. Separate approved aliases and tags with commas, or use `-` for none. A private fact key is never a searchable label unless explicitly supplied. |
-| `view ID QUERY` | Preview the filtered brief for this recipient. Use `copy` for an explicit clipboard transfer. |
+| `view ID QUERY` | Preview the filtered brief for this recipient. On macOS use `copy` for an explicit clipboard transfer. Other platforms deny clipboard writes. |
 | `unshare RECORD ID` | Withdraw one recipient's grant. |
 | `correct RECORD REV TEXT` | Create a private revision and clear previous grants. Review and authorize the new revision separately. |
 | `activity` or `activity OFFSET` | Review 30 recent events, newest first. Use 30, 60 and so on for older rows. Use the record and recipient IDs with `inspect`, `unshare` or `revoke`. |

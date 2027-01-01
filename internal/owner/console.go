@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"unicode"
@@ -104,6 +105,9 @@ func commandFailure(err error) string {
 type clipboard struct{}
 
 func (clipboard) Write(b []byte) (int, error) {
+	if runtime.GOOS != "darwin" {
+		return 0, domain.ErrUnavailable
+	}
 	cmd := exec.Command("/usr/bin/pbcopy")
 	cmd.Stdin = bytes.NewReader(b)
 	cmd.Env = []string{"LANG=en_US.UTF-8"}

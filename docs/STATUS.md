@@ -1,4 +1,14 @@
-# Development handoff • 2027-01-01
+# Development handoff • 2027-01-02
+
+## M2-01 and M2-09 • Linux owner keys
+
+PR #14 merged at 442609f and main checks passed. Branch `feat/linux-secret-service` adds an opt-in [GNOME login keyring build](LINUX.md). The default Linux build still denies persistent keys. Clipboard export stays macOS-only. No new MCP operations or database migration. [ADR 0015](adr/0015-linux-keyring.md) needs independent human review under [governance](../GOVERNANCE.md) before merge.
+
+The [isolated Linux run at e60deeb](https://github.com/ronli-io/memosatchel/actions/runs/53186449353/job/164701699965) passed with libsecret 0.21.7, GNOME Keyring 48.0-1 and dbus-daemon 1.16.6-0+deb13u1. It exercised binary keys, one winner among eight concurrent creators, private runtime directory checks, missing and locked service denial, backup restore and reopening SQLCipher after a new bus and daemon. The final patch also restricts the unavailable-service test to the isolated harness. Use PR checks for final revision evidence.
+
+Separate agents implemented native lifecycle and MCP denial tests. Missing opt-in and runtime lock helpers initially failed compilation. The MCP tests detected an intentionally exposed key operation in a temporary test overlay. Independent agent review found no blocking issue and prompted stronger concurrency and explicit pass checks. Local verification uses macOS 27.3 arm64, Go 1.26.12 and SQLCipher 4.22.0. Duplicate library and ad hoc signing warnings may appear. Linux verification uses hosted Docker because the local Docker volume lacked space. No personal Keychain or clipboard opt-in.
+
+Next obtain human review and rehearse setup, lock, restart and cleanup on a disposable password-protected GNOME desktop. The container cannot establish desktop keyring protection at rest. Keep the [other readiness gates](READINESS.md) open, including reference SSD measurements. No deployment.
 
 ## M4-06 Linux comparison
 

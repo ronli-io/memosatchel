@@ -1,0 +1,40 @@
+# Experimental Linux owner vault
+
+Use only synthetic fixtures in a disposable GNOME account. This path needs independent human review. The default Linux build keeps persistent keys disabled. The macOS workflow is unchanged.
+
+## Isolated verification
+
+From a trusted committed checkout with Docker and Bash, run `bash scripts/linux_test.sh`. Follow the [container requirements](OFFLINE.md#isolated-linux-checks). The image installs libsecret development files, GLib tools, D-Bus and GNOME Keyring. The disconnected verification container uses a temporary home, fresh session buses and a disposable login password supplied through stdin. No personal key store, display, daemon socket or host directory is mounted.
+
+The test harness builds a second binary with the `libsecret` tag. It checks native key operations with the race detector, restores an encrypted backup, checks that imported history carries no grants and exercises a locked collection. It then starts a separate bus and daemon with the same disposable home and checks that the saved key reopens SQLCipher. Do not run the keyring script directly or set its internal opt-in variables on a personal desktop.
+
+## Desktop prerequisites
+
+Use an isolated, trusted GNOME session with a password-protected login keyring. Verify the keyring is protected before creating a test vault. An unlocked collection alone cannot establish how it is stored on disk. Require an absolute local Unix session bus path in `DBUS_SESSION_BUS_ADDRESS`, a private `XDG_RUNTIME_DIR`, and an unlocked GNOME login collection. Do not forward a session bus into an untrusted environment. Desktop programs running as your account may be able to retrieve these keys.
+
+Use the Go version pinned in go.mod and a C toolchain with pkg-config, libsecret-1 development files, and SQLCipher 4.22.0 with FTS5. The following assumes the private SQLCipher installation layout in [the Dockerfile](../scripts/linux.Dockerfile), where the library named libsqlite3 in /opt/cipher is SQLCipher. Do not substitute system SQLite. From the repository root run
+
+```sh
+export CGO_ENABLED=1 GOFLAGS=-tags=libsqlite3,libsecret
+export CGO_CFLAGS=-I/opt/cipher/include
+export CGO_LDFLAGS="-L/opt/cipher/lib -Wl,-rpath,/opt/cipher/lib"
+pkg-config --modversion libsecret-1
+go mod verify
+go test -count=1 ./internal/storage
+go build -o bin/memosatchel ./cmd/memosatchel
+```
+
+In that disposable desktop session choose a new path outside Git and sync folders.
+
+```sh
+bin/memosatchel init "$HOME/.ms-synthetic"
+bin/memosatchel owner "$HOME/.ms-synthetic"
+```
+
+Type `unlock`, then `home`. Follow the [owner commands](OWNER.md) for synthetic records. Type `lock` or `quit` before locking the desktop. Locking the keyring does not close an already open vault. The macOS clipboard command and relocatable macOS installer are unavailable on Linux.
+
+## Troubleshooting and cleanup
+
+A missing service, busy key operation, locked keyring, ambiguous match or unsupported build denies key access. Verify your session and retry. Preserve the original directory and its matching key. A failed setup may leave a directory or an orphaned item. Never initialize over an existing directory. For recovery use the [encrypted backup procedure](RECOVERY.md). Moving the database alone does not transfer access.
+
+For a disposable fixture, quit the owner. Match the account attribute in the GNOME login keyring to the exact value in that fixture’s `vault.id` under schema `com.memosatchel.vault.v1`. Only remove a confirmed disposable item and its matching fixture. The display label alone is insufficient. Removing the key without a backup can permanently lose access. See [ADR 0015](adr/0015-linux-keyring.md) for limits.

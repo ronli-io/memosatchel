@@ -13,6 +13,9 @@ import (
 )
 
 func TestSecretServiceUnavailable(t *testing.T) {
+	if os.Getenv("MS_TEST_ISOLATED") != "1" || os.Getenv("MS_TEST_SECRET_SERVICE") != "1" || os.Getenv("DBUS_SESSION_BUS_ADDRESS") != "" {
+		t.Skip("requires a disposable container without an existing session bus")
+	}
 	for _, address := range []string{"", "autolaunch:", "tcp:host=localhost", "unix:path=/missing;autolaunch:", "unix:path=" + filepath.Join(t.TempDir(), "missing-bus")} {
 		t.Run("unavailable", func(t *testing.T) {
 			t.Setenv("DBUS_SESSION_BUS_ADDRESS", address)
@@ -21,7 +24,7 @@ func TestSecretServiceUnavailable(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Setenv("XDG_RUNTIME_DIR", dir)
-			checkServiceDenied(t, "test-unavailable")
+			checkServiceDenied(t, "test-"+rand.Text())
 		})
 	}
 }

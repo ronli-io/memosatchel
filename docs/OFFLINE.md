@@ -45,7 +45,7 @@ On a trusted development machine with Git, Bash and Docker for Linux containers,
 
 Only the build has external networking. The non-root test container receives selected source files via stdin, with no host mounts, no capabilities, a read-only root and a 3 GiB temporary build area. It checks for loopback-only interfaces and absent IPv4 and IPv6 routes using numeric documentation addresses before running the two-client handoff. Loopback remains available to local OAuth tests. This exercise cannot detect every attempted network operation or prove remote isolation.
 
-A separate empty 16 MiB tmpfs receives the encrypted fixture and a bounded filler. The test requires a kernel ENOSPC response before exercising migration with zero and 128 KiB free. It verifies the locked state, denied reads, intact schema 7 grants and successful retry and restart. Never point fault tests at host storage. The container exits after vet, normal and race tests and the synthetic benchmark. Persistent Linux keys are unsupported and must fail closed.
+A separate empty 16 MiB tmpfs receives the encrypted fixture and a bounded filler. The test requires a kernel ENOSPC response before exercising migration with zero and 128 KiB free. It verifies the locked state, denied reads, intact schema 7 grants and successful retry and restart. Never point fault tests at host storage. The container exits after vet, normal and race tests and the synthetic benchmark. The default build rejects persistent key operations. A separate [experimental tagged build](LINUX.md) tests key persistence with private D-Bus sessions and a disposable GNOME login keyring inside the same disconnected container.
 
 ## Hosted clipboard check
 

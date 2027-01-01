@@ -91,3 +91,5 @@ For M4-06 use the [query breakdown](BENCHMARK.md#recall-by-query-class) to disti
 M4-06 [ranked posting checks](adr/0014-ranked-posting-checks.md) require independent human review of the grant enforcement path. Compare [healthy and deliberately stale queries](BENCHMARK.md#ranked-posting-checks) separately and repeat on reference hardware.
 
 M4-06 [paired Linux measurements](BENCHMARK.md#paired-linux-recall) compare queries within each runner. The reference SSD and wider-use [readiness checks](READINESS.md) remain open.
+
+M2-01 and M2-09 [Linux owner experiment](LINUX.md) uses [GNOME Keyring](adr/0015-linux-keyring.md). Require independent human review and a separate desktop rehearsal. Key store management stays outside all MCP tools. Continue to verify the untagged fail-closed build.
