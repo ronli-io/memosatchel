@@ -11,6 +11,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/check_repo.py
+      - run: python3 scripts/test_compare_bench.py
+      - run: sh scripts/linux_context_test.sh
   local:
     runs-on: macos-15
     timeout-minutes: 20
@@ -51,4 +53,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: bash scripts/linux_test.sh
+        env:
+          MS_SEARCH_BASE: 8faf2d505bbc7a7985727ef42b2730b487845494317c96902f3e91d830850edb
