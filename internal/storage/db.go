@@ -15,6 +15,12 @@ import (
 	"github.com/mattn/go-sqlite3"
 )
 
+// IsFull recognizes SQLite's capacity error without relying on driver text.
+func IsFull(err error) bool {
+	var failure sqlite3.Error
+	return errors.As(err, &failure) && failure.Code == sqlite3.ErrFull
+}
+
 type connector struct {
 	dsn string
 	d   *sqlite3.SQLiteDriver

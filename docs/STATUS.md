@@ -1,5 +1,19 @@
 # Development handoff • 2027-01-01
 
+**Storage-full recovery on test/upgrade-disk-full** from 15bf50b. Implementation ac8dfca depends on [PR #8](https://github.com/ronli-io/memosatchel/pull/8) and [PR #7](https://github.com/ronli-io/memosatchel/pull/7). Independent human review of grant enforcement is outstanding. M4-07 enrollment and M3-06 remain closed.
+
+## SQLite capacity failure and retry
+
+Read the [owner instructions](RECOVERY.md#storage-full-during-unlock) and [reproduction steps](BENCHMARK.md#capacity-failure-and-retry). TestUpgradeDiskFull exercised two connection-local page limits against 4,096 synthetic records. Both produced SQLITE_FULL and closed the handle. Before retry, all four legacy indexes, grants, revisions and share records survived direct encrypted inspection. Normal unlock and a second restart passed. Physical disk exhaustion and interrupted journal writes remain untested.
+
+Agents implemented legacy verification and fake MCP redaction and dispatch tests. The lead integrated the page-limit cases and owner message. Initial tests failed on missing finishOpen, ErrUnlockFull and commandFailure. Independent review found no blocker and recommended typed error classification tests. TestIsFull checks wrapped errors, lookalike text and unrelated I/O errors. No database limit is set by production code.
+
+macOS 27.3 arm64, Go 1.26.12, SQLCipher 4.22.0. Three focused race runs, gofmt, module verification and tidy diff, vet, normal and race suites across ten packages, encrypted subprocess integration, build, offline relocation, repository and diff checks, govulncheck 1.11.0 and Gitleaks passed. Isolated Keychain opt-in skipped. Native linker and signing warnings persist.
+
+Next confirm review and merge status. An independent offline follow-up is a bounded subprocess interruption rehearsal during an uncommitted synthetic migration, followed by recovery and reader isolation checks. Keep real vaults and the host filesystem out of fault injection.
+
+## Prior upgrade measurements
+
 **Schema 8 measurement follow-up** on perf/schema-upgrade-rehearsal from 7178615. The test code is eb183b1. [PR #7](https://github.com/ronli-io/memosatchel/pull/7) still needs independent human review of grant enforcement. No new runtime behavior, live study or deployment.
 
 ## First unlock and temporary disk use

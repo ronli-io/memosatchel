@@ -2,6 +2,8 @@
 
 Start the [local vault](../README.md) in a private terminal. Commands below run at the `owner>` prompt. The console displays private material during inspection and review. Keep terminal recordings and session logs off. Never paste commands from untrusted proposals.
 
+If `unlock` reports a storage limit, the vault stays locked. Follow the [recovery steps](RECOVERY.md#storage-full-during-unlock) before retrying. Never remove database or journal files to make space.
+
 ## Create and share a decision
 
 After `unlock`, try a new project and a read-only connection. These examples use synthetic data.

@@ -82,15 +82,22 @@ func Serve(dir string) error {
 			return nil
 		}
 		s, e := c.command(line)
-		if errors.Is(e, app.ErrHistory) {
-			fmt.Fprintln(terminal, "Backup or export blocked. Inspect legacy history for unsupported or credential-like revisions. See the recovery guide.")
-			continue
-		}
 		if e != nil {
-			fmt.Fprintln(terminal, "Denied or unavailable. Check lock, command and revision.")
+			fmt.Fprintln(terminal, commandFailure(e))
 			continue
 		}
 		fmt.Fprintln(terminal, s)
+	}
+}
+
+func commandFailure(err error) string {
+	switch {
+	case errors.Is(err, app.ErrUnlockFull):
+		return "Vault remains locked. Check free space and storage limits, then retry unlock. Keep all vault files intact. See the recovery guide."
+	case errors.Is(err, app.ErrHistory):
+		return "Backup or export blocked. Inspect legacy history for unsupported or credential-like revisions. See the recovery guide."
+	default:
+		return "Denied or unavailable. Check lock, command and revision."
 	}
 }
 
