@@ -77,3 +77,7 @@ Export and backup validate every revision against the import rules. Legacy crede
 2. Restart the owner from the same private local directory. On macOS and Linux it automatically reclaims an unchanged, same-user 0600 `vault.sock` only when the connection is refused and it holds the directory lock. Live listeners, unexpected files and ambiguous errors block startup.
 3. If startup still fails, check directory ownership and mode 0700. A crash between bind and permission setup can leave a different socket mode. Only after ruling out any running owner and confirming the path is your stale Unix socket may you remove that socket alone. Leave unknown files and symlinks untouched.
 4. Unlock explicitly. SQLCipher can roll back an unfinished transaction and retry the upgrade. A committed upgrade should reopen at the new version. Check grants before resuming client activity. If unlock keeps failing, preserve the entire directory and use the verified backup procedure.
+
+### Linux capacity rehearsal
+
+The [isolated checks](OFFLINE.md#isolated-linux-checks) reproduce an actual kernel capacity error on a disposable memory-backed filesystem, separately from SQLite page limits. After clearing only the synthetic filler, the tests inspect legacy grants before allowing upgrade and retry. This does not exercise device failure, torn writes or power loss. Do not create filler files on an owner machine.

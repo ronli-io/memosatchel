@@ -48,3 +48,5 @@ The [schema 8 benchmark](docs/BENCHMARK.md#schema-8-upgrade-rehearsal) uses test
 For capacity failures read [recovery](docs/RECOVERY.md#storage-full-during-unlock) and [the controlled test](docs/BENCHMARK.md#capacity-failure-and-retry). Keep the page limit in test code only. Verify the legacy file before any normal unlock can rebuild its indexes.
 
 For abrupt exits see [ADR 0013](docs/adr/0013-owner-restart.md) and [the interruption rehearsal](docs/BENCHMARK.md#interrupted-upgrade). Use synthetic subprocess fixtures only. Keep database recovery distinct from listener ownership and explicit unlock.
+
+For M2-10 and M3-06 offline coverage see [Linux isolation and hosted clipboard checks](docs/OFFLINE.md#isolated-linux-checks). The Linux script consumes committed HEAD. Do not use personal pasteboards or host disks for fault tests. Track external evidence in the [readiness checklist](docs/READINESS.md).

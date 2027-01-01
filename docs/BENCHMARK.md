@@ -426,3 +426,25 @@ The benchmark skips that inspection and times the first application unlock, incl
 | After commit | 0.414, 0.386, 0.407 |
 
 These are local observations with potentially warm filesystem caches. They do not establish latency targets, physical disk exhaustion behavior, mid-write recovery or power-loss durability.
+
+## Linux with external routes disabled
+
+[Hosted run 53135613292](https://github.com/ronli-io/memosatchel/actions/runs/53135613292/job/164541644559) at 7dcf8dc on 2027-01-01. Reproduce with [the isolated harness](OFFLINE.md#isolated-linux-checks). Ubuntu 24.04 hosted runner, Debian trixie container, Linux amd64, four logical CPUs, Go 1.26.12, OpenSSL 3.5.10 and SQLCipher 4.22.0. CPU model and host RAM were unrecorded. The temporary vault was on tmpfs. This measures synthetic tool operation without external routes. It cannot validate durable SSD performance or the reference host.
+
+Seed 20261231, 10,000 records, five connections, 500 warmups then 10,000 measured calls per worker setting. Hybrid calls are a subset of recall. All times in milliseconds. Zero errors including warmups.
+
+| Workers | Setup | Cold A | Cold B | Cold C | Cold D | Cold E |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 479.396872 | 6.794559 | 5.933949 | 5.402911 | 5.328894 | 5.317447 |
+| 8 | 479.066326 | 6.789005 | 6.019879 | 6.093239 | 5.977414 | 6.081185 |
+
+| Workers | Operation | Calls | p50 | p95 | p99 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Recall | 9,000 | 0.951301 | 4.723710 | 5.050130 |
+| 1 | Hybrid | 1,000 | 1.123225 | 1.284046 | 1.479029 |
+| 1 | Propose | 1,000 | 1.014631 | 1.191752 | 1.385735 |
+| 8 | Recall | 9,000 | 12.221627 | 18.471478 | 19.900154 |
+| 8 | Hybrid | 1,000 | 11.944220 | 18.251870 | 19.252089 |
+| 8 | Propose | 1,000 | 11.838429 | 16.368855 | 19.221993 |
+
+Eight-worker recall missed the 10 ms median target. Recall p95 and p99 and proposal p95 were within the numerical budgets. Repeat on the specified SSD host before drawing release conclusions. No CI timing threshold is enforced.
