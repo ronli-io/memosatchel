@@ -6,7 +6,7 @@
 
 PR #14 merged at 442609f. PR #15 remains separate and needs independent human review for Linux key custody. Branch test/reference-evidence adds [single-run validation and a measured macOS sample](BENCHMARK.md#single-run-validation) at 9b212ed. Linux CI applies the same check to ordinary runs. No application, authorization, storage or deployment changes.
 
-Agents tested the benchmark against malformed receipts and invalid reports. The missing assess function and five malformed ID cases initially failed. The new validator checks the pinned Go 1.26.12 fixture format. All 21,000 calls passed on the M3 Pro with SQLCipher 4.22.0. The linker warned about duplicate SQLCipher flags. Next repeat on documented four-core, 8 GB SSD hardware and record deviations. See the [readiness gates](READINESS.md).
+Agents tested the benchmark against malformed receipts and invalid reports. The missing assess function and five malformed ID cases initially failed. The new validator checks the pinned Go 1.26.12 fixture format. All 21,000 calls passed on the M3 Pro with SQLCipher 4.22.0. The linker warned about duplicate SQLCipher flags. Clean checkout add99e5 passed repository checks, ten Python tests, shell and workflow lint, module checks, formatting, vet, normal and race tests, offline relocation, govulncheck and Gitleaks. Independent review found no blocker and prompted documentation of Python 3.10+ on the host. Personal Keychain and clipboard tests stayed disabled. Next repeat on documented four-core, 8 GB SSD hardware and record deviations. See the [readiness gates](READINESS.md).
 
 ### Paired runs
 

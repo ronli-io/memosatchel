@@ -41,7 +41,7 @@ Use a fresh vault path. Type `unlock` in the owner terminal. For local MCP clien
 
 ## Isolated Linux checks
 
-On a trusted development machine with Git, Bash and Docker for Linux containers, run `bash scripts/linux_test.sh` from the repository root. Check Docker disk space first. The script tests committed HEAD only. Image preparation downloads a pinned Go base image, Debian packages, checksum-verified SQLCipher source and locked Go modules. Allow space for image layers and build cache. The script never prunes Docker data.
+On a trusted development machine with Git, Bash, Python 3.10+ and Docker for Linux containers, run `bash scripts/linux_test.sh` from the repository root. Check Docker disk space first. The script tests committed HEAD only. Image preparation downloads a pinned Go base image, Debian packages, checksum-verified SQLCipher source and locked Go modules. Allow space for image layers and build cache. The script never prunes Docker data.
 
 Only the build has external networking. The non-root test container receives selected source files via stdin, with no host mounts, no capabilities, a read-only root and a 3 GiB temporary build area. It checks for loopback-only interfaces and absent IPv4 and IPv6 routes using numeric documentation addresses before running the two-client handoff. Loopback remains available to local OAuth tests. This exercise cannot detect every attempted network operation or prove remote isolation.
 
