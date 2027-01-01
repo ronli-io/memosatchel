@@ -1,20 +1,22 @@
-"""Check four complete synthetic bench runs before reporting paired timings."""
+"""Validate a synthetic benchmark against local targets or compare paired runs."""
+from decimal import Decimal
 import re
 import sys
 
 MIX = {"recall": 9, "propose": 1, "hybrid": 1, "common": 3, "unique": 2, "miss": 3}
-SCALE = {"ns": 1e-6, "µs": 1e-3, "ms": 1, "s": 1000}
+SCALE = {"ns": Decimal("0.000001"), "µs": Decimal("0.001"), "ms": 1, "s": 1000}
 
 
 def milliseconds(raw):
     match = re.fullmatch(r"([0-9]{1,10}(?:[.][0-9]{1,9})?)(ns|µs|ms|s)", raw)
-    if not match or float(match[1]) <= 0:
+    if not match or Decimal(match[1]) <= 0:
         raise ValueError("invalid duration")
-    return float(match[1]) * SCALE[match[2]]
+    return Decimal(match[1]) * SCALE[match[2]]
 
 
-def compare(text):
-    lines = iter(text.splitlines())
+def parse(text, builds):
+    # Restrict echoed output to the CLI's own line format.
+    lines = iter(text.removesuffix("\n").split("\n"))
 
     def row(pattern):
         match = re.fullmatch(pattern, next(lines, ""))
@@ -24,9 +26,12 @@ def compare(text):
 
     header = None
     timings = {}
-    for build in ("baseline", "candidate", "candidate", "baseline"):
-        row("trial=" + build)
-        current = row(r"seed=20261231 os=linux arch=(amd64|arm64) cpus=[1-9][0-9]{0,4} go=go1[.][0-9]{1,3}[.][0-9]{1,3}")[0]
+    for build in builds:
+        if build:
+            row("trial=" + build)
+        platform = "linux" if build else "(linux|darwin)"
+        current = row(r"seed=20261231 os=" + platform +
+                      r" arch=(amd64|arm64) cpus=[1-9][0-9]{0,4} go=go1[.][0-9]{1,3}[.][0-9]{1,3}")[0]
         if header and current != header:
             raise ValueError("inconsistent benchmark environment")
         header = current
@@ -42,12 +47,33 @@ def compare(text):
                     if times != sorted(times):
                         raise ValueError("unordered percentiles")
                     if phase == "measured":
-                        timings.setdefault((workers, op), []).append(times[0])
+                        timings.setdefault((workers, op), []).append(dict(zip((50, 95, 99), times)))
     if next(lines, None) is not None:
         raise ValueError("unexpected extra output")
 
+    return timings
+
+
+def assess(text):
+    timings = parse(text, (None,))
+    # PRD section 7 applies to aggregate measured recall and durable proposals.
+    limits = (("recall", 50, 10), ("recall", 95, 30), ("recall", 99, 80), ("propose", 95, 50))
     report = []
-    for (workers, op), (a, b, c, d) in timings.items():
+    for workers in (1, 8):
+        fields = [f"workers={workers}"]
+        for op, percentile, limit in limits:
+            actual = timings[workers, op][0][percentile]
+            status = "met" if actual <= limit else "over"
+            fields.append(f"{op}_p{percentile}={status}")
+        report.append(" ".join(fields))
+    return "\n".join(report)
+
+
+def compare(text):
+    timings = parse(text, ("baseline", "candidate", "candidate", "baseline"))
+    report = []
+    for (workers, op), trials in timings.items():
+        a, b, c, d = (times[50] for times in trials)
         before, after = (a + d) / 2, (b + c) / 2
         report.append(f"workers={workers} {op} baseline_ms={before:.6f} "
                       f"candidate_ms={after:.6f} change_pct={100 * (after / before - 1):+.2f}")
@@ -55,12 +81,15 @@ def compare(text):
 
 
 if __name__ == "__main__":
-    raw = sys.stdin.read(65537)
+    if sys.argv[1:] not in ([], ["--single"]):
+        sys.exit("Usage: compare_bench.py [--single]")
     try:
+        raw = sys.stdin.buffer.read(65537)
         if len(raw) > 65536:
             raise ValueError
-        summary = compare(raw)
+        text = raw.decode("utf-8")
+        summary = assess(text) if sys.argv[1:] else compare(text)
     except ValueError:
-        sys.exit("Invalid or incomplete paired benchmark. Discard this run.")
-    print(raw, end="")
+        sys.exit("Invalid or incomplete benchmark. Discard this run.")
+    print(text, end="" if text.endswith("\n") else "\n")
     print(summary)

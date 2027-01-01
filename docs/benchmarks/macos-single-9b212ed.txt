@@ -1,0 +1,37 @@
+seed=20261231 os=darwin arch=arm64 cpus=12 go=go1.26.12
+concurrency=1 setup=261.984041ms
+cold_A=9.307667ms
+cold_B=8.007208ms
+cold_C=8.003292ms
+cold_D=7.711417ms
+cold_E=7.824333ms
+warmup recall calls=450 errors=0 p50=576.25µs p95=2.337ms p99=2.475625ms
+warmup propose calls=50 errors=0 p50=582.25µs p95=732.666µs p99=873.208µs
+warmup hybrid calls=50 errors=0 p50=646.333µs p95=744.042µs p99=819.959µs
+warmup common calls=150 errors=0 p50=2.201709ms p95=2.431667ms p99=2.693375ms
+warmup unique calls=100 errors=0 p50=521.917µs p95=628.209µs p99=1.256625ms
+warmup miss calls=150 errors=0 p50=487.667µs p95=652.167µs p99=965.167µs
+measured recall calls=9000 errors=0 p50=596.417µs p95=2.339708ms p99=2.511542ms
+measured propose calls=1000 errors=0 p50=642.167µs p95=847.75µs p99=1.122333ms
+measured hybrid calls=1000 errors=0 p50=644.917µs p95=842.75µs p99=1.240458ms
+measured common calls=3000 errors=0 p50=2.208125ms p95=2.448125ms p99=2.681209ms
+measured unique calls=2000 errors=0 p50=517.125µs p95=692.959µs p99=1.298416ms
+measured miss calls=3000 errors=0 p50=483.75µs p95=662µs p99=1.1405ms
+concurrency=8 setup=245.979083ms
+cold_A=9.926625ms
+cold_B=8.11025ms
+cold_C=8.470333ms
+cold_D=7.861167ms
+cold_E=7.91075ms
+warmup recall calls=450 errors=0 p50=7.288083ms p95=10.009667ms p99=10.65825ms
+warmup propose calls=50 errors=0 p50=6.984792ms p95=10.258208ms p99=11.383083ms
+warmup hybrid calls=50 errors=0 p50=6.935208ms p95=10.183667ms p99=11.923291ms
+warmup common calls=150 errors=0 p50=8.356833ms p95=10.2185ms p99=11.400792ms
+warmup unique calls=100 errors=0 p50=6.9295ms p95=8.928625ms p99=10.083541ms
+warmup miss calls=150 errors=0 p50=6.800542ms p95=8.903166ms p99=10.274584ms
+measured recall calls=9000 errors=0 p50=7.533792ms p95=10.04575ms p99=11.590291ms
+measured propose calls=1000 errors=0 p50=6.913583ms p95=9.78775ms p99=10.720541ms
+measured hybrid calls=1000 errors=0 p50=6.968834ms p95=9.947917ms p99=11.290958ms
+measured common calls=3000 errors=0 p50=8.256ms p95=10.709333ms p99=11.805541ms
+measured unique calls=2000 errors=0 p50=6.89125ms p95=9.753667ms p99=11.317417ms
+measured miss calls=3000 errors=0 p50=6.896125ms p95=9.787167ms p99=11.250333ms
