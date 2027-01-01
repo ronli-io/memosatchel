@@ -1,5 +1,13 @@
 # Development handoff • 2027-01-01
 
+## M4-06 recall profiling
+
+PR #11 merged at 82d6472 and its main CI passed. On perf/recall-evidence, 8a64eda and 36956f6 tighten the synthetic benchmark and add a [query breakdown](BENCHMARK.md#recall-by-query-class). No serving, authorization, storage or protocol changes. The final M3 Pro run passed 20,000 measured calls and 1,000 warmups with 8.848 ms aggregate eight-worker recall p50. The same run measured 10.959 ms for its common subset.
+
+Agents independently built the mixed vault profile and fake response tests. Twelve negative cases initially exposed weak response validation. The new report and profile tests initially lacked helpers. Discarded a test run with an incomplete benchmark build and two CLI trials using incorrect assumptions about SDK numbers and metadata. Independent review identified unexpected top-level metadata. The real adapter requires permitting the pinned server identity. Final review passed after testing that exception. Keep the actual CLI in Linux CI.
+
+Next compare common-term query plans using the [mixed profile](../internal/measure/README.md#mixed-vault-profile) and a reference SSD host. Check full reader isolation and ranking before adopting a change. The lock showed contention and a larger cache experiment did not show consistent improvement. Existing [readiness gates](READINESS.md) remain open. Keychain access and live operations were not requested.
+
 ## Linux isolation and macOS clipboard
 
 PRs #7 through #10 merged on main through 07f9b2b. Earlier merge holds below are historical. The merge history alone does not establish human review. Follow [the remaining checks](READINESS.md) before any release.

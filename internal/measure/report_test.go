@@ -1,6 +1,7 @@
 package measure
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -42,6 +43,28 @@ func TestSchedule(t *testing.T) {
 			if counts[op] != size*pct/100 {
 				t.Errorf("unexpected %s count %d", op, counts[op])
 			}
+		}
+	}
+}
+
+func TestReportRecallBreakdown(t *testing.T) {
+	jobs := schedule(10)
+	results := make([]sample, len(jobs))
+	for i, job := range jobs {
+		results[i] = sample{elapsed: time.Millisecond, ok: job.op != "warehouse" && job.op != "hybrid"}
+	}
+	var out strings.Builder
+	if failures := reportBatch(&out, "trial", jobs, results); failures != 4 {
+		t.Fatalf("double counted failures: %d", failures)
+	}
+	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
+	want := []string{"recall calls=9 errors=4", "propose calls=1 errors=0", "hybrid calls=1 errors=1", "common calls=3 errors=3", "unique calls=2 errors=0", "miss calls=3 errors=0"}
+	if len(lines) != len(want) {
+		t.Fatal("unexpected operation count")
+	}
+	for i, w := range want {
+		if !strings.HasPrefix(lines[i], "trial "+w+" p50=") {
+			t.Errorf("unexpected breakdown for %s", w)
 		}
 	}
 }
