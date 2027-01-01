@@ -1,5 +1,19 @@
 # Development handoff • 2027-01-01
 
+**M4-06 latency follow-up on perf/authorized-recall** from 30c3ab6. Implementation 5b9e499. [PR #6](https://github.com/ronli-io/memosatchel/pull/6) merged the offline rehearsal. M4-07 participation and M3-06 remain gated. No deployment.
+
+## Schema 8 • Direct grant lookup
+
+Read [ADR 0012](adr/0012-grant-postings.md), [recovery](RECOVERY.md) and [full measurements](BENCHMARK.md). The eight-worker median was 10.781 ms before and 9.182, 8.899 and 9.442 ms afterward. The 100-question test held at 95 hybrid hits with no forbidden results. The host exceeds the four-core, 8 GB reference. No general latency guarantee.
+
+Two agents covered common-term ordering and repeated MCP calls. The lead integrated migration, writes, query, fixture and measurements. The benchmark initially lacked its seed helper. The first row-ID experiment collided when the highest grant was deleted. TestPostingUpgrade and TestPostingIdentity failed before schema 8. The explicit auto-incrementing key prevents committed ID reuse. Tests cover rollback, retry, stale rows, changed wording and recipient isolation. Independent read-only review found no blocker and recommended disk-space guidance and TestPostingWrongReader. Both are included.
+
+Go 1.26.12, SQLCipher 4.22.0, macOS 27.3 arm64. Repository and diff checks, module verification, tidy diff, formatting, vet, uncached normal and race tests for ten packages, encrypted subprocess integration, build, relocated package, govulncheck 1.11.0 and Gitleaks passed. Isolated Keychain opt-in skipped. Duplicate library and local signing warnings persist.
+
+Next verify the grant lookup and migration with independent human review. Reproduce on reference hardware when available. A useful offline follow-up is measuring upgrade time and peak disk requirements on large synthetic schema 7 vaults. Keep the [pilot gates](PILOT.md) closed pending approval and consent.
+
+## Prior M4-07 preparation
+
 **M4-07 offline preparation only** on feat/pilot-rehearsal from 24c5459, rehearsal commit 89ad3d8. The live study remains open as an acceptance case. Enrollment is closed. No participants, provider trials, deployment or study results. GitHub reports [PR #3](https://github.com/ronli-io/memosatchel/pull/3), [PR #4](https://github.com/ronli-io/memosatchel/pull/4) and [PR #5](https://github.com/ronli-io/memosatchel/pull/5) merged into main through db9fea8. No independent review was visible in their GitHub review lists. Verify human review separately before any live study. Earlier status entries are historical.
 
 ## M4-07 • Offline rehearsal

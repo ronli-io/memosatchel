@@ -4,6 +4,8 @@
 
 ### Extended pilot preparation
 
+- Accelerated common-term search with a direct lookup for each grant. Schema 8 rebuilds reader indexes on upgrade. Back up the closed vault before first unlock.
+
 - Added a draft two-week study protocol, participant choices, matched synthetic handoffs and offline checks for assignment, scoring, disclosure boundaries and revocation. Enrollment remains closed.
 
 - Added local related-word matching for short English questions after literal misses. Keyword queries and the MCP schema are unchanged. The packaged benchmark measures this path separately.

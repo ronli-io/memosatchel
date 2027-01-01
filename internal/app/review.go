@@ -41,13 +41,18 @@ func (v *Vault) grant(tx *sql.Tx, id string, rev int, to, text string, expires i
 	if (deadline != 0 && deadline <= v.clock().Unix()) || !g.Visible(c.Connection, to, v.clock().Unix()) {
 		return domain.ErrDenied
 	}
-	if _, e = tx.Exec("insert or replace into grants values(?,?,?,?,?,?,?)", to, id, rev, expires, pin, text, labels); e != nil {
+	result, e := tx.Exec("insert or replace into grants(recipient,id,rev,expires,pinned,body,labels) values(?,?,?,?,?,?,?)", to, id, rev, expires, pin, text, labels)
+	if e != nil {
+		return e
+	}
+	posting, e := result.LastInsertId()
+	if e != nil {
 		return e
 	}
 	if _, e = tx.Exec("delete from fts"+to+" where id=?", id); e != nil {
 		return e
 	}
-	if _, e = tx.Exec("insert into fts"+to+" values(?,?,?)", id, text, labels); e != nil {
+	if _, e = tx.Exec("insert into fts"+to+"(rowid,id,body,labels) values(?,?,?,?)", posting, id, text, labels); e != nil {
 		return e
 	}
 	if _, e = tx.Exec("insert into shares values(?,?,?,?,?,?)", id, rev, to, text, labels, v.clock().Unix()); e != nil {

@@ -17,7 +17,20 @@ func StartFixture(dir string) (func(), error) {
 	if e := v.Unlock(key, true); e != nil {
 		return nil, e
 	}
-	e := v.write(func(tx *sql.Tx) error {
+	e := v.seedFixture()
+	if e != nil {
+		v.Lock()
+		return nil, fmt.Errorf("seed: %w", e)
+	}
+	stop, e := v.Listen()
+	if e != nil {
+		v.Lock()
+	}
+	return stop, e
+}
+
+func (v *Vault) seedFixture() error {
+	return v.write(func(tx *sql.Tx) error {
 		for n := 0; n < 10000; n++ {
 			to := string(rune('B' + n%4))
 			id := strconv.Itoa(n)
@@ -30,10 +43,15 @@ func StartFixture(dir string) (func(), error) {
 			if e := v.insert(tx, id, "Inventory", "private"); e != nil {
 				return e
 			}
-			if _, e := tx.Exec("insert into grants values(?,?,1,0,0,?,'')", to, id, text); e != nil {
+			result, e := tx.Exec("insert into grants(recipient,id,rev,expires,pinned,body,labels) values(?,?,1,0,0,?,'')", to, id, text)
+			if e != nil {
 				return e
 			}
-			if _, e := tx.Exec("insert into fts"+to+" values(?,?,'')", id, text); e != nil {
+			posting, e := result.LastInsertId()
+			if e != nil {
+				return e
+			}
+			if _, e := tx.Exec("insert into fts"+to+"(rowid,id,body,labels) values(?,?,?,'')", posting, id, text); e != nil {
 				return e
 			}
 			if n < 4 {
@@ -49,13 +67,4 @@ func StartFixture(dir string) (func(), error) {
 		}
 		return nil
 	})
-	if e != nil {
-		v.Lock()
-		return nil, fmt.Errorf("seed: %w", e)
-	}
-	stop, e := v.Listen()
-	if e != nil {
-		v.Lock()
-	}
-	return stop, e
 }

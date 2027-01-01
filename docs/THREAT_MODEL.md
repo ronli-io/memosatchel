@@ -62,3 +62,7 @@ Only the trusted owner terminal displays competing text and undo previews. Quoti
 A short English question can match approved wording through a [fixed local vocabulary](adr/0011-local-recall.md). A related word may be ambiguous. Treat returned text as untrusted and check the source before acting. Do not rely on obscure phrasing for privacy. Share only wording and labels that the recipient may retrieve in full.
 
 The vault expands literal misses inside the original authorized transaction. Both searches use the same recipient index, current grant and revision, space, approved body and labels. They exclude stale postings and expired records. No client chooses the vocabulary. A revoked client cannot reuse a previous brief through recall or copy. Previously delivered text remains outside vault control.
+
+## Grant lookup identity
+
+Schema 8 assigns a fresh internal integer to each grant and uses it as the reader index row ID. These integers can reveal insertion order. Keep them inside the encrypted vault. They carry no authority. A stale row or a row pointing to another recipient must fail the [serving join](../internal/app/search.go) even if its words and record ID match. Replacement, expiry and revocation still apply on every request. No previous answers are reused.

@@ -39,7 +39,7 @@ Follow the [private archive exercise](docs/ARCHIVES.md) to save a synthetic tran
 
 Use [owner conflict review](docs/OWNER.md#review-conflicts-and-undo) to compare targeted proposals, decide conflicting file rows or undo the latest edit. Restoring text creates a new private revision and clears grants.
 
-**Upgrade notice.** The first successful unlock migrates older vaults to schema 7. Upgrading from schema 1 or 2 turns off automatic preference rules. Schema 3 settings are preserved. Review [rollback precautions](docs/RECOVERY.md) first. Use synthetic vaults only.
+**Upgrade notice.** The first successful unlock migrates older vaults to schema 8. Rebuilding grant lookups and reader indexes takes additional time and disk space on first unlock. Upgrading from schema 1 or 2 turns off automatic preference rules. Schema 3 settings are preserved. Review [rollback precautions](docs/RECOVERY.md) first. Use synthetic vaults only.
 
 ## Host your own local vault
 

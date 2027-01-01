@@ -40,3 +40,5 @@ For M4-05 see [ADR 0010](docs/adr/0010-conflict-review.md), internal/app/conflic
 For M4-06 see [ADR 0011](docs/adr/0011-local-recall.md), internal/app/search.go, recall.go and internal/domain/concepts.go. Compare TestRetrieval100 with TestHybridScope and TestHybridPriority. Benchmark hybrid calls are a subset of recall. Keep all searches behind the same live authorization checks.
 
 For M4-07 read [the draft protocol](docs/PILOT.md) and [offline rehearsal](docs/pilot/REHEARSAL.md). TestPilotCards exercises the printed fixtures through SQLCipher. Keep recruitment closed pending human review. Never put participant data, withdrawal codes or completed forms in the workspace.
+
+Read [ADR 0012](docs/adr/0012-grant-postings.md) for schema 8. Keep grant writes in internal/app/review.go, migration in migrate.go and benchmark seeding in fixture.go aligned. Run TestPosting, TestCommonTermLiveRanking and TestRepeatedRecall after changing lookup behavior.

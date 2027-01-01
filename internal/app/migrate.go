@@ -45,8 +45,10 @@ func migrate(tx *sql.Tx) error {
 		return e
 	}
 	switch version {
-	case 7:
+	case 8:
 		return nil
+	case 7:
+		return migratePostings(tx)
 	case 6:
 		return migrateDecisions(tx)
 	case 5:
@@ -56,7 +58,7 @@ func migrate(tx *sql.Tx) error {
 	case 3:
 		return migrateNotes(tx)
 	case 1:
-		if err := migrateAlpha(tx); err != nil {
+		if _, err := tx.Exec(storage.Alpha); err != nil {
 			return err
 		}
 	case 2:
@@ -129,27 +131,42 @@ func migrateDecisions(tx *sql.Tx) error {
  record_id text not null references records(id) on delete cascade,
  fingerprint blob not null, primary key(record_id,fingerprint));
  pragma user_version=7;`)
-	return err
+	if err != nil {
+		return err
+	}
+	return migratePostings(tx)
 }
 
-func migrateAlpha(tx *sql.Tx) error {
-	if _, e := tx.Exec(storage.Alpha); e != nil {
-		return e
+// Assign a permanent integer key to each grant version. FTS row IDs can
+// then seek directly to grants, including after a database reorganization.
+func migratePostings(tx *sql.Tx) error {
+	if _, err := tx.Exec(`alter table grants rename to old_grants;
+ create table grants(
+ posting integer primary key autoincrement,
+ recipient text not null,id text not null,rev integer not null,
+ expires integer not null,pinned integer not null,body text not null,
+ labels text not null default '', unique(recipient,id),
+ foreign key(id,rev) references revisions);
+ insert into grants(recipient,id,rev,expires,pinned,body,labels)
+ select recipient,id,rev,expires,pinned,body,labels from old_grants;
+ drop table old_grants;`); err != nil {
+		return err
 	}
 	ids, e := connections(tx)
 	if e != nil {
 		return e
 	}
 	for _, id := range ids {
-		if _, e = tx.Exec("drop table fts" + id); e != nil {
+		if _, e = tx.Exec("drop table if exists fts" + id); e != nil {
 			return e
 		}
 		if e = createIndex(tx, id); e != nil {
 			return e
 		}
-		if _, e = tx.Exec("insert into fts"+id+" select id,body,labels from grants where recipient=?", id); e != nil {
+		if _, e = tx.Exec("insert into fts"+id+"(rowid,id,body,labels) select posting,id,body,labels from grants where recipient=?", id); e != nil {
 			return e
 		}
 	}
-	return nil
+	_, e = tx.Exec("pragma user_version=8")
+	return e
 }

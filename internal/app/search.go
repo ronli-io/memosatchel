@@ -89,11 +89,13 @@ type searchCandidate struct {
 // Both passes require the same current grants and authoritative wording.
 func (v *Vault) candidates(tx *sql.Tx, c identity, resume bool, match, exact string) ([]searchCandidate, error) {
 	// The connection ID has already been validated by lookup.
+	// The row ID is a lookup key only. Check the recipient, complete approved
+	// wording, scope, revision and deadlines before ranking or limiting.
 	table := "fts" + c.ID
 	// Resolve timestamps after ranking. Common terms may match thousands of
 	// authorized records but we need at most six immutable revision rows.
 	stmt := `select g.id,g.body,g.rev,(select updated from revisions r where r.id=g.id and r.rev=g.rev),m.space,m.current,g.recipient,g.expires,m.expires
- from ` + table + ` f join grants g on f.id=g.id and f.body=g.body and f.labels=g.labels
+ from ` + table + ` f join grants g on g.posting=f.rowid and f.id=g.id and f.body=g.body and f.labels=g.labels
  join records m indexed by recall_scope on m.id=g.id
  where g.recipient=? and m.space=? and m.current=g.rev
  and (g.expires=0 or g.expires>?) and (m.expires=0 or m.expires>?)`

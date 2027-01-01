@@ -19,3 +19,5 @@ Workers dispatch again after the previous call completes. Latency runs from SDK 
 The hybrid line reports a subset of recall. Do not add those counts to total calls or errors. The original M2 workload used three literal item calls without a hybrid question.
 
 Each line reports attempted calls, errors and nearest-rank p50/p95/p99 over successful samples for that phase and operation. A transport or tool error or unexpected response shape counts as a failure. Discard incomplete runs and treat any nonzero error count as a failed benchmark. A trial has a ten-minute timeout after setup. The harness stops clients and removes its temporary directory on normal return.
+
+For a vault-only breakdown, run `go test -run "^$" -bench "^BenchmarkVaultRecall$" -benchtime=200x -count=2 -benchmem ./internal/app` after loading the build environment. This rotates four readers through the same seeded dataset, with live SQLCipher authorization and audit writes. Common, unique and absent lookups run separately without stdio or concurrent requests. Use the packaged workload for end-to-end percentiles.
