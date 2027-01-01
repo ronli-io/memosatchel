@@ -34,6 +34,12 @@ jobs:
           go vet ./...
           go test -count=1 ./...
           go test -race -count=1 ./...
+          clipboard_log="$RUNNER_TEMP/clipboard-test.log"
+          MS_TEST_CLIPBOARD=1 go test -count=1 -v -run '^TestHostedClipboard$' ./internal/owner > "$clipboard_log" || {
+            cat "$clipboard_log"
+            exit 1
+          }
+          grep '^--- PASS: TestHostedClipboard ' "$clipboard_log"
           go build -o bin/memosatchel ./cmd/memosatchel
           bash scripts/offline_test.sh
           bin/memosatchel history > bin/history.html
