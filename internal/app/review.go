@@ -175,16 +175,18 @@ func (v *Vault) approve(tx *sql.Tx, d Decision) (string, error) {
 func (v *Vault) Reject(pid string) error {
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	return v.write(func(tx *sql.Tx) error {
-		r, e := tx.Exec("update proposals set state='rejected' where id=? and state='pending'", pid)
-		if e != nil {
-			return e
-		}
-		if n, _ := r.RowsAffected(); n != 1 {
-			return domain.ErrConflict
-		}
-		return v.audit(tx, "owner", "review", "rejected", pid)
-	})
+	return v.write(func(tx *sql.Tx) error { return v.reject(tx, pid) })
+}
+
+func (v *Vault) reject(tx *sql.Tx, pid string) error {
+	r, e := tx.Exec("update proposals set state='rejected' where id=? and state='pending'", pid)
+	if e != nil {
+		return e
+	}
+	if n, _ := r.RowsAffected(); n != 1 {
+		return domain.ErrConflict
+	}
+	return v.audit(tx, "owner", "review", "rejected", pid)
 }
 
 func (v *Vault) Auto(id string, enable bool) error {

@@ -51,7 +51,8 @@ type console struct {
 	preview               []byte
 	batch                 []app.Decision
 	capturePrompt         string
-	notes                 *notePrompt
+	notes, noteReview     *notePrompt
+	undo                  *undoPrompt
 	forget                *forgetPrompt
 	archive               *archivePrompt
 }
@@ -108,6 +109,8 @@ func (clipboard) Write(b []byte) (int, error) {
 func (c *console) command(line string) (string, error) {
 	v := c.vault
 	// Any intervening input, including lock or malformed input, cancels consent.
+	review, undo := c.noteReview, c.undo
+	c.noteReview, c.undo = nil, nil
 	archive := c.archive
 	c.archive = nil
 	forget := c.forget
@@ -200,6 +203,8 @@ func (c *console) command(line string) (string, error) {
 	}
 	fields := strings.SplitN(line, " ", 4)
 	switch fields[0] {
+	case "conflicts", "resolve", "review-notes", "decide-note", "undo", "undo-confirm":
+		return c.reviewCommand(fields, review, undo)
 	case "archive", "archive-read", "archive-link", "archive-remove":
 		return c.archiveCommand(fields)
 	case "sync-status":

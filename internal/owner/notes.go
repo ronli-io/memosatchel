@@ -73,10 +73,13 @@ func (c *console) previewNotes(space, source, path string) (string, error) {
 	}
 	var out strings.Builder
 	fmt.Fprintf(&out, "Private notes preview for %s in %s. Valid dates: %s.\n", source, space, dates)
-	fmt.Fprintf(&out, "checkpoint=%d rows=%d new=%d updates=%d rejected=%d duplicates=%d conflicts=%d stale=%d gaps=%d suppressed=%d missing=%d archive=off\n",
-		p.Generation, p.Rows(), p.New, p.Update, p.Rejected, p.Duplicates, p.Conflicts, p.Stale, p.Gaps, p.Suppressed, p.Missing)
+	fmt.Fprintf(&out, "checkpoint=%d rows=%d new=%d updates=%d rejected=%d duplicates=%d conflicts=%d stale=%d gaps=%d suppressed=%d missing=%d resolved=%d archive=off\n",
+		p.Generation, p.Rows(), p.New, p.Update, p.Rejected, p.Duplicates, p.Conflicts, p.Stale, p.Gaps, p.Suppressed, p.Missing, p.Resolved)
 	fmt.Fprintf(&out, "Rough local estimate %d ms. Manual rescan only. Skipped rows remain unsynced. Missing items stay in the vault. The plaintext file stays on disk.", estimateMillis(p))
 	out.WriteString("\n" + missingScope)
+	if p.Conflicts > 0 {
+		out.WriteString("\nUse review-notes with the same space, source and file to compare conflicts.")
+	}
 	if p.Update > 0 {
 		out.WriteString("\nUpdates clear existing sharing grants. Review the input before confirming.")
 	}

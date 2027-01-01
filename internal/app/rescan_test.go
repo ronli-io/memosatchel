@@ -117,7 +117,7 @@ func TestRescanUpgrade(t *testing.T) {
 		t.Fatal("seed")
 	}
 	// Reconstruct the exact schema 4 mapping with no stream or local revision.
-	_, e = v.db.Exec(`drop table archive_links; drop table archives; drop table unsupported; drop table note_checkpoints; drop index note_stream;
+	_, e = v.db.Exec(`drop table note_decisions; drop table archive_links; drop table archives; drop table unsupported; drop table note_checkpoints; drop index note_stream;
  alter table note_sources drop column stream;
  alter table note_sources drop column local_rev;
  pragma user_version=4;`)
@@ -152,7 +152,9 @@ func TestRescanUpgrade(t *testing.T) {
 	}
 }
 
-func BenchmarkRescan500(b *testing.B) {
+func BenchmarkRescan500(b *testing.B)      { benchmarkRescan(b, false) }
+func BenchmarkReviewNotes500(b *testing.B) { benchmarkRescan(b, true) }
+func benchmarkRescan(b *testing.B, review bool) {
 	dir := b.TempDir()
 	if os.Chmod(dir, 0700) != nil {
 		b.Fatal("permissions")
@@ -176,6 +178,17 @@ func BenchmarkRescan500(b *testing.B) {
 	p, e := v.PreviewNotes("Inventory", "Notebook", data)
 	if e != nil || v.CommitNotes(p, data) != nil {
 		b.Fatal("seed")
+	}
+	if review {
+		conflicts := bytes.ReplaceAll(data, []byte("revision 1"), []byte("alternative"))
+		b.ResetTimer()
+		for range b.N {
+			p, rows, e := v.ReviewNotes("Inventory", "Notebook", conflicts)
+			if e != nil || p.Conflicts != 500 || len(rows) != 20 {
+				b.Fatal("review")
+			}
+		}
+		return
 	}
 	rev := 1
 	for b.Loop() {

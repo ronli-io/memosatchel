@@ -169,6 +169,11 @@ func (v *Vault) LinkArchive(archive, id string, rev int) error {
 	defer v.mu.Unlock()
 	return v.write(func(tx *sql.Tx) error {
 		now := v.clock().Unix()
+		// Reassigning a link must not erase the old revision's evidence history.
+		if _, e := tx.Exec(`insert or ignore into unsupported(record_id,rev)
+ select record_id,rev from archive_links where archive=? and record_id=? and rev<>?`, archive, id, rev); e != nil {
+			return e
+		}
 		r, e := tx.Exec(`insert into archive_links(archive,record_id,rev)
  select a.id,r.id,r.current from archives a join records r on a.space=r.space
  where a.id=? and r.id=? and r.current=? and a.expires>? and (r.expires=0 or r.expires>?)
@@ -179,7 +184,7 @@ func (v *Vault) LinkArchive(archive, id string, rev int) error {
 		if n, e := r.RowsAffected(); e != nil || n != 1 {
 			return domain.ErrDenied
 		}
-		if _, e = tx.Exec("delete from unsupported where record_id=?", id); e != nil {
+		if _, e = tx.Exec("delete from unsupported where record_id=? and rev=?", id, rev); e != nil {
 			return e
 		}
 		return v.audit(tx, "owner", "archive", "linked", "")

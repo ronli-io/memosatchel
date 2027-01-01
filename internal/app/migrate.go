@@ -45,8 +45,10 @@ func migrate(tx *sql.Tx) error {
 		return e
 	}
 	switch version {
-	case 6:
+	case 7:
 		return nil
+	case 6:
+		return migrateDecisions(tx)
 	case 5:
 		return migrateArchives(tx)
 	case 4:
@@ -111,6 +113,22 @@ func migrateArchives(tx *sql.Tx) error {
  create index archive_evidence on archive_links(record_id,rev);
  create table unsupported(record_id text primary key references records(id) on delete cascade, rev integer not null);
  pragma user_version=6;`)
+	if err != nil {
+		return err
+	}
+	return migrateDecisions(tx)
+}
+
+func migrateDecisions(tx *sql.Tx) error {
+	_, err := tx.Exec(`alter table unsupported rename to old_unsupported;
+ create table unsupported(record_id text not null references records(id) on delete cascade,
+ rev integer not null, primary key(record_id,rev));
+ insert into unsupported select record_id,rev from old_unsupported;
+ drop table old_unsupported;
+ create table note_decisions(
+ record_id text not null references records(id) on delete cascade,
+ fingerprint blob not null, primary key(record_id,fingerprint));
+ pragma user_version=7;`)
 	return err
 }
 

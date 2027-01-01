@@ -35,6 +35,12 @@ func (v *Vault) removeArchive(tx *sql.Tx, id string, links []archiveLink) error 
 		return domain.ErrConflict
 	}
 	for _, link := range links {
+		// Keep historical loss visible if the owner later restores this text.
+		if link.linked != link.current && link.others == 0 {
+			if _, e = tx.Exec("insert or ignore into unsupported(record_id,rev) values(?,?)", link.id, link.linked); e != nil {
+				return e
+			}
+		}
 		switch link.effect {
 		case domain.ArchiveDelete:
 			if e = v.deleteRecord(tx, link.id, link.current); e != nil {

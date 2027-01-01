@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
+	"fmt"
 
 	"github.com/ronli-io/memosatchel/internal/domain"
 )
@@ -11,19 +12,19 @@ import (
 // NotesPreview retains no file text. Restrict confirmation to this unlock,
 // exact file bytes, destination and the same per-row decisions.
 type NotesPreview struct {
-	New, Rejected, Duplicates, Conflicts, Suppressed int
-	Update, Stale, Gaps, Missing, Generation         int
-	First, Last                                      string
-	space, source                                    string
-	session                                          *sql.DB
-	file, decisions                                  [32]byte
+	New, Rejected, Duplicates, Conflicts, Suppressed   int
+	Update, Stale, Gaps, Missing, Generation, Resolved int
+	First, Last                                        string
+	space, source                                      string
+	session                                            *sql.DB
+	file, decisions                                    [32]byte
 }
 
 func (p NotesPreview) skipped() int {
 	return p.Rejected + p.Conflicts + p.Stale + p.Gaps + p.Suppressed
 }
 
-func (p NotesPreview) Rows() int { return p.New + p.Update + p.Duplicates + p.skipped() }
+func (p NotesPreview) Rows() int { return p.New + p.Update + p.Duplicates + p.Resolved + p.skipped() }
 
 func noteRef(space, source, id string) [32]byte {
 	return sha256.Sum256([]byte(space + "\x00" + source + "\x00" + id))
@@ -35,7 +36,7 @@ func (v *Vault) PreviewNotes(space, source string, data []byte) (NotesPreview, e
 	var p NotesPreview
 	err := v.transaction(func(tx *sql.Tx) error {
 		var e error
-		p, _, e = v.planNotes(tx, space, source, data)
+		p, _, e = v.planNotes(tx, space, source, data, nil)
 		return e
 	})
 	if err != nil {
@@ -44,7 +45,7 @@ func (v *Vault) PreviewNotes(space, source string, data []byte) (NotesPreview, e
 	return p, nil
 }
 
-func (v *Vault) planNotes(tx *sql.Tx, space, source string, data []byte) (NotesPreview, []noteChange, error) {
+func (v *Vault) planNotes(tx *sql.Tx, space, source string, data []byte, review *[]noteChange) (NotesPreview, []noteChange, error) {
 	var p NotesPreview
 	var exists bool
 	if !domain.ValidName(space) || !domain.ValidName(source) || tx.QueryRow("select exists(select 1 from spaces where name=?)", space).Scan(&exists) != nil || !exists {
@@ -95,6 +96,25 @@ func (v *Vault) planNotes(tx *sql.Tx, space, source string, data []byte) (NotesP
 			p.Missing--
 		}
 		action := state.Classify(item.Revision)
+		if action == domain.NoteConflict && !state.Deleted {
+			change.current = state.Current
+			digest := noteFingerprint(item)
+			var resolved bool
+			if err := tx.QueryRow("select exists(select 1 from note_decisions where record_id=? and fingerprint=?)", change.id, digest[:]).Scan(&resolved); err != nil {
+				return NotesPreview{}, nil, err
+			}
+			if resolved {
+				p.Resolved++
+				decisions = append(decisions, 'r')
+				continue
+			}
+			if review != nil {
+				*review = append(*review, change)
+			}
+			// A correction can leave the row classified as a conflict but change
+			// the evidence shown to the owner. Bind that revision to confirmation.
+			decisions = fmt.Appendf(decisions, "/%s/%d/", change.id, change.current)
+		}
 		decisions = append(decisions, byte(len(action)))
 		decisions = append(decisions, action...)
 		switch action {
@@ -155,7 +175,7 @@ func (v *Vault) CommitNotes(preview NotesPreview, data []byte) error {
 		if preview.session != v.db || preview.New+preview.Update == 0 {
 			return domain.ErrConflict
 		}
-		actual, items, err := v.planNotes(tx, preview.space, preview.source, data)
+		actual, items, err := v.planNotes(tx, preview.space, preview.source, data, nil)
 		if err != nil {
 			return err
 		}

@@ -13,22 +13,23 @@ import (
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// M4-02 through M4-04. Import, sync and archive controls are owner-only.
+// M4-02 through M4-05. Import, sync, archive and conflict controls are owner-only.
 // Exercise the server used by stdio and the HTTP adapter with both scopes.
 func TestIngestOwnerBoundary(t *testing.T) {
 	v := new(fakeVault)
 	client := connect(t, v, true, true)
 	raw := ownerRPCSession(t, v)
 	h := Streamable(v, true, true)
-	const args = `{"path":"/fixture/path-canary.msnotes","input":"private-canary"}`
+	const args = `{"path":"/fixture/path-canary.msnotes","input":"private-canary","evidence":"evidence-canary"}`
 	leaked := func(s string) bool {
-		return strings.Contains(s, "path-canary") || strings.Contains(s, "private-canary")
+		return strings.Contains(s, "path-canary") || strings.Contains(s, "private-canary") || strings.Contains(s, "evidence-canary")
 	}
 	for _, command := range []string{
 		"ingest", "ingest-confirm", "ingest-cancel", "import",
 		"sync-status", "forget-suppression", "forget-confirm",
 		"archive", "archive-confirm", "archive-read", "archive-link",
 		"archive-remove", "archives", "archive-cancel",
+		"conflicts", "resolve", "undo", "review-notes", "decide-note", "undo-confirm",
 	} {
 		t.Run(command, func(t *testing.T) {
 			for _, name := range []string{command, "memory_" + strings.ReplaceAll(command, "-", "_")} {
