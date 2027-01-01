@@ -1,6 +1,7 @@
 package measure
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -12,8 +13,8 @@ func TestValidateResponses(t *testing.T) {
 		fields map[string]any
 		ok     bool
 	}{
-		{"item", map[string]any{"items": []any{map[string]any{"text": "warehouse item42"}}, "truncated": false}, true},
-		{"hybrid", map[string]any{"items": []any{map[string]any{"text": "warehouse item42"}}, "truncated": false}, true},
+		{"item", map[string]any{"items": []any{map[string]any{"text": "warehouse item42", "id": "42", "revision": json.Number("1"), "source": "owner", "updated_at": "2026-12-31T00:00:00Z"}}, "truncated": false}, true},
+		{"hybrid", map[string]any{"items": []any{map[string]any{"text": "warehouse item42", "id": "42", "revision": json.Number("1"), "source": "owner", "updated_at": "2026-12-31T00:00:00Z"}}, "truncated": false}, true},
 		{"hybrid", map[string]any{"items": []any{map[string]any{"text": "warehouse item43"}}, "truncated": false}, false},
 		{"hybrid", map[string]any{"items": []any{}, "truncated": false}, false},
 		{"warehouse", map[string]any{"items": []any{}, "truncated": false}, false},
@@ -25,7 +26,7 @@ func TestValidateResponses(t *testing.T) {
 		{"absent", nil, false},
 	} {
 		t.Run(tc.op, func(t *testing.T) {
-			job := request{op: tc.op, query: "item42"}
+			job := request{client: 3, op: tc.op, query: "item42"}
 			if tc.op == "hybrid" {
 				job.query = "Where is depot item42?"
 			}
