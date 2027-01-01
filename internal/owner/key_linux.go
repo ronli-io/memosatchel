@@ -88,7 +88,6 @@ import "C"
 import (
 	"errors"
 	"os"
-	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -104,25 +103,14 @@ func removeKey(account string) error           { return serviceKey(C.VAULT_DELET
 func serviceKey(op C.int, account string, key []byte) error {
 	address := os.Getenv("DBUS_SESSION_BUS_ADDRESS")
 	dir := os.Getenv("XDG_RUNTIME_DIR")
-	if !strings.HasPrefix(address, "unix:path=/") || strings.Contains(address, ";") || !filepath.IsAbs(dir) {
+	if !strings.HasPrefix(address, "unix:path=/") || strings.Contains(address, ";") {
 		return errKeyStore
 	}
-	// Serialize the search-and-create sequence across cooperating owner
-	// processes. This directory stores no key material.
-	path := filepath.Join(dir, "memosatchel")
-	if err := os.Mkdir(path, 0700); err != nil && !os.IsExist(err) {
-		return errKeyStore
-	}
-	fd, err := syscall.Open(path, syscall.O_DIRECTORY|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0)
+	fd, err := lockKeyRuntime(dir)
 	if err != nil {
 		return errKeyStore
 	}
 	defer syscall.Close(fd)
-	var stat syscall.Stat_t
-	if syscall.Fstat(fd, &stat) != nil || stat.Uid != uint32(os.Geteuid()) || stat.Mode&0077 != 0 ||
-		syscall.Flock(fd, syscall.LOCK_EX|syscall.LOCK_NB) != nil {
-		return errKeyStore
-	}
 
 	id := C.CString(account)
 	defer C.free(unsafe.Pointer(id))

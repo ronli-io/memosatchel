@@ -61,7 +61,7 @@ func (c *console) save(args []string) (string, error) {
 }
 
 // ImportPlaintext never opens a pre-existing vault. The destination gets its own
-// Keychain item and no adapter credentials, including the demo credentials.
+// OS key store item and no adapter credentials, including the demo credentials.
 func ImportPlaintext(dir, path string) error {
 	f, e := os.Open(path)
 	if e != nil {

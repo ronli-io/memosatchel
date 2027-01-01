@@ -3,6 +3,8 @@
 package owner
 
 import (
+	"bytes"
+	"crypto/rand"
 	"os"
 	"path/filepath"
 	"testing"
@@ -11,10 +13,14 @@ import (
 )
 
 func TestSecretServiceUnavailable(t *testing.T) {
-	for _, address := range []string{"", "autolaunch:", "tcp:host=localhost", "unix:path=/missing;autolaunch:"} {
+	for _, address := range []string{"", "autolaunch:", "tcp:host=localhost", "unix:path=/missing;autolaunch:", "unix:path=" + filepath.Join(t.TempDir(), "missing-bus")} {
 		t.Run("unavailable", func(t *testing.T) {
 			t.Setenv("DBUS_SESSION_BUS_ADDRESS", address)
-			t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
+			dir := t.TempDir()
+			if err := os.Chmod(dir, 0700); err != nil {
+				t.Fatal(err)
+			}
+			t.Setenv("XDG_RUNTIME_DIR", dir)
 			checkServiceDenied(t, "test-unavailable")
 		})
 	}
@@ -67,4 +73,41 @@ func TestSecretServiceRestart(t *testing.T) {
 		t.Fatal("reopen encrypted fixture")
 	}
 	checkKeyCleanup(t, id)
+}
+
+func TestSecretServiceConcurrentCreate(t *testing.T) {
+	requireNativeKeyStore(t)
+	id := "test-" + rand.Text()
+	const attempts = 8
+	results := make(chan []byte, attempts)
+	start := make(chan struct{})
+	for range attempts {
+		go func() {
+			<-start
+			key, err := NewKey(id)
+			if err != nil && key != nil {
+				t.Error("key returned on failure")
+			}
+			results <- key
+		}()
+	}
+	close(start)
+	var winner []byte
+	var count int
+	for range attempts {
+		if key := <-results; key != nil {
+			defer clear(key)
+			winner = key
+			count++
+		}
+	}
+	if count != 1 {
+		t.Fatal("expected one creator")
+	}
+	checkKeyCleanup(t, id)
+	got, err := LoadKey(id)
+	defer clear(got)
+	if err != nil || !bytes.Equal(got, winner) {
+		t.Fatal("stored key changed")
+	}
 }
