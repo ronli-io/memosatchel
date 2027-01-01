@@ -89,3 +89,5 @@ The [capacity failure rehearsal](BENCHMARK.md#capacity-failure-and-retry) checks
 For M4-06 use the [query breakdown](BENCHMARK.md#recall-by-query-class) to distinguish common-query service cost from time waiting behind other calls. Keep the aggregate recall budget and verify response correctness before interpreting timings.
 
 M4-06 [ranked posting checks](adr/0014-ranked-posting-checks.md) require independent human review of the grant enforcement path. Compare [healthy and deliberately stale queries](BENCHMARK.md#ranked-posting-checks) separately and repeat on reference hardware.
+
+M4-06 [paired Linux measurements](BENCHMARK.md#paired-linux-recall) compare queries within each runner. The reference SSD and wider-use [readiness checks](READINESS.md) remain open.

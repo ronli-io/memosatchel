@@ -680,3 +680,22 @@ measured miss calls=3000 errors=0 p50=8.612541ms p95=13.237542ms p99=13.898667ms
 ```
 
 </details>
+
+## Paired Linux recall
+
+2027-01-01 UTC • [Push job](https://github.com/ronli-io/memosatchel/actions/runs/53150460167/job/164588247335) and [PR job](https://github.com/ronli-io/memosatchel/actions/runs/53150491290/job/164588342110) at 66dc385. Each job used the search implementation from 8faf2d5 for the baseline and the ranked posting checks from PR #13 for the candidate. All other production sources were identical. The [reproduction procedure](OFFLINE.md#compare-two-search-implementations) keeps compiler, SDK, engine, benchmark harness and container fixed within each comparison.
+
+Both Ubuntu 24.04 jobs used Linux amd64 Debian trixie containers with four logical CPUs, 15,983 MiB visible memory, Go 1.26.12, SQLCipher 4.22.0, OpenSSL 3.5.10, Go MCP SDK 1.9.1 and tmpfs. The first reported AMD EPYC with no more specific matched label, the second AMD EPYC 9V74. Both reported unlimited local cgroup CPU quota, a 100,000 µs period and zero throttled periods and microseconds at all five snapshots. These counters do not exclude hypervisor scheduling delays or competing workloads.
+
+Each job ran baseline, candidate, candidate, baseline. Each trial used seed 20261231, 10,000 encrypted synthetic records, five sessions, 500 warmups and 10,000 measured calls at each concurrency. No errors across 160,000 measured calls and 8,000 warmups. Raw [push](benchmarks/linux-paired-push.txt) and [PR](benchmarks/linux-paired-pr.txt) samples include setup, cold starts, counts and p50/p95/p99. Common queries are included in recall.
+
+| Job | Workers | Query | Baseline ms | Candidate ms | Change |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Push | 1 | Common | 3.483 | 2.569 | −26.22% |
+| Push | 8 | Common | 11.348 | 8.755 | −22.85% |
+| Push | 8 | All recall | 9.555 | 7.701 | −19.41% |
+| PR | 1 | Common | 4.183 | 3.164 | −24.35% |
+| PR | 8 | Common | 14.431 | 10.718 | −25.73% |
+| PR | 8 | All recall | 11.798 | 9.243 | −21.65% |
+
+Times are arithmetic means of two run medians per implementation. Percent changes use unrounded means. The two jobs show a similar relative gain despite different baseline speeds. All four candidate eight-worker aggregate medians fell below 10 ms. Earlier unpaired runs of the same query in PR #13 reached 12.76 and 13.01 ms. These observations do not identify a single cause for variability or establish the four-core, 8 GB SSD target. Keep the [stale retry cost](#vault-only-cost-per-operation) separate.

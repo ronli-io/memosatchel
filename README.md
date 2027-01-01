@@ -6,7 +6,7 @@ When a planning assistant settles a stock transfer rule, the coding assistant ne
 
 **Local alpha · macOS · synthetic data only.** Build and test a local handoff with the Go MCP SDK. No external assistant is certified. Read the [owner guide](docs/OWNER.md) for private records, grants and review, [recovery guide](docs/RECOVERY.md) for backup and migration, and [offline installer](docs/OFFLINE.md) for a private relocatable build.
 
-The [Linux verification harness](docs/OFFLINE.md#isolated-linux-checks) runs synthetic MCP, encrypted storage and recovery checks in Docker. Persistent owner installation still requires macOS Keychain. See [remaining validation](docs/READINESS.md) before wider use.
+The [Linux verification harness](docs/OFFLINE.md#isolated-linux-checks) runs synthetic MCP, encrypted storage and recovery checks in Docker. Use the optional [same-runner comparison](docs/OFFLINE.md#compare-two-search-implementations) to measure a search change against a trusted earlier revision. Persistent owner installation still requires macOS Keychain. See [remaining validation](docs/READINESS.md) before wider use.
 
 ## Run a handoff
 

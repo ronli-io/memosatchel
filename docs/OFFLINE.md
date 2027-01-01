@@ -50,3 +50,25 @@ A separate empty 16 MiB tmpfs receives the encrypted fixture and a bounded fille
 ## Hosted clipboard check
 
 The disposable GitHub-hosted macOS job explicitly enables TestHostedClipboard. It overwrites the general pasteboard with synthetic content, copies an approved UTF-8 brief through the owner command and compares pasted bytes. After withdrawal the marker must remain unchanged. The test skips by default. Never enable it on a personal machine. This check does not cover clipboard history, sync or Keychain storage.
+
+## Compare two search implementations
+
+Use a trusted checkout with both revisions available, Python 3.10+, Bash, Git and Docker. The candidate is committed HEAD. The baseline replaces **only** `internal/app/search.go` inside the disposable container after the candidate build and tests. The historical file must compile with the current tree. Review it before use. An ancestor relationship alone does not establish trust.
+
+For the change in PR #13, use the following from a checkout that contains this harness and still has the corresponding candidate query.
+
+```sh
+MS_SEARCH_BASE=$(git rev-parse --verify 8faf2d5^{commit}) || exit 1
+MS_SEARCH_BASE="$MS_SEARCH_BASE" bash scripts/linux_test.sh
+```
+
+Alternatively run the **Repository checks** workflow manually on a trusted candidate branch and supply the full ancestor commit ID in `search_base`. Only this opt-in mode requests full history. Missing, abbreviated, unrelated or unchanged search baselines fail validation when a nonempty ID is supplied. Omitting the input runs the usual single benchmark.
+
+The script builds both executables with one toolchain and alternates baseline, candidate, candidate, baseline. Each trial starts new fixtures. Context lines label the build and each completed trial. They report a fixed CPU family label, visible system memory in MiB and cgroup v2 quota and throttling counters where readable. Missing values appear as unknown. Counters are cumulative within the container. The paired timing report is buffered until validation completes. Discard any failed job.
+
+The [paired measurements](BENCHMARK.md#paired-linux-recall) include both raw trial files. Reproduce their comparisons offline from the repository root.
+
+```sh
+python3 scripts/compare_bench.py < docs/benchmarks/linux-paired-push.txt
+python3 scripts/compare_bench.py < docs/benchmarks/linux-paired-pr.txt
+```
