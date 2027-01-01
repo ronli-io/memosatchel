@@ -4,6 +4,8 @@
 
 ### Extended pilot preparation
 
+- On macOS and Linux, restarting after a crash can reclaim a stale owner socket. A second listener is blocked while the directory lock is held. Added encrypted upgrade interruption tests and a persistent MCP session restart test.
+
 - The owner terminal now gives recovery guidance if SQLite reports a capacity limit during an existing vault’s unlock transaction. Added encrypted rollback and retry tests. MCP error responses remain generic.
 
 - Added a synthetic schema 7 to 8 upgrade rehearsal with first-unlock timing, sampled journal and database sizes, and reader isolation checks after restart.
