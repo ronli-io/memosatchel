@@ -4,6 +4,8 @@
 
 ### Extended pilot preparation
 
+- Added optional encrypted transcripts, one-time owner reads, mandatory expiry and revision-specific evidence links in schema 6. Removal can retain or delete dependent facts. Portable backups omit transcripts and evidence metadata.
+
 - Added manual Notes v1 rescans, checkpoint status and confirmed deletion marker removal. Schema 5 keeps source and local revisions separate. Accepted updates clear previous sharing grants.
 
 - Added owner-only preview, cancellation and private import of versioned historical notes. Schema 4 tracks source IDs for duplicate detection and deletion suppression inside the original vault.

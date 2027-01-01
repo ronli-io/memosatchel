@@ -29,7 +29,11 @@ At the owner prompt, use `home` to see capture status. For an existing writer A,
 
 Follow the [historical notes walkthrough](docs/NOTES.md) to preview a private `.msnotes` file and confirm new records or consecutive revisions in an existing space. **Updates withdraw prior sharing grants.** The adapter skips duplicates, conflicts, revision gaps, stale rows and deleted source IDs. Check the last committed batch with `sync-status Inventory Notebook`. Rescans are manual. A portable restore loses this duplicate history.
 
-**Upgrade notice.** The first successful unlock migrates older vaults to schema 5. Upgrading from schema 1 or 2 turns off automatic preference rules. Schema 3 settings are preserved. Review [rollback precautions](docs/RECOVERY.md) first. Use synthetic vaults only.
+## Keep transcripts separately
+
+Follow the [private archive exercise](docs/ARCHIVES.md) to save a synthetic transcript with a mandatory expiry. Each display needs separate owner confirmation. Archives stay out of MCP search, exports and portable backups. Review linked facts before deleting an archive.
+
+**Upgrade notice.** The first successful unlock migrates older vaults to schema 6. Upgrading from schema 1 or 2 turns off automatic preference rules. Schema 3 settings are preserved. Review [rollback precautions](docs/RECOVERY.md) first. Use synthetic vaults only.
 
 ## Host your own local vault
 

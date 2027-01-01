@@ -41,7 +41,9 @@ Both transfers use snapshot schema version 1. The 64 MiB limit applies to decode
 
 Quit the owner process before upgrading. Retain the old binary, its Keychain item and a protected copy of the closed directory if rollback matters. A full directory copy contains bearer files. Never transfer it as a portable backup.
 
-Before unlocking an older vault, stop the owner process and preserve a protected copy of the entire closed vault directory and access to its original Keychain item. Older builds reject schema 5. To roll back, use the original copy with its matching build. Changes made after the upgrade are absent from that copy.
+Before unlocking an older vault, stop the owner process and preserve a protected copy of the entire closed vault directory and access to its original Keychain item. Older builds reject schema 6. To roll back, use the original copy with its matching build. Changes made after the upgrade are absent from that copy.
+
+Schema 6 adds [private transcript archives](ARCHIVES.md). An upgrade starts with no transcripts or links. Both portable formats omit transcripts, evidence links and unsupported warnings. Surviving facts and their revisions remain. Inspect them before re-sharing after restore. Archive expiry does not remove old backup files, original plaintext inputs or raw database copies. Manage the lifetime of those copies separately.
 
 Schema 5 adds vault-local [rescan checkpoints](NOTES.md#rescan-the-same-source). Schema 4 rows retain duplicate detection and suppression. Missing-item counts begin when a row is first added or updated under schema 5. Portable recovery excludes these checkpoints.
 

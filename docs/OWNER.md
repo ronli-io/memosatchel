@@ -47,6 +47,10 @@ All sessions for the same connection share this setting. No per-chat exclusions 
 
 Use `ingest SPACE SOURCE /absolute/file.msnotes` in the owner terminal. Check the [fixture format and recovery limits](NOTES.md) before using `ingest-confirm`. To abandon the preview use `ingest-cancel`. The input file remains plaintext. A confirmed update clears prior grants. Use `sync-status SPACE SOURCE` for the last committed batch. For intentionally clearing a deleted item marker, see [rescan controls](NOTES.md#allow-a-deleted-note-to-return).
 
+## Private archives
+
+Use `archive SPACE EXPIRES /absolute/file.mstranscript` to request storage, `archives` to list metadata and `archive-read ID` to request a single display. Storage, read and removal prompts require immediate `archive-confirm`. Read [the full guide](ARCHIVES.md) for limits, evidence linking, retention and deletion consequences.
+
 ## Command reference
 
 Use single spaces between arguments. The final text or query may contain spaces. A name begins with an uppercase ASCII letter and has at most 32 characters using ASCII letters, digits and underscores. Choose distinct names even on case-sensitive disks. `EXPIRES` is a future Unix timestamp in seconds, or `0` for no expiry. Access stops at that timestamp.

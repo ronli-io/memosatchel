@@ -32,3 +32,5 @@ For M4-01 read [ADR 0006](docs/adr/0006-capture-pause.md). Check internal/app/mi
 For M4-02 see [ADR 0007](docs/adr/0007-historical-notes.md) and [the fixture guide](docs/NOTES.md). Follow internal/owner/notes.go through internal/domain/notes.go and internal/app/notes.go. Schema 4 source mappings are vault-local and excluded from portable snapshots.
 
 M4-03 uses [ADR 0008](docs/adr/0008-note-checkpoints.md). Follow internal/domain/rescan.go, internal/app/notes.go and internal/app/checkpoint.go for the schema 5 rescan policy. Checkpoints describe confirmed writes only.
+
+For M4-04 see [ADR 0009](docs/adr/0009-private-archives.md). Follow internal/owner/archive.go, internal/app/archive.go and internal/app/archive_remove.go for schema 6, owner confirmation, retention and evidence removal. Preserve separation from portable backups and model tools.

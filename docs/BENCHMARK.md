@@ -118,3 +118,13 @@ go test -run TestRescan -bench '^Benchmark(Rescan|Notes)500$' -benchtime=5x -ben
 ```
 
 Apple M3 Pro, macOS arm64, Go 1.26.12, SQLCipher 4.22.0. Five 500-item batches per case, zero errors. New items averaged 30.65 ms per batch. Consecutive updates averaged 31.61 ms per batch, 4,828,747 Go bytes and 89,148 Go allocations. The rescan benchmark seeds 500 numbered facts and one reader with no active grants. Each timed iteration generates the next synthetic file in memory, previews, reparses and commits all 500 updates and the checkpoint. The new-item benchmark reuses its input bytes. These are local means. File I/O, user interaction, active grant fan-out and network sync were excluded.
+
+## M4-04 • Encrypted archive cycle • 2027-01-01
+
+```sh
+. scripts/env.sh
+go test -run '^TestArchive' -bench '^BenchmarkArchiveCycle$' -benchtime=10x -benchmem ./internal/app
+go test -count=1 -run '^TestOAuthFlow$' -v ./internal/remote
+```
+
+Apple M3 Pro, macOS arm64, Go 1.26.12, SQLCipher 4.22.0. Ten 64 KiB synthetic transcripts averaged 17.79 ms per save, read and remove cycle, including validation and confirmation. Each cycle used 285,332 Go bytes and 433 allocations on average. No linked facts, terminal rendering, user delay or file reads were included. The separate in-memory TLS run had 200 successful recalls, p50 0.636 ms, p95 0.799 ms and p99 0.935 ms.
