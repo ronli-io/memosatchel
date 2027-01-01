@@ -85,56 +85,83 @@ type searchCandidate struct {
 	expires int64
 }
 
+const samePosting = "f.id=g.id and f.body=g.body and f.labels=g.labels"
+
 // An empty match selects only the independent resume pins.
 // Both passes require the same current grants and authoritative wording.
 func (v *Vault) candidates(tx *sql.Tx, c identity, resume bool, match, exact string) ([]searchCandidate, error) {
 	// The connection ID has already been validated by lookup.
-	// The row ID is a lookup key only. Check the recipient, complete approved
-	// wording, scope, revision and deadlines before ranking or limiting.
+	// Keep recipient, space, revision and both expiry checks in the join.
+	// Rank by the grant's labels, pins and ID, never by an unchecked copy.
 	table := "fts" + c.ID
 	// Resolve timestamps after ranking. Common terms may match thousands of
 	// authorized records but we need at most six immutable revision rows.
-	stmt := `select g.id,g.body,g.rev,(select updated from revisions r where r.id=g.id and r.rev=g.rev),m.space,m.current,g.recipient,g.expires,m.expires
- from ` + table + ` f join grants g on g.posting=f.rowid and f.id=g.id and f.body=g.body and f.labels=g.labels
+	stmt := `select coalesce(` + samePosting + `,0),g.id,g.body,g.rev,(select updated from revisions r where r.id=g.id and r.rev=g.rev),m.space,m.current,g.recipient,g.expires,m.expires
+ from ` + table + ` f join grants g on g.posting=f.rowid
  join records m indexed by recall_scope on m.id=g.id
  where g.recipient=? and m.space=? and m.current=g.rev
  and (g.expires=0 or g.expires>?) and (m.expires=0 or m.expires>?)`
 	now := v.clock().Unix()
 	args := []any{c.ID, c.Space, now, now}
+	order := ""
 	if match == "" {
 		if !resume {
 			return nil, domain.ErrInvalid
 		}
-		stmt += " and g.pinned=1 order by g.id limit 6"
+		stmt += " and g.pinned=1"
+		order = " order by g.id limit 6"
 	} else {
 		if resume {
 			stmt += " and g.pinned=0"
 		}
-		stmt += " and " + table + " match ? order by "
+		stmt += " and " + table + " match ?"
+		order = " order by "
 		args = append(args, match)
 		// Only the recipient's explicitly approved labels participate. Never
 		// consult a record's private fact key, even for ordering.
 		if exact != "" {
-			stmt += `case when g.labels<>'' and instr(' '||lower(g.labels)||' ', ' '||lower(?)||' ')>0 then 0 else 1 end, `
+			order += `case when g.labels<>'' and instr(' '||lower(g.labels)||' ', ' '||lower(?)||' ')>0 then 0 else 1 end, `
 			args = append(args, exact)
 		}
-		stmt += "rank,g.pinned desc,g.id limit 6"
+		order += "rank,g.pinned desc,g.id limit 6"
 	}
+	// SQLite can defer reading FTS content for rows outside the top six.
+	// If the entire page (including lookahead) agrees with its grants,
+	// filtering stale postings cannot change that prefix. Otherwise discard
+	// it and filter before limiting, in the same transaction at the same time.
+	if match != "" {
+		hits, stale, err := scanPage(tx, stmt+order, args)
+		if err != nil || !stale {
+			return hits, err
+		}
+	}
+	hits, stale, err := scanPage(tx, stmt+" and "+samePosting+order, args)
+	if stale {
+		return nil, domain.ErrUnavailable
+	}
+	return hits, err
+}
+
+func scanPage(tx *sql.Tx, stmt string, args []any) ([]searchCandidate, bool, error) {
 	rows, err := tx.Query(stmt, args...)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	defer rows.Close()
 	var hits []searchCandidate
 	for rows.Next() {
 		var hit searchCandidate
 		i, g := &hit.item, &hit.grant
-		if err = rows.Scan(&i.ID, &i.Text, &i.Revision, &i.UpdatedAt, &g.Space, &g.Current, &g.Recipient, &g.Expires, &hit.expires); err != nil {
-			return nil, err
+		var aligned bool
+		if err = rows.Scan(&aligned, &i.ID, &i.Text, &i.Revision, &i.UpdatedAt, &g.Space, &g.Current, &g.Recipient, &g.Expires, &hit.expires); err != nil {
+			return nil, false, err
+		}
+		if !aligned {
+			return nil, true, rows.Close()
 		}
 		g.Revision = i.Revision
 		i.Source = "owner"
 		hits = append(hits, hit)
 	}
-	return hits, rows.Err()
+	return hits, false, rows.Err()
 }
