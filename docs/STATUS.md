@@ -1,6 +1,6 @@
 # Development handoff • 2027-01-01
 
-**M4-07 offline preparation only** on feat/pilot-rehearsal from 24c5459, rehearsal commit 89ad3d8. The live study remains open as an acceptance case. Enrollment is closed. No participants, provider trials, deployment or study results. Pending human authorization reviews for [PR #3](https://github.com/ronli-io/memosatchel/pull/3), [PR #4](https://github.com/ronli-io/memosatchel/pull/4) and [PR #5](https://github.com/ronli-io/memosatchel/pull/5) remain relevant.
+**M4-07 offline preparation only** on feat/pilot-rehearsal from 24c5459, rehearsal commit 89ad3d8. The live study remains open as an acceptance case. Enrollment is closed. No participants, provider trials, deployment or study results. GitHub reports [PR #3](https://github.com/ronli-io/memosatchel/pull/3), [PR #4](https://github.com/ronli-io/memosatchel/pull/4) and [PR #5](https://github.com/ronli-io/memosatchel/pull/5) merged into main through db9fea8. No independent review was visible in their GitHub review lists. Verify human review separately before any live study. Earlier status entries are historical.
 
 ## M4-07 • Offline rehearsal
 
