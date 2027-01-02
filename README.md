@@ -8,6 +8,12 @@ When a planning assistant settles a stock transfer rule, the coding assistant ne
 
 The [Linux verification harness](docs/OFFLINE.md#isolated-linux-checks) runs synthetic MCP, encrypted storage and recovery checks in Docker. Use the optional [same-runner comparison](docs/OFFLINE.md#compare-two-search-implementations) to measure a search change against a trusted earlier revision. An [experimental Linux owner build](docs/LINUX.md) can use an unlocked GNOME login keyring. It requires explicit build tags and independent review. The default Linux build still denies persistent key operations. See [remaining validation](docs/READINESS.md) before wider use.
 
+## Try MemoSatchel
+
+Open [index.html](index.html) in a browser from this checkout. Select **Try the demo**, share the transfer rule, lock and unlock the simulated vault, then revoke access. The page works offline with the adjacent `web/` directory. It uses fixed examples and has no connection to the owner console.
+
+For a real encrypted test on macOS, complete the setup below through `go mod verify` first. Double-click **Try MemoSatchel.command** in Finder or run `bash "Try MemoSatchel.command"` from the checkout. Look for **Handoff verified**. This runs the automated test below using cached modules.
+
 ## Run a handoff
 
 Use an Apple Silicon Mac with Xcode Command Line Tools, Homebrew, Git, Python 3.10+ and Go with toolchain downloads enabled. Tested with Go 1.26.12 and SQLCipher 4.22.0. Start at the root of this checkout. Initial installation downloads public dependencies.

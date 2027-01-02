@@ -20,6 +20,7 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/check_repo.py
       - run: python3 scripts/test_compare_bench.py
+      - run: python3 scripts/test_home.py
       - run: sh scripts/linux_context_test.sh
   local:
     runs-on: macos-15
@@ -39,6 +40,7 @@ jobs:
           go version
           go mod download
           go mod verify
+          "./Try MemoSatchel.command"
           go mod tidy -diff
           test -z "$(gofmt -l cmd internal)"
           go vet ./...

@@ -1,5 +1,12 @@
 # Delivery and acceptance plan
 
+## Product introduction
+
+| Case | Required result |
+| --- | --- |
+| HOME-01 | Open index.html offline on desktop and mobile. Demonstrate limited disclosure, lock, unlock, revocation and reset with fixed examples. No vault, assistant, analytics or network requests on load. |
+| HOME-02 | From a prepared macOS checkout, run the synthetic M1 handoff through a Finder launcher. Require TestDemo to run and pass before reporting success. |
+
 ## M0 • Foundation
 
 Check toolchain and OS key store support. Choose a maintained MCP SDK and SQLCipher driver with FTS5. Pin versions. Document OS packages, compatibility, licenses and build flags. Derive Go module path from the actual remote. If none exists use an explicit local development module path and document the rename. Keep one module. Proposed paths are cmd/memosatchel, internal/domain, internal/app, internal/storage, internal/mcp and internal/owner. Extend CI to cover Go before merging code.
