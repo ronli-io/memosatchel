@@ -59,6 +59,8 @@ For common recall read [ADR 0014](docs/adr/0014-ranked-posting-checks.md). Prese
 
 For Linux variability use the [paired procedure](docs/OFFLINE.md#compare-two-search-implementations). It replaces search.go alone with a trusted ancestor version. Verify both reports via scripts/compare_bench.py. Keep the ordinary Linux job single-run and compare like storage media.
 
+For late backup failures, run `go test -race -count=3 -run 'TestBackup|TestTransfer' ./internal/owner`. Inject errors through the per-call transfer creator only. Preserve the [completed identity and replacement safeguards](docs/RECOVERY.md#backup-could-not-be-finalized) and avoid reporting raw filesystem errors.
+
 For [backup capacity checks](docs/LINUX.md#backup-capacity-checks), run the disposable Linux harness only. Require both TestBackupCapacity cases and the second empty-mount check. Keep filesystem errors scoped to the owner backup command and never print the underlying paths.
 
 For M2-01 [CLI recovery](docs/LINUX.md#encrypted-cli-recovery), check the reopen stage for TestNativeHandoff/restore and all four refusal subtests. Require TestRecoveryMounts and two TestIndependentRecovery passes for the [fresh keyring stages](docs/LINUX.md#recovery-with-a-fresh-keyring). Keep recovery identities and CLI transcripts inside the disposable container.

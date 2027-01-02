@@ -4,6 +4,8 @@
 
 ### Owner recovery
 
+- Added a warning for backup sync and close failures. Backup and plaintext export cleanup now checks the output file’s identity before removing it, preserving detected replacement files.
+
 - The owner terminal now gives [backup retry guidance](docs/RECOVERY.md#storage-full-during-backup) when the filesystem reports a full volume or an exceeded quota. The Linux harness tests both archive and identity write failures.
 
 ### Linux verification

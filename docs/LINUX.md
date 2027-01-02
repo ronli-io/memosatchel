@@ -32,7 +32,7 @@ The intact pair must restore into a fresh locked vault. Owner inspection must sh
 
 Before creating the recovery pair, the harness runs `TestBackupCapacity/archive` and `TestBackupCapacity/identity` separately. Each case requires two empty, distinct 4 MiB tmpfs mounts. It checks the opened filler file’s device and filesystem geometry, writes at most 4 MiB plus a one-byte probe and requires kernel ENOSPC with zero free blocks. Never use host directories for this exercise.
 
-The owner must report the [backup storage hint](RECOVERY.md#storage-full-during-backup) and leave both output directories empty after the tested write failure. The harness closes the unlinked filler, retries with fresh names, restores the pair and checks the synthetic record. Both mounts must be empty again before continuing. Quota handling uses simulated errors. Late sync failures, device faults and sudden power loss remain unverified.
+The owner must report the [backup storage hint](RECOVERY.md#storage-full-during-backup) and leave both output directories empty after the tested write failure. The harness closes the unlinked filler, retries with fresh names, restores the pair and checks the synthetic record. Both mounts must be empty again before continuing. Quota handling uses simulated errors. Separate [owner tests](RECOVERY.md#backup-could-not-be-finalized) inject sync and close errors. Physical device faults and sudden power loss remain unverified.
 
 ### Recovery with a fresh keyring
 
