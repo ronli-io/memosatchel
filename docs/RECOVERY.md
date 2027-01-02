@@ -23,6 +23,16 @@ Type `unlock`, then `home`. Inspect records by their new IDs. Expect no connecti
 
 For a synthetic [Linux CLI rehearsal](LINUX.md#encrypted-cli-recovery), use the disconnected harness. It exercises the documented restore command and verifies that reusing a reader name does not restore access. The [fresh keyring test](LINUX.md#recovery-with-a-fresh-keyring) uses separate memory-backed filesystems on one host. Keep your recovery identity on independently protected storage.
 
+## Storage full during backup
+
+If the owner terminal reports a backup storage limit, the command received a filesystem error for insufficient space or an exceeded quota. The message omits paths and cannot identify the affected volume. The command does not retry automatically.
+
+1. Keep the source vault and all previously verified backup pairs intact. Treat any files left by this attempt as incomplete and keep any identity file private. The two files finish separately. A late failure while syncing or closing the archive can leave the identity behind.
+2. Check available space and quotas for the vault, archive and recovery identity locations. Free space outside the vault or choose other protected storage. Never remove database journals or overwrite earlier backups.
+3. Repeat `backup` with two new absolute paths in different private directories. Confirm the success message. Verify the new pair by restoring to a fresh test destination before relying on it.
+
+This hint applies only to the encrypted backup command when the operating system reports a recognized capacity error. Permissions, existing files and other failures can still produce a general denial. The [Linux capacity rehearsal](LINUX.md#backup-capacity-checks) exercises write failures on disposable temporary filesystems.
+
 ## Explicit plaintext transfer
 
 **Warning. JSON includes all private wording and earlier revisions in plaintext.** Anyone who can read this file can read the history. In the owner terminal run `export` for a warning, then explicitly acknowledge the risk.

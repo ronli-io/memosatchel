@@ -71,3 +71,22 @@ func TestBackupCapacityWriters(t *testing.T) {
 		})
 	}
 }
+
+func TestBackupDirectoryFailure(t *testing.T) {
+	c := testConsole(t)
+	dir := t.TempDir()
+	for _, missing := range []string{"archive", "identity"} {
+		t.Run(missing, func(t *testing.T) {
+			archive, identity := dir, dir
+			if missing == "archive" {
+				archive += "/missing"
+			} else {
+				identity += "/missing"
+			}
+			message, err := c.command("backup " + archive + "/copy.age " + identity + "/key.agekey")
+			if message != "" || !errors.Is(err, os.ErrNotExist) || commandFailure(err) != "Denied or unavailable. Check lock, command and revision." {
+				t.Fatal("expected filesystem cause with generic terminal output")
+			}
+		})
+	}
+}

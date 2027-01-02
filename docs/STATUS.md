@@ -1,5 +1,15 @@
 # Development handoff • 2027-01-02
 
+## M2-01 and M2-08 • Backup capacity failures
+
+PR #19 merged at 887273d and [main CI](https://github.com/ronli-io/memosatchel/actions/runs/53244547890) passed. Branch fix/backup-capacity gives owners [specific retry guidance](RECOVERY.md#storage-full-during-backup) on typed ENOSPC and EDQUOT errors. Only the owner backup command maps these errors. The storage format, authorization and MCP surface are unchanged.
+
+The [isolated run at c672cca](https://github.com/ronli-io/memosatchel/actions/runs/53246389988/job/164893320940) passed both [capacity cases](LINUX.md#backup-capacity-checks) and empty mount checks before and after. The retry restored a synthetic record in both cases. Eight-worker recall p50 was 7.279 ms and p99 was 11.046 ms with zero errors on hosted tmpfs. No reference SSD inference.
+
+Agents implemented the mount guard and writer failure tests. Missing helpers initially failed compilation. Independent review identified inconsistent directory errors and late failure limitations. The regression test failed for a missing identity directory before the fix. Final tests also check the restored wording. Review found no remaining blocker. Clean checkout c672cca passed repository checks, ten Python tests, script and workflow lint, module checks, formatting, vet, normal and race tests, package relocation, govulncheck and Gitleaks on macOS 27.3 arm64, Go 1.26.12 and SQLCipher 4.22.0. Duplicate linker and ad hoc signing warnings persisted. No personal Keychain, clipboard opt-in or deployment.
+
+Next cover late archive sync and close failures with deterministic fault injection. A completed identity can remain after these failures. The kernel rehearsal tests write failures only and quotas use synthetic errors. Keep [physical storage, desktop and review gates](READINESS.md) open.
+
 ## M2-01 • Recovery with a fresh Linux keyring
 
 PR #18 merged at 4d37df5 and [main checks](https://github.com/ronli-io/memosatchel/actions/runs/53239313411) passed. The [Linux run at d96f0af](https://github.com/ronli-io/memosatchel/actions/runs/53242229995/job/164879987939) on test/independent-recovery passed TestRecoveryMounts and both [fresh keyring stages](LINUX.md#recovery-with-a-fresh-keyring). The source vault denied unlock under the second keyring. The intact pair restored into a fresh vault, which reopened after another daemon restart while the archive and identity paths both denied access. Reader B saw only its new grant. Eight-worker recall p50 was 7.546 ms and p99 11.956 ms with zero errors on hosted tmpfs. Reference hardware remains unverified.

@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -68,7 +69,11 @@ func TestBackupCapacity(t *testing.T) {
 				t.Fatal("retry restore failed")
 			}
 			check := nativeTerminal(t, ctx, restored)
-			if check("unlock") != "Unlocked" || nativeRecord(check("home")) == "" {
+			if check("unlock") != "Unlocked" {
+				t.Fatal("cannot unlock restored fixture")
+			}
+			id := nativeRecord(check("home"))
+			if id == "" || !strings.Contains(check("inspect "+id), `"synthetic capacity check"`) {
 				t.Fatal("restored fixture missing")
 			}
 		})

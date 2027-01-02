@@ -62,9 +62,14 @@ func (c *console) save(args []string) (string, error) {
 		return "", e
 	}
 	b, e := os.Stat(filepath.Dir(args[2]))
-	if e != nil || os.SameFile(a, b) {
+	if e != nil {
+		return "", e
+	}
+	if os.SameFile(a, b) {
 		return "", domain.ErrInvalid
 	}
+	// The identity finishes first. A later archive sync or close failure
+	// can leave it behind, so recovery guidance calls for two new paths.
 	return "Encrypted backup saved. Store the recovery key separately.", exclusive(args[1], ".age", func(out io.Writer) error {
 		return exclusive(args[2], ".agekey", func(key io.Writer) error { return c.vault.Backup(out, key) })
 	})
