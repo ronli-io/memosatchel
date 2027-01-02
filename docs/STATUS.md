@@ -1,5 +1,15 @@
 # Development handoff • 2027-01-02
 
+## DESK-01 through DESK-03 • Local macOS first release
+
+PR #22 merged at 4753d8f and [main CI](https://github.com/ronli-io/memosatchel/actions/runs/53294181225) passed. Branch feat/local-desktop adds a [native Mac owner app](DESKTOP.md) and private source build. The public repository uses AGPLv3. Keep the owner interface open for independent human review under [governance](../GOVERNANCE.md) and [ADR 0016](adr/0016-native-owner.md). The first launch is local. Keep hosted access, managed evaluation and live pilot work in phase two.
+
+Separate agents implemented the owner page query and bundle scripts. Initial tests lacked the new symbols and package inputs. Empty vault creation already seeds Inventory, so duplicate setup caused a conflict. Command Line Tools lacked the SwiftUI state macro, resolved with a property-wrapper type alias. The sandbox blocked icon assembly and module cache writes. Standard macOS tooling outside the sandbox succeeded. Independent review caught a long query ending practice, invisible grant characters, missing unsupported evidence, inconsistent setup paths and potential stale helpers. Added tests, validated input, restored pruning and warnings, displayed the active path and built both executables together. Follow-up review found no remaining code blocker.
+
+Clean checkout 34e92d0 on macOS 27.3 arm64, Swift 6.4.4, Go 1.26.12 and SQLCipher 4.22.0 passed repository checks, 13 Python tests, Chromium and WebKit offline checks, workflow and shell lint, module verification, formatting, vet, Go and race suites, original launcher, both relocation tests, govulncheck and Gitleaks. Duplicate library and ad hoc signing warnings persist. Three focused race runs passed with synthetic keys including saved-session restart and scoped socket access. See [owner benchmark](BENCHMARK.md#desktop-owner-search). Offscreen synthetic renders covered welcome, memory list, sharing and inbox. These do not establish interactive or assistive technology behavior.
+
+Next complete [manual checks](DESKTOP.md#before-anyone-relies-on-this) on the reviewed build. No personal Keychain or clipboard opt-in, external model, publisher signing, deployment or distribution. Keep [readiness gates](READINESS.md) open. Rebuild the app after any source change, including fixes requested by the reviewer.
+
 ## HOME-01 and HOME-02 • Product introduction
 
 PR #21 merged at 7b5ff19 and main checks passed. Branch feat/product-home adds a responsive [offline introduction](../index.html) and a [real encrypted test launcher](../README.md#try-memosatchel). Keep the web directory next to index.html. The illustration is generated artwork encoded as WebP. The page has no bridge to the owner console. No server, deployment or vault change.
