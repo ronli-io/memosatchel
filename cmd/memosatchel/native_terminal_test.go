@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"io"
+	"os"
 	"os/exec"
 	"strings"
 	"testing"
@@ -59,12 +60,13 @@ func terminalReply(r *bufio.Reader, command string) (string, bool) {
 
 // Only the isolated Linux harness invokes util-linux script. The deadline
 // must remain active until cleanup has sent quit and reaped the child.
-func nativeTerminal(t *testing.T, ctx context.Context) func(string) string {
+func nativeTerminal(t *testing.T, ctx context.Context, dir string) func(string) string {
 	t.Helper()
 	if _, ok := ctx.Deadline(); !ok {
 		t.Fatal("owner terminal requires a deadline")
 	}
-	cmd := exec.CommandContext(ctx, "script", "-qefc", `exec /tmp/ms-owner owner "$HOME/cli"`, "/dev/null")
+	cmd := exec.CommandContext(ctx, "script", "-qefc", `exec /tmp/ms-owner owner "$MS_TEST_OWNER_DIR"`, "/dev/null")
+	cmd.Env = append(os.Environ(), "MS_TEST_OWNER_DIR="+dir)
 	in, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal("owner input failed")

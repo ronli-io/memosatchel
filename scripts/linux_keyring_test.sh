@@ -16,6 +16,10 @@ go vet ./internal/owner ./cmd/memosatchel
 go build -o /tmp/ms-owner ./cmd/memosatchel
 go test -race -c -o /tmp/owner.test ./internal/owner
 go test -race -c -o /tmp/cli.test ./cmd/memosatchel
+# Check requested backup permissions independently of the private harness
+# umask. This test uses its own temporary vault and no desktop key service.
+(umask 022 && /tmp/owner.test -test.run "^TestFileCommands$" -test.v) > "$HOME/mode.log"
+grep '^--- PASS: TestFileCommands ' "$HOME/mode.log"
 /tmp/owner.test -test.run '^Test(SecretServiceUnavailable|KeyRuntimeLock)$' -test.v > "$HOME/unavailable.log" || {
   cat "$HOME/unavailable.log"
   exit 1
@@ -51,6 +55,11 @@ for stage in create reopen; do
         exit 1
       }
       grep "^--- PASS: TestNativeHandoff " "$HOME/cli.log"
+      if [ "$1" = reopen ]; then
+        for case_name in restore restore/unacknowledged restore/missing restore/wrong restore/damaged; do
+          grep "^ *--- PASS: TestNativeHandoff/$case_name " "$HOME/cli.log"
+        done
+      fi
     }
     restart_test "$MS_TEST_KEY_STAGE"
     if [ "$MS_TEST_KEY_STAGE" = create ]; then
