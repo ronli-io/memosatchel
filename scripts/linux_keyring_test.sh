@@ -51,6 +51,11 @@ for stage in create reopen; do
         exit 1
       }
       grep "^--- PASS: TestNativeHandoff " "$HOME/cli.log"
+      if [ "$1" = reopen ]; then
+        for case_name in restore restore/unacknowledged restore/missing restore/wrong restore/damaged; do
+          grep "^ *--- PASS: TestNativeHandoff/$case_name " "$HOME/cli.log"
+        done
+      fi
     }
     restart_test "$MS_TEST_KEY_STAGE"
     if [ "$MS_TEST_KEY_STAGE" = create ]; then

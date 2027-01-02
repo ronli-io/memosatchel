@@ -87,7 +87,7 @@ func TestNativeHandoff(t *testing.T) {
 			t.Fatal("expected refusal without a terminal")
 		}
 	}
-	owner := nativeTerminal(t, ctx)
+	owner := nativeTerminal(t, ctx, dir)
 	expect := func(line, want string) {
 		t.Helper()
 		if owner(line) != want {
@@ -118,10 +118,19 @@ func TestNativeHandoff(t *testing.T) {
 	}
 	nativeRecall(t, ctx, reader, "transfers", approved, "")
 	nativeRecall(t, ctx, reader, "pricing", "", "")
+	root := filepath.Join(os.Getenv("HOME"), "recovery")
+	if stage == "create" {
+		nativeBackup(t, root, owner)
+	}
 	expect("lock", "Locked")
 	nativeRecall(t, ctx, reader, "transfers", "", "locked")
 	if stage == "reopen" {
 		expect("unlock", "Unlocked")
+		nativeRecall(t, ctx, reader, "transfers", approved, "")
+		sourceID := nativeRecord(owner("home"))
+		t.Run("restore", func(t *testing.T) {
+			nativeRestore(t, ctx, exe, root, sourceID)
+		})
 		nativeRecall(t, ctx, reader, "transfers", approved, "")
 		expect("revoke B", "Revoked")
 		nativeRecall(t, ctx, reader, "transfers", "", "denied")
