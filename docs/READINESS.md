@@ -2,6 +2,12 @@
 
 Keep the [local alpha](../README.md) on synthetic records. Record each decision against an exact build, date, environment and reviewer. Keep study records, infrastructure details, private contacts and secrets outside Git. A passing build grants no deployment or enrollment authority.
 
+## First release
+
+- [ ] Complete [desktop owner review and manual acceptance](DESKTOP.md#before-anyone-relies-on-this) for the exact candidate. Keep testing synthetic. No hosting or managed access is required for the first local release.
+
+- [ ] Review the [device transport](adr/0017-device-stdio.md) and [two-device checklist](DEVICES.md) on a disposable host. Verify restricted keys, independently pinned host trust, account isolation, server policy, locked denial and real client behavior. No SSH listener is installed by MemoSatchel.
+
 ## Local validation
 
 - [ ] Repeat the [mixed workload](BENCHMARK.md) on a documented four-core, 8 GB SSD machine. Record cold starts, raw percentiles, errors and workload deviations at one and eight workers.

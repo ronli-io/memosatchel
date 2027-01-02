@@ -8,7 +8,13 @@ When a planning assistant settles a stock transfer rule, the coding assistant ne
 
 The [Linux verification harness](docs/OFFLINE.md#isolated-linux-checks) runs synthetic MCP, encrypted storage and recovery checks in Docker. Use the optional [same-runner comparison](docs/OFFLINE.md#compare-two-search-implementations) to measure a search change against a trusted earlier revision. An [experimental Linux owner build](docs/LINUX.md) can use an unlocked GNOME login keyring. It requires explicit build tags and independent review. The default Linux build still denies persistent key operations. See [remaining validation](docs/READINESS.md) before wider use.
 
+## Use one vault across devices
+
+[Experimental remote handoff](docs/DEVICES.md) uses an existing trusted SSH host and an encrypted vault. A second Mac or local stdio assistant can search approved text, propose facts and suggest versioned edits. The host owner reviews changes and grants fresh access. The host must be reachable and unlocked. Run the isolated two-client rehearsal before pairing. No managed hosting or live provider certification.
+
 ## Try MemoSatchel
+
+**[Try the native Mac app](docs/DESKTOP.md)** for an encrypted practice vault. Build from a trusted checkout, open MemoSatchel.app and select **Try practice vault**. Add and search private facts, review proposals, share separate wording and search as a recipient. Practice resets on lock and requires no Keychain. Saved vault testing requires an isolated account and security review. No publisher-signed download is available.
 
 Open [index.html](index.html) in a browser from this checkout. Select **Try the demo**, share the transfer rule, lock and unlock the simulated vault, then revoke access. The page works offline with the adjacent `web/` directory. It uses fixed examples and has no connection to the owner console.
 

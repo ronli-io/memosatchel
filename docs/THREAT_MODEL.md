@@ -14,6 +14,14 @@
 
 An unrestricted agent running as the owner, a compromised unlocked machine and a malicious binary can exceed these controls. Require isolation for untrusted tools. Review this model when adding a new trust boundary.
 
+## Device connection
+
+[Device access](adr/0017-device-stdio.md) depends on host authentication and independently verified public keys. Secret paths, pairing metadata and account names may appear in local configuration and process listings. The bearer stays on the host. A device identity grants use of the selected connection. An assistant with unrestricted device file access can read other keys. Do not share an SSH account with untrusted programs. Lock or revoke on the host to deny new calls. A client may retain previously delivered results. Closing the remote window does not recall an in-flight submission.
+
+## Native owner window
+
+The [Mac window](adr/0016-native-owner.md) is a trusted owner channel alongside the terminal. It holds one page of private memories and may display proposals. No owner data is exposed to the static homepage. AppKit, SwiftUI, accessibility services, screen recording, OS text features, window previews and same-user software remain part of the desktop trust boundary. Lock explicitly before leaving. Notification and idle handling cannot guarantee immediate lock on every system event. Practice has a disposable key and no listener. Saved sessions use existing scoped local sockets and owner credentials. No change to model tools.
+
 ## Pilot preparation
 
 The [study materials](PILOT.md) and answer key are public synthetic fixtures. They must remain separate from participant records. Repository access, web search or shared model context can expose the answer without a handoff. Disable those paths in both conditions. A small cohort can be identifiable even after removing names. Keep coded counts and optional themes outside Git, separate contact details, honor withdrawal before aggregation and suppress rare breakdowns. A non-identifying incident hold survives withdrawal. No runtime collection is part of the rehearsal.

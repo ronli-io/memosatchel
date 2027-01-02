@@ -64,12 +64,13 @@
     <section id="local">
       <small>Local alpha · Apple silicon</small>
       <h2>Try a real handoff.</h2>
-      <p>In a prepared checkout, double-click <strong>Try MemoSatchel.command</strong> in Finder. Two test clients will check sharing, correction, locking and revocation in a temporary encrypted vault.</p>
-      <p>Use synthetic data only. No assistant account or Keychain prompt required for this test.</p>
-      <a class="button primary" href="https://github.com/ronli-io/memosatchel#run-a-handoff">Setup instructions <span aria-hidden="true">↗</span></a>
+      <p>Build the open-source Mac app, then choose <strong>Try practice vault</strong>. Save a private memory, share a shorter version and check what the recipient can find.</p>
+      <p>Practice uses a temporary encrypted vault. No account or Keychain required. Use synthetic data only.</p>
+      <a class="button primary" href="https://github.com/ronli-io/memosatchel#try-memosatchel">Setup instructions <span aria-hidden="true">↗</span></a>
     </section>
     <section id="faq">
       <h2>Common questions</h2>
+      <details><summary>Can I use another device?</summary><p>Experimental device access lets a second Mac or local MCP client search approved memories and propose updates over SSH. Your vault computer must be reachable and unlocked. The owner reviews every change.</p></details>
       <details><summary>Which assistants can I use?</summary><p>The alpha uses the Model Context Protocol (MCP). We test with local Go SDK clients. No external assistant has been certified yet.</p></details>
       <details><summary>Does it save entire chats?</summary><p>The handoff uses individual proposed memories. Owners can separately import temporary private archives, which assistants can’t search.</p></details>
       <details><summary>What happens when I correct a memory?</summary><p>Editing a memory clears its sharing permissions. You decide who gets the new version.</p></details>

@@ -23,6 +23,9 @@ func main() {
 }
 
 func run(ctx context.Context, args []string) error {
+	if len(args) > 0 && (args[0] == "device-stdio" || args[0] == "device-pair" || args[0] == "device-client") {
+		return deviceCommand(ctx, args)
+	}
 	if len(args) >= 1 && (args[0] == "restore" || args[0] == "import") {
 		if args[len(args)-1] != "--accept-history" {
 			fmt.Fprintln(os.Stderr, "Backups may restore deleted material. Re-review before sharing. Append --accept-history to proceed.")

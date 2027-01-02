@@ -52,8 +52,9 @@ jobs:
             exit 1
           }
           grep '^--- PASS: TestHostedClipboard ' "$clipboard_log"
-          go build -o bin/memosatchel ./cmd/memosatchel
+          go build -trimpath -o bin/memosatchel ./cmd/memosatchel
           bash scripts/offline_test.sh
+          bash scripts/desktop_test.sh
           bin/memosatchel history > bin/history.html
           go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
   linux-isolated:

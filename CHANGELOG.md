@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Cross-device memory
+
+- Added [experimental device access](docs/DEVICES.md) for a trusted SSH host, including remote search, reviewed proposals and edits, a restricted pairing preview and MCP configuration. No daemon or key installation.
+
+### Native macOS alpha
+
+- Added a [local desktop build](docs/DESKTOP.md) with an encrypted practice session, private search and editing, proposal review, scoped sharing, recipient previews and lock controls. Persistent use awaits human security and isolated account testing.
+
 ### Getting started
 
 - Added an offline [product page](index.html) with a hands-on sharing simulation and a macOS launcher for the encrypted two-client test.
