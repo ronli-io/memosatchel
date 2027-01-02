@@ -1,5 +1,15 @@
 # Development handoff • 2027-01-02
 
+## DEV-01 through DEV-03 • Cross-device handoff
+
+The owner moved remote storage, retrieval and reviewed updates into phase one. [PR #23](https://github.com/ronli-io/memosatchel/pull/23) includes both the desktop and [device option](DEVICES.md). The remote vault is on a trusted owner machine. Use the existing SSH service only after human review. No listener, system settings or authorized key files are installed by the app. [ADR 0017](adr/0017-device-stdio.md) records the trade-offs. Keep automated classification, managed infrastructure and cloud-originated HTTPS connectors separate. The earlier local-only launch scope below is superseded.
+
+Agents implemented remote manual-review enforcement and strict OpenSSH client configuration. Initial tests failed on missing APIs. An initial escalation for the SSH test was blocked by a temporary review usage limit. A later approved run passed. Independent review identified stale UI targets, undo cleanup, late responses after closing and a typed-client coverage gap. The fixes include generation checks and the same Exchange function in the desktop client and the encrypted fixture. Re-review found no code blocker.
+
+Clean checkout 48fbc34 on macOS 27.3 arm64, Go 1.26.12, Swift 6.4.4, OpenSSH 10.6p1 and SQLCipher 4.22.0 passed repo and Python checks, lint, browser checks, vet, modules, formatting, full Go and race tests, both relocation checks, govulncheck and Gitleaks. Duplicate library and local signing warnings persist. Focused device tests passed three race runs. The synthetic SSH peer uses anonymous pipes. The first two-session exercise took 82 ms locally, including connections, proposals, recall, update, sharing and revocation. This is not a network latency measurement. Offscreen renders covered the remote profile and welcome screen.
+
+Next require independent human review of the native and restricted-key boundaries. Follow [two-device acceptance](DEVICES.md#disconnect-and-test) on an isolated account before use. The tests do not prove server policy, real client support or availability when the host sleeps. No personal Keychain, external device, real assistant or deployment was used.
+
 ## DESK-01 through DESK-03 • Local macOS first release
 
 PR #22 merged at 4753d8f and [main CI](https://github.com/ronli-io/memosatchel/actions/runs/53294181225) passed. Branch feat/local-desktop adds a [native Mac owner app](DESKTOP.md) and private source build. The public repository uses AGPLv3. Keep the owner interface open for independent human review under [governance](../GOVERNANCE.md) and [ADR 0016](adr/0016-native-owner.md). The first launch is local. Keep hosted access, managed evaluation and live pilot work in phase two.
