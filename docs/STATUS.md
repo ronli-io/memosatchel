@@ -1,5 +1,15 @@
 # Development handoff • 2027-01-02
 
+## HOME-01 and HOME-02 • Product introduction
+
+PR #21 merged at 7b5ff19 and main checks passed. Branch feat/product-home adds a responsive [offline introduction](../index.html) and a [real encrypted test launcher](../README.md#try-memosatchel). Keep the web directory next to index.html. The illustration is generated artwork encoded as WebP. The page has no bridge to the owner console. No server, deployment or vault change.
+
+Separate agents implemented launcher and static tests. The missing index failed the initial checks. Independent review found no blocker. Moved lock controls into the owner view and added the executable launcher to macOS CI following review. Local socket tests required running outside the sandbox. ShellCheck requires -x to follow scripts/env.sh. The default WebKit revision was missing, so the offline Playwright 1.63.0 run selected installed WebKit 26.6 explicitly.
+
+Clean checkout 26e62d0 on macOS 27.3 arm64 with Go 1.26.12 and SQLCipher 4.22.0 passed repository checks, 13 Python tests, workflow and shell lint, launcher, module checks, formatting, vet, Go and race suites, package relocation, govulncheck and Gitleaks. Duplicate library and ad hoc signing warnings persist. Chromium 153.0.8010.12 and WebKit 26.6 passed offline checks at widths 320, 390, 820 and 1440. To repeat, open the local page, check for overflow and external requests, use Enter to share, lock, unlock, revoke and reset, then check local setup and FAQ navigation.
+
+Next try Finder launch on a separate prepared Mac. The script ran directly here. No personal Keychain, clipboard opt-in, live provider, physical storage or deployment tests. Keep [readiness gates](READINESS.md) open.
+
 ## M2-01 and M2-08 • Late backup failures
 
 PR #20 merged at c600d97 and [post-merge checks](https://github.com/ronli-io/memosatchel/actions/runs/53247199336) passed. Branch fix/backup-finalization adds [owner guidance](RECOVERY.md#backup-could-not-be-finalized) for failed sync, close and output verification. A completed identity may remain when archive finalization fails. Use two fresh paths. Transfer cleanup checks file identity without following a replacement symlink. Checking and removing are separate operations, so use private trusted directories. No format, authorization or MCP changes.
