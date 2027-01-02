@@ -6,12 +6,22 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 
 	"github.com/ronli-io/memosatchel/internal/app"
 	"github.com/ronli-io/memosatchel/internal/domain"
 )
 
 const exportSuffix = ".memosatchel.json"
+
+var errBackupFull = errors.New("backup storage limit reached")
+
+func backupFailure(err error) error {
+	if errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EDQUOT) {
+		return errBackupFull
+	}
+	return err
+}
 
 func exclusive(path, suffix string, write func(io.Writer) error) error {
 	if !filepath.IsAbs(path) || !strings.HasSuffix(path, suffix) {
