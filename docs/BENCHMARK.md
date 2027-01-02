@@ -725,3 +725,7 @@ Each job ran baseline, candidate, candidate, baseline. Each trial used seed 2026
 | PR | 8 | All recall | 11.798 | 9.243 | −21.65% |
 
 Times are arithmetic means of two run medians per implementation. Percent changes use unrounded means. The two jobs show a similar relative gain despite different baseline speeds. All four candidate eight-worker aggregate medians fell below 10 ms. Earlier unpaired runs of the same query in PR #13 reached 12.76 and 13.01 ms. These observations do not identify a single cause for variability or establish the four-core, 8 GB SSD target. Keep the [stale retry cost](#vault-only-cost-per-operation) separate.
+
+## Desktop owner search
+
+Run `go test ./internal/app -run '^$' -bench '^BenchmarkDesktop$' -benchtime=1s -benchmem` after loading scripts/env.sh. On 2027-01-02 the Apple M3 Pro, macOS 27.3 arm64, Go 1.26.12 and SQLCipher 4.22.0 ran a warm single-owner search on 10,000 encrypted synthetic memories. The first page averaged 7.506 ms over 157 iterations and an absent substring averaged 3.218 ms over 372 iterations. These measurements include live metadata and pruning. They exclude bridge serialization and rendering. This is a private substring scan, independent of the recipient search benchmark and the reference machine gate.

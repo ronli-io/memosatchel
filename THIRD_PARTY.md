@@ -15,6 +15,8 @@ Module versions and checksums live in go.mod and go.sum. Consult each pinned mod
 | SQLCipher and SQLite | BSD-3-Clause and SQLite public domain, external encrypted engine with FTS5 |
 | OpenSSL 4 | Apache-2.0, native dependency of Homebrew SQLCipher |
 
+The native Mac app uses system SwiftUI, AppKit and Foundation. The private builder includes Go runtime and linked module license texts and available notices alongside native license copies. Independent distribution review remains required.
+
 The Go runtime uses a BSD-style license. macOS Security and CoreFoundation frameworks provide local Keychain access. Homebrew packages are system inputs outside go.sum. Validate versions and encryption after upgrades. govulncheck and Gitleaks run only as development tools. No native package or application binary is redistributed in this tree.
 
 The optional Linux test image uses the official Go Debian trixie image, Debian build tools, Tcl (permissive Tcl license) and OpenSSL 3 (Apache-2.0). It builds SQLCipher 4.22.0 from a checksum-verified archive. These are local test inputs only. Image builds require network access and trust Debian package signatures. Runtime tests disable external networking and run unprivileged. Do not publish the image.

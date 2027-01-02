@@ -1,5 +1,15 @@
 # Delivery and acceptance plan
 
+## Phase one • Local Mac handoff
+
+Prioritize an inspectable source build and a small local workflow. Keep hosted access, managed services, extended pilots and advanced desktop workflows in phase two. Existing CLI features remain available. The [manual checklist](DESKTOP.md#before-anyone-relies-on-this) and [readiness gates](READINESS.md) still apply.
+
+| Case | Required result |
+| --- | --- |
+| DESK-01 | Search current private records as owner, page results and show live recipients. Locked views deny access. |
+| DESK-02 | Build and move the native app with licenses, encrypted storage and a scoped stdio helper. Check both executables without Keychain. |
+| DESK-03 | Exercise temporary practice, private approval, explicit grants, recipient preview, correction, withdrawal and lock. Verify a separate saved session with an injected synthetic key. Require human review for native owner access. |
+
 ## Product introduction
 
 | Case | Required result |

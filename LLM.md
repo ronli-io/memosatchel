@@ -10,6 +10,7 @@ An owner controls a vault. A connection authenticates a recipient. A space group
 
 | Need | Read |
 | --- | --- |
+| Native owner window and human checks | docs/DESKTOP.md and docs/adr/0016-native-owner.md |
 | Offline product page and real synthetic handoff | index.html, web/, README.md and Try MemoSatchel.command |
 | Current state, commands and next task | docs/STATUS.md and docs/PLAN.md |
 | Product rules and tool schema | docs/PRD.md sections 4–6 and 9 |

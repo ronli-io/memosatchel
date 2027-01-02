@@ -2,6 +2,8 @@
 
 This local exercise packages a trusted build for another owner-controlled directory or matching Apple Silicon Mac. Use synthetic data. The target needs macOS, an available login Keychain for persistent vaults and a compatible OS version. Use the same OS build for verification. The target does not need Homebrew, Go, Python or a downloaded module cache.
 
+For the native app and bundled helper, follow the [desktop build and acceptance steps](DESKTOP.md). The following steps package the CLI alone.
+
 ## Prepare on the build Mac
 
 Follow the [build instructions](../README.md) from the checkout root. Use Python 3.10+ and the Xcode command line tools. Choose a fresh output path. Keep all vault directories outside the package.

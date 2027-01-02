@@ -10,6 +10,8 @@ The [Linux verification harness](docs/OFFLINE.md#isolated-linux-checks) runs syn
 
 ## Try MemoSatchel
 
+**[Try the native Mac app](docs/DESKTOP.md)** for an encrypted practice vault. Build from a trusted checkout, open MemoSatchel.app and select **Try practice vault**. Add and search private facts, review proposals, share separate wording and search as a recipient. Practice resets on lock and requires no Keychain. Saved vault testing requires an isolated account and security review. No publisher-signed download is available.
+
 Open [index.html](index.html) in a browser from this checkout. Select **Try the demo**, share the transfer rule, lock and unlock the simulated vault, then revoke access. The page works offline with the adjacent `web/` directory. It uses fixed examples and has no connection to the owner console.
 
 For a real encrypted test on macOS, complete the setup below through `go mod verify` first. Double-click **Try MemoSatchel.command** in Finder or run `bash "Try MemoSatchel.command"` from the checkout. Look for **Handoff verified**. This runs the automated test below using cached modules.
