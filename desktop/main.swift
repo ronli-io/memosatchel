@@ -50,7 +50,7 @@ final class Delegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc func handleLock(_ notification: Notification) { lock() }
 
     @objc func lock() {
-        guard model.page != nil else { return }
+        guard model.page != nil || model.remote else { return }
         window.endEditing(for: nil)
         window.undoManager?.removeAllActions()
         model.lock()

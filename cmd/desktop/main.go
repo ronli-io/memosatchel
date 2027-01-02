@@ -3,10 +3,12 @@ package main
 import "C"
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"sync"
 
+	"github.com/ronli-io/memosatchel/internal/device"
 	"github.com/ronli-io/memosatchel/internal/domain"
 )
 
@@ -23,10 +25,26 @@ func VaultAction(input *C.char) *C.char {
 	if json.Unmarshal([]byte(C.GoString(input)), &r) != nil {
 		return C.CString(`{"Error":"Invalid request."}`)
 	}
-	out, err := current.run(r)
+	var out reply
+	var err error
+	if r.Op == "remote" && current.vault == nil {
+		if r.Device.Action == "config" {
+			var data []byte
+			data, err = device.Client(r.Device.Host, r.Device.User, r.Device.Key, r.Device.Hosts)
+			out.Text = string(data)
+		} else {
+			var page device.Result
+			page, err = device.Run(context.Background(), r.Device)
+			out.Results = &page
+		}
+	} else {
+		out, err = current.run(r)
+	}
 	if err != nil {
 		reason := "Unavailable. Check access, storage and whether another owner window is open."
 		switch {
+		case r.Op == "remote":
+			reason = "Remote action unconfirmed. Check paths, permissions, host trust and vault lock. Check the host inbox before resubmitting."
 		case errors.Is(err, domain.ErrConflict):
 			reason = "Name already used or item changed. Refresh and try again."
 		case errors.Is(err, domain.ErrDenied):

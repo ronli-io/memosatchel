@@ -14,6 +14,10 @@
 
 An unrestricted agent running as the owner, a compromised unlocked machine and a malicious binary can exceed these controls. Require isolation for untrusted tools. Review this model when adding a new trust boundary.
 
+## Device connection
+
+[Device access](adr/0017-device-stdio.md) depends on host authentication and independently verified public keys. Secret paths, pairing metadata and account names may appear in local configuration and process listings. The bearer stays on the host. A device identity grants use of the selected connection. An assistant with unrestricted device file access can read other keys. Do not share an SSH account with untrusted programs. Lock or revoke on the host to deny new calls. A client may retain previously delivered results. Closing the remote window does not recall an in-flight submission.
+
 ## Native owner window
 
 The [Mac window](adr/0016-native-owner.md) is a trusted owner channel alongside the terminal. It holds one page of private memories and may display proposals. No owner data is exposed to the static homepage. AppKit, SwiftUI, accessibility services, screen recording, OS text features, window previews and same-user software remain part of the desktop trust boundary. Lock explicitly before leaving. Notification and idle handling cannot guarantee immediate lock on every system event. Practice has a disposable key and no listener. Saved sessions use existing scoped local sockets and owner credentials. No change to model tools.

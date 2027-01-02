@@ -56,6 +56,10 @@ func (v *Vault) dispatch(r request) (out response) {
 		})
 	case "recall":
 		out.Result, e = v.Recall(r.Token, r.Query)
+	case "device-propose":
+		v.mu.Lock()
+		defer v.mu.Unlock()
+		out.Receipt, e = v.propose(r.Token, r.Input, manualReview)
 	case "propose":
 		out.Receipt, e = v.Propose(r.Token, r.Input)
 	default:

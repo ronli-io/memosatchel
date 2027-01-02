@@ -42,6 +42,10 @@ Documentation review only. Each release must publish dated smoke-test results wi
 
 A copied brief is a manual transfer. The app cannot verify its final recipient. No browser scraping, session cookies, chat interception or background clipboard monitoring. If an assistant never calls a tool, show a sample explicit prompt and the manual route.
 
+### Phase-one remote handoff
+
+The owner requests an encrypted remote vault with retrieval and reviewed updates across devices and assistants. [ADR 0017](adr/0017-device-stdio.md) proposes a single host accessed over existing SSH for local stdio clients. No additional classification or replication. Remote HTTPS connectors retain the separate gates below.
+
 ## 4. Privacy contract
 
 **The operator of MemoSatchel has no routine access to the vault. A cloud assistant can read every snippet returned to it.** A user who wants zero disclosure to AI providers must use a fully local client and local inference with outbound access disabled. Even a local MCP process can feed a cloud model.

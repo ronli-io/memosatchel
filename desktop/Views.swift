@@ -36,7 +36,7 @@ struct Root: View {
                         }.padding(30)
                     }.id(model.draft?.op ?? model.tab.rawValue)
                 }
-            } else { Welcome(model: model) }
+            } else if model.remote { RemoteView(model: model).id(model.remoteGeneration) } else { Welcome(model: model) }
         }
         .frame(minWidth: 860, maxWidth: .infinity, minHeight: 610, maxHeight: .infinity)
         .foregroundStyle(ink).background(paper).tint(rust).preferredColorScheme(.light)
@@ -127,7 +127,8 @@ struct Root: View {
                             Button("Search as \(item.ID)") { model.draft = Draft(op: "view", recipient: item.ID) }
                         }
                         if !model.practice {
-                            Button("Setup") { model.draft = Draft(op: "setup", recipient: item.ID) }
+                            Button("Local setup") { model.draft = Draft(op: "setup", recipient: item.ID) }
+                            Button("Pair device") { model.draft = Draft(op: "pair", recipient: item.ID) }
                         }
                         Button("Revoke…") { model.draft = Draft(op: "revoke", recipient: item.ID) }
                     }
@@ -180,6 +181,7 @@ struct Welcome: View {
                     }
                 }
                 Text("Practice uses an encrypted temporary vault. No account or Keychain needed.").foregroundStyle(.secondary)
+                Button("Use a remote vault", systemImage: "network") { model.error = ""; model.remote = true }.buttonStyle(.link)
             }
             if !model.error.isEmpty { Text(model.error).foregroundStyle(rust) }
             if let url = Bundle.main.url(forResource: "hero", withExtension: "webp"), let image = NSImage(contentsOf: url) {

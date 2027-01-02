@@ -30,6 +30,9 @@ func TestDesktopSession(t *testing.T) {
 	}
 	do(request{Op: "demo"})
 	dir := s.dir
+	if _, e := s.run(request{Op: "pair", To: "Builder"}); e != domain.ErrDenied {
+		t.Fatal("practice pairing")
+	}
 	if _, e := s.run(request{Op: "create"}); e == nil {
 		t.Fatal("second session")
 	}

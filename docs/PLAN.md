@@ -1,8 +1,18 @@
 # Delivery and acceptance plan
 
+## Phase one • Owner-hosted devices
+
+| Case | Required result |
+| --- | --- |
+| DEV-01 | Bind one device credential to one live connection. Reject a replaced credential, pause, lock and revocation. Keep submissions under manual review. |
+| DEV-02 | Preview a restricted key entry and a strict MCP client configuration. Never install keys or start a listener. |
+| DEV-03 | Demonstrate an encrypted two-client handoff with approval, recall, correction, reapproval and revocation. Test physical devices and real clients separately after human review. |
+
+See the [device guide](DEVICES.md). This route uses an existing SSH service. M3-06 remains closed for HTTPS cloud connectors.
+
 ## Phase one • Local Mac handoff
 
-Prioritize an inspectable source build and a small local workflow. Keep hosted access, managed services, extended pilots and advanced desktop workflows in phase two. Existing CLI features remain available. The [manual checklist](DESKTOP.md#before-anyone-relies-on-this) and [readiness gates](READINESS.md) still apply.
+Prioritize an inspectable source build and a small local workflow. Keep cloud-hosted connectors, managed services, extended pilots and advanced desktop workflows in phase two. Existing CLI features remain available. The [manual checklist](DESKTOP.md#before-anyone-relies-on-this) and [readiness gates](READINESS.md) still apply.
 
 | Case | Required result |
 | --- | --- |

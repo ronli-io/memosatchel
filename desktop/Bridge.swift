@@ -23,7 +23,18 @@ struct Page: Decodable {
     let More: Bool
 }
 
+struct RemoteItem: Decodable {
+    let id, text: String
+    let revision: Int
+}
+
+struct RemotePage: Decodable {
+    let Items: [RemoteItem]?
+    let Truncated: Bool
+}
+
 struct Response: Decodable {
+    var Results: RemotePage?
     var Page: Page?
     var Text: String?
     var Error: String?
@@ -45,8 +56,15 @@ func call(_ op: String, _ values: [String: Any] = [:]) -> Response {
 }
 
 func selfTest() -> Bool {
-    guard call("list").Error != nil else { return false }
+    guard call("list").Error != nil,
+          call("remote", ["Device": ["Action": "config", "Host": "vault.example", "User": "fixture",
+                                      "Key": "/example/key", "Hosts": "/example/hosts"]]).Text?.contains("memosatchel-v1") == true
+    else { return false }
     let workspace = Workspace(checkSaved: false)
+    let generation = workspace.remoteGeneration
+    workspace.remote = true
+    workspace.lock()
+    guard !workspace.remote, workspace.remoteGeneration != generation else { return false }
     workspace.open("demo")
     defer { _ = call("lock") }
     workspace.query = String(repeating: "x", count: 2001)

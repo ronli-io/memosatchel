@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"os"
 	"path/filepath"
@@ -10,6 +11,7 @@ import (
 	"unicode"
 
 	"github.com/ronli-io/memosatchel/internal/app"
+	"github.com/ronli-io/memosatchel/internal/device"
 	"github.com/ronli-io/memosatchel/internal/domain"
 	"github.com/ronli-io/memosatchel/internal/owner"
 )
@@ -22,15 +24,18 @@ type session struct {
 }
 
 type request struct {
+	Device                         device.Request
+	Helper                         string
 	Op, ID, Space, Text, To, Scope string
 	Rev, Offset                    int
 }
 
 type reply struct {
-	Page  *app.DesktopPage `json:",omitempty"`
-	Inbox []app.Pending    `json:",omitempty"`
-	Text  string           `json:",omitempty"`
-	Error string           `json:",omitempty"`
+	Results *device.Result   `json:",omitempty"`
+	Page    *app.DesktopPage `json:",omitempty"`
+	Inbox   []app.Pending    `json:",omitempty"`
+	Text    string           `json:",omitempty"`
+	Error   string           `json:",omitempty"`
 }
 
 func (s *session) close() error {
@@ -158,6 +163,15 @@ func (s *session) run(r request) (out reply, err error) {
 		return out, domain.ErrLocked
 	}
 	switch r.Op {
+	case "pair":
+		if s.temporary {
+			return out, domain.ErrDenied
+		}
+		pin, e := app.DevicePin(context.Background(), s.dir, r.To)
+		if e != nil {
+			return out, e
+		}
+		out.Text, err = device.Pair(r.Helper, s.dir, r.To, pin, r.Text)
 	case "list":
 		page, e := v.Desktop(r.Text, r.Offset)
 		if e != nil {

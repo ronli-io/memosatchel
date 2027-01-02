@@ -19,6 +19,10 @@ bin/MemoSatchel.app/Contents/MacOS/MemoSatchel --self-test
 
 Expect `Desktop self-test passed`. The test has no windows, uses temporary data and does not access Keychain. Run `bash scripts/desktop_test.sh` for a separate build, a move to a path with spaces, signature and library checks and a helper smoke test. Do not bypass Gatekeeper. Only run trusted local builds. For a second Mac use the same architecture and macOS version. Transfer the entire app privately. Never send a vault or credentials with it.
 
+## Remote option
+
+Choose **Use a remote vault** on a second Mac. On the saved vault host, **Connections → Pair device** previews the restricted key entry for manual review. Follow the [device guide](DEVICES.md) first. Practice has no remote access. No remote action runs merely by opening the app.
+
 ## First five minutes
 
 1. Double-click **MemoSatchel.app** in Finder and choose **Try practice vault**. Practice creates a temporary encrypted database with a disposable key and no client socket. It starts with a synthetic Inventory decision and a proposal.
@@ -46,4 +50,4 @@ After security review, test on a disposable macOS account. **Create local vault*
 - [ ] Check package provenance, licensing, disclosure contact and release identity before any distribution. No publisher-signed or notarized download is offered.
 - [ ] Verify each external client before advertising support. Record tested client version and privacy behavior. Keep the [remaining evidence](READINESS.md) separate.
 
-Phase two includes hosted access, managed infrastructure, extended studies and richer desktop workflows. The current desktop focuses on local handoffs. Batch changes, import and backup stay in the CLI.
+Phase two includes managed hosting, managed infrastructure, extended studies and richer desktop workflows. The current desktop focuses on local handoffs. Batch changes, import and backup stay in the CLI.

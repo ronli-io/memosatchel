@@ -26,6 +26,7 @@ struct Editor: View {
         case "space": return "Create project"
         case "connect": return "Create connection"
         case "view": return "Search as " + recipient
+        case "pair": return "Pair a device with " + recipient
         case "setup": return "Connect " + recipient
         case "approve": return "Approve privately"
         default: return "Reject proposal"
@@ -61,7 +62,7 @@ struct Editor: View {
             }
             fields
             if !model.error.isEmpty { Text(model.error).foregroundStyle(rust) }
-            if !["setup", "view"].contains(draft.op) {
+            if !["setup", "view", "pair"].contains(draft.op) {
                 Button(draft.op == "share" && !confirming ? "Review outgoing text" : title) {
                     if draft.op == "share" && !confirming {
                         confirming = true
@@ -91,6 +92,7 @@ struct Editor: View {
                 Picker("Access", selection: $scope) {
                     Text("Read approved wording only").tag("read")
                     Text("Propose for manual review only").tag("propose")
+                    Text("Read approved wording and propose edits").tag("both")
                 }
                 Text("Access continues until revoked. This creates a local credential readable by software with your account’s permissions.").foregroundStyle(rust)
             } else { TextField("Project name", text: $space) }
@@ -118,6 +120,19 @@ struct Editor: View {
                 preview = response.Error == nil ? response.Text ?? "No visible matches" : ""
             }.disabled(text.isEmpty)
             if !preview.isEmpty { Text(verbatim: preview).card() }
+        case "pair":
+            Text("Experimental · Use a dedicated connection and an isolated account with existing SSH access. Verify the other device’s public key independently. Never enter a private key.")
+            TextField("ssh-ed25519 public key", text: $text).onChange(of: text) { _, _ in preview = "" }
+            Button("Preview restricted key entry") {
+                let helper = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/memosatchel").path
+                let response = call("pair", ["To": recipient, "Text": text, "Helper": helper])
+                model.error = response.Error ?? ""
+                preview = response.Text ?? ""
+            }.disabled(text.isEmpty)
+            if !preview.isEmpty {
+                Text("Review the full line with the host administrator before installing it. No SSH settings have changed. Anyone holding the matching key can use this connection until revoked.").foregroundStyle(rust)
+                Text(verbatim: preview).font(.system(.callout, design: .monospaced)).textSelection(.enabled).card()
+            }
         case "setup":
             Text("For a trusted local MCP client, use this executable and three separate arguments. Keep MemoSatchel open and unlocked. Never paste token files into the client.")
             Text(verbatim: Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/memosatchel").path).textSelection(.enabled).card()

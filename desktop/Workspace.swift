@@ -14,6 +14,8 @@ enum Tab: String, CaseIterable {
 }
 
 final class Workspace: ObservableObject {
+    private(set) var remoteGeneration = UUID()
+    @Published var remote = false
     @Published var page: Page?
     @Published var tab: Tab = .memories
     @Published var inbox: [Pending] = []
@@ -39,6 +41,11 @@ final class Workspace: ObservableObject {
     }
 
     func lock(_ message: String = "") {
+        if remote {
+            remoteGeneration = UUID()
+            remote = false
+            return
+        }
         let result = call("lock")
         page = nil
         draft = nil
