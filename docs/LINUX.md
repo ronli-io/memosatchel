@@ -22,13 +22,20 @@ Each stage requires an explicit pass for both `TestSecretServiceRestart` and `Te
 
 ### Encrypted CLI recovery
 
-The [owner backup and restore](RECOVERY.md#back-up-an-unlocked-vault) rehearsal uses an approved record with private pricing and a narrower grant to B. Before the bus restart, the owner creates two encrypted backups with separate recovery identities. The test checks nonempty regular files with mode 0600 in distinct private directories on the same temporary filesystem. A separate `TestFileCommands` process uses umask 022 to detect regressions such as requesting 0666. This checks effective permissions under that mask.
+The [owner backup and restore](RECOVERY.md#back-up-an-unlocked-vault) rehearsal uses an approved record with private pricing and a narrower grant to B. Before the bus restart, the owner creates two encrypted backups with separate recovery identities. The test checks nonempty regular files with mode 0600 in private directories on distinct 4 MiB temporary filesystems. Before creation, `TestRecoveryMounts` requires empty tmpfs mounts with distinct device numbers, separate from the vault’s temporary storage. A separate `TestFileCommands` process uses umask 022 to detect regressions such as requesting 0666. This checks effective permissions under that mask.
 
 After restart the CLI must refuse missing acknowledgement, a missing identity, a valid identity from the other backup and a truncated copy. The first two cases must leave no destination. Any remaining failed destination must have no adapter credentials and must refuse unlock. The test checks fixed diagnostic text without printing subprocess output.
 
 The intact pair must restore into a fresh locked vault. Owner inspection must show the private wording and original author under a new record ID with no shared revision history. No credential files or active connections may appear. A newly created reader also named B gets no results until the owner grants new wording. The original reader must still receive its original grant. Look for explicit passes for `TestNativeHandoff/restore` and all four refusal cases in the reopen stage.
 
-These temporary directories simulate separate backup and identity paths. They do not demonstrate independent storage, physical loss recovery or a desktop login.
+### Recovery with a fresh keyring
+
+After checking the source session, the harness starts two more D-Bus sessions. Look for an explicit `TestIndependentRecovery` pass in each stage.
+
+1. **independent** creates a fresh temporary home and login keyring with a new disposable password. The new session must fail to unlock the source vault. The matching archive and identity must restore a private vault that requires fresh approval for B. The harness then removes access to both recovery directories inside the container.
+2. **verify** starts another daemon with the new home and password. It requires a permission error at each recovery file path. The restored vault must start locked, unlock with its own keyring and return only B’s newly approved wording. A private pricing query must still return nothing.
+
+Both homes run as the same non-root Unix user. That user can change directory permissions again. All temporary filesystems share a host and disappear together. This exercise covers recovery without the original keyring and restart without readable backup inputs. It cannot establish account isolation, independent physical storage, power-loss recovery or desktop login behavior.
 
 ## Desktop prerequisites
 
