@@ -19,6 +19,8 @@ func TestNativeHarnessGuard(t *testing.T) {
 		{"MS_TEST_KEY_STAGE", "create", true},
 		{"MS_TEST_KEY_STAGE", "locked", true},
 		{"MS_TEST_KEY_STAGE", "reopen", true},
+		{"MS_TEST_KEY_STAGE", "independent", true},
+		{"MS_TEST_KEY_STAGE", "verify", true},
 		{"MS_TEST_KEY_STAGE", "unknown", false},
 		{"MS_TEST_ISOLATED", "", false},
 		{"MS_TEST_SECRET_SERVICE", "0", false},
@@ -33,8 +35,8 @@ func TestNativeHarnessGuard(t *testing.T) {
 			"HOME": "/tmp/tmp.sample", "XDG_RUNTIME_DIR": "/tmp/tmp.sample/create-runtime", "DBUS_SESSION_BUS_ADDRESS": "unix:path=/tmp/dbus-example",
 		}
 		env[tc.field] = tc.value
-		if tc.value == "reopen" {
-			env["XDG_RUNTIME_DIR"] = "/tmp/tmp.sample/reopen-runtime"
+		if tc.value == "reopen" || tc.value == "independent" || tc.value == "verify" {
+			env["XDG_RUNTIME_DIR"] = "/tmp/tmp.sample/" + tc.value + "-runtime"
 		}
 		if nativeHarness(func(key string) string { return env[key] }) != tc.want {
 			t.Errorf("unexpected guard verdict for %s", tc.field)
@@ -47,8 +49,8 @@ func nativeHarness(get func(string) string) bool {
 	runtimeDir := "create-runtime"
 	switch stage {
 	case "create", "locked":
-	case "reopen":
-		runtimeDir = "reopen-runtime"
+	case "reopen", "independent", "verify":
+		runtimeDir = stage + "-runtime"
 	default:
 		return false
 	}
@@ -61,17 +63,25 @@ func nativeHarness(get func(string) string) bool {
 
 // Only scripts/linux_keyring_test.sh supplies this disposable home and bus.
 // Each phase starts an actual owner terminal. No transcript leaves the test.
-func TestNativeHandoff(t *testing.T) {
+func requireNativeHarness(t *testing.T) {
+	t.Helper()
 	if runtime.GOOS != "linux" || os.Geteuid() != 65534 || !nativeHarness(os.Getenv) {
 		t.Skip("requires the isolated Linux keyring harness")
 	}
 	if _, err := os.Stat("/.dockerenv"); err != nil {
 		t.Fatal("expected disposable container")
 	}
+}
+
+func TestNativeHandoff(t *testing.T) {
+	requireNativeHarness(t)
 	const exe = "/tmp/ms-owner"
 	const approved = "Transfers must be atomic."
 	const denied = "Denied or unavailable. Check lock, command and revision."
 	stage := os.Getenv("MS_TEST_KEY_STAGE")
+	if stage == "independent" || stage == "verify" {
+		t.Skip("separate recovery session")
+	}
 	dir := filepath.Join(os.Getenv("HOME"), "cli")
 	// Keep subprocesses alive until their cleanups have run.
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
@@ -118,9 +128,8 @@ func TestNativeHandoff(t *testing.T) {
 	}
 	nativeRecall(t, ctx, reader, "transfers", approved, "")
 	nativeRecall(t, ctx, reader, "pricing", "", "")
-	root := filepath.Join(os.Getenv("HOME"), "recovery")
 	if stage == "create" {
-		nativeBackup(t, root, owner)
+		nativeBackup(t, owner)
 	}
 	expect("lock", "Locked")
 	nativeRecall(t, ctx, reader, "transfers", "", "locked")
@@ -129,7 +138,7 @@ func TestNativeHandoff(t *testing.T) {
 		nativeRecall(t, ctx, reader, "transfers", approved, "")
 		sourceID := nativeRecord(owner("home"))
 		t.Run("restore", func(t *testing.T) {
-			nativeRestore(t, ctx, exe, root, sourceID)
+			nativeRestore(t, ctx, exe, os.Getenv("HOME"), sourceID)
 		})
 		nativeRecall(t, ctx, reader, "transfers", approved, "")
 		expect("revoke B", "Revoked")

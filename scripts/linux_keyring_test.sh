@@ -16,6 +16,8 @@ go vet ./internal/owner ./cmd/memosatchel
 go build -o /tmp/ms-owner ./cmd/memosatchel
 go test -race -c -o /tmp/owner.test ./internal/owner
 go test -race -c -o /tmp/cli.test ./cmd/memosatchel
+/tmp/cli.test -test.run '^TestRecoveryMounts$' -test.v > "$HOME/mounts.log"
+grep '^--- PASS: TestRecoveryMounts ' "$HOME/mounts.log"
 # Check requested backup permissions independently of the private harness
 # umask. This test uses its own temporary vault and no desktop key service.
 (umask 022 && /tmp/owner.test -test.run "^TestFileCommands$" -test.v) > "$HOME/mode.log"
@@ -29,11 +31,28 @@ grep '^--- PASS: TestSecretServiceUnavailable ' "$HOME/unavailable.log"
 # Reuse a disposable login password through stdin only. Each session starts
 # its own daemon and runtime directory. No host mounts or host bus.
 password=$(openssl rand -hex 32)
-for stage in create reopen; do
+for stage in create reopen independent verify; do
+  if [ "$stage" = independent ]; then
+    export MS_TEST_SOURCE_HOME="$HOME"
+    HOME=$(mktemp -d)
+    export XDG_DATA_HOME="$HOME/data" XDG_CONFIG_HOME="$HOME/config"
+    password=$(openssl rand -hex 32)
+  fi
   export MS_TEST_KEY_STAGE="$stage" XDG_RUNTIME_DIR="$HOME/$stage-runtime"
   mkdir -m 700 "$XDG_RUNTIME_DIR"
   printf '%s' "$password" | dbus-run-session -- sh -ec '
     gnome-keyring-daemon --unlock --components=secrets >/dev/null
+    case "$MS_TEST_KEY_STAGE" in
+      independent|verify)
+        echo "Testing recovery stage $MS_TEST_KEY_STAGE"
+        /tmp/cli.test -test.v -test.run "^TestIndependentRecovery$" > "$HOME/cli.log" || {
+          cat "$HOME/cli.log"
+          exit 1
+        }
+        grep "^--- PASS: TestIndependentRecovery " "$HOME/cli.log"
+        exit 0
+        ;;
+    esac
     if [ "$MS_TEST_KEY_STAGE" = create ]; then
       /tmp/owner.test -test.v -test.run "^Test(KeychainRoundTrip|NativeBinaryKey|SecretServiceConcurrentCreate|LocalInstallation|KeychainRecovery)$" > "$HOME/test.log" || {
         cat "$HOME/test.log"
