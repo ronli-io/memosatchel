@@ -28,6 +28,12 @@ After restart the CLI must refuse missing acknowledgement, a missing identity, a
 
 The intact pair must restore into a fresh locked vault. Owner inspection must show the private wording and original author under a new record ID with no shared revision history. No credential files or active connections may appear. A newly created reader also named B gets no results until the owner grants new wording. The original reader must still receive its original grant. Look for explicit passes for `TestNativeHandoff/restore` and all four refusal cases in the reopen stage.
 
+### Backup capacity checks
+
+Before creating the recovery pair, the harness runs `TestBackupCapacity/archive` and `TestBackupCapacity/identity` separately. Each case requires two empty, distinct 4 MiB tmpfs mounts. It checks the opened filler file’s device and filesystem geometry, writes at most 4 MiB plus a one-byte probe and requires kernel ENOSPC with zero free blocks. Never use host directories for this exercise.
+
+The owner must report the [backup storage hint](RECOVERY.md#storage-full-during-backup) and leave both output directories empty after the tested write failure. The harness closes the unlinked filler, retries with fresh names, restores the pair and checks the synthetic record. Both mounts must be empty again before continuing. Quota handling uses simulated errors. Late sync failures, device faults and sudden power loss remain unverified.
+
 ### Recovery with a fresh keyring
 
 After checking the source session, the harness starts two more D-Bus sessions. Look for an explicit `TestIndependentRecovery` pass in each stage.

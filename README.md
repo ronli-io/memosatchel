@@ -121,6 +121,8 @@ The [domain](internal/domain) defines access and bounds. The [application](inter
 
 ### Troubleshooting and reset
 
+- If a backup hits a storage limit, keep previous pairs intact. [Check space and quotas](docs/RECOVERY.md#storage-full-during-backup), then retry with new paths for the archive and recovery identity.
+
 - On macOS source `scripts/env.sh` in each build shell. It selects CGO, the libsqlite3 driver tag, SQLCipher headers and link order. Duplicate library warnings occurred on macOS. Run `go test -count=1 ./internal/storage` to verify encryption and FTS. An unkeyed build fails closed.
 - For startup failures, check OS key store access, paths, folder permissions (0700) and that the owner is unlocked. Reconnect after unlocking. Use a shorter path for Unix socket errors. After a crash, follow [restart and upgrade recovery](docs/RECOVERY.md#interrupted-owner-or-upgrade). On macOS and Linux the owner can reclaim its stale 0600 socket after a refused connection. Keep database journals intact and unlock explicitly.
 - For a fresh macOS demo choose a new directory. To discard a synthetic vault, quit first. Match its `vault.id` to the account under `com.memosatchel.vault.v1` in Keychain Access. Delete only that demo item and its directory. This is irreversible. Remove generated files under `bin/` when finished.

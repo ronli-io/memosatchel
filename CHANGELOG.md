@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Owner recovery
+
+- The owner terminal now gives [backup retry guidance](docs/RECOVERY.md#storage-full-during-backup) when the filesystem reports a full volume or an exceeded quota. The Linux harness tests both archive and identity write failures.
+
 ### Linux verification
 
 - Added a recovery rehearsal with separate temporary filesystems for the archive and identity. It restores into a fresh GNOME keyring and verifies that the vault reopens without access to either recovery input.

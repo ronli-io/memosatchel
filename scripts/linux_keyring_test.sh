@@ -54,6 +54,15 @@ for stage in create reopen independent verify; do
         ;;
     esac
     if [ "$MS_TEST_KEY_STAGE" = create ]; then
+      /tmp/cli.test -test.v -test.run "^TestBackupCapacity$" > "$HOME/capacity.log" || {
+        cat "$HOME/capacity.log"
+        exit 1
+      }
+      for case_name in archive identity; do
+        grep "^ *--- PASS: TestBackupCapacity/$case_name " "$HOME/capacity.log"
+      done
+      /tmp/cli.test -test.run "^TestRecoveryMounts$" -test.v > "$HOME/empty.log"
+      grep "^--- PASS: TestRecoveryMounts " "$HOME/empty.log"
       /tmp/owner.test -test.v -test.run "^Test(KeychainRoundTrip|NativeBinaryKey|SecretServiceConcurrentCreate|LocalInstallation|KeychainRecovery)$" > "$HOME/test.log" || {
         cat "$HOME/test.log"
         exit 1

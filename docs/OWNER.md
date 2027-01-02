@@ -81,7 +81,7 @@ Use single spaces between arguments. The final text or query may contain spaces.
 | `delete RECORD REV` | Permanently remove the record and associated content from this vault. Older backups, previous disclosures and clipboard copies may survive. |
 | `lock` or `quit` | Close vault handles or end the owner session. |
 
-Revision numbers begin at 1. A stale edit or deletion fails. Check `home` and `inspect RECORD` before retrying. Use the [README](../README.md) for backup, recovery and installation instructions.
+Revision numbers begin at 1. A stale edit or deletion fails. Check `home` and `inspect RECORD` before retrying. See [backup and restore](RECOVERY.md), [backup storage limits](RECOVERY.md#storage-full-during-backup) and [installation](../README.md).
 
 ## Review one or more proposals
 
