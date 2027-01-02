@@ -33,6 +33,16 @@ If the owner terminal reports a backup storage limit, the command received a fil
 
 This hint applies only to the encrypted backup command when the operating system reports a recognized capacity error. Permissions, existing files and other failures can still produce a general denial. The [Linux capacity rehearsal](LINUX.md#backup-capacity-checks) exercises write failures on disposable temporary filesystems.
 
+## Backup could not be finalized
+
+A write can succeed and the operating system can still report a failure when MemoSatchel syncs or closes an output. A changed or missing output path can also trigger this warning. A full disk or quota error takes priority and shows the [storage limit message](#storage-full-during-backup).
+
+Keep previous verified pairs intact. Treat the entire failed attempt as unusable. The recovery identity finishes first and can remain on disk if the archive fails later. Keep that file private. Check storage health, confirm that no other program is moving the outputs and retry with **two new paths**. Restore the new pair into a fresh destination before relying on it.
+
+Use trusted private directories throughout the transfer. Before accepting an output or removing it after failure, MemoSatchel checks that its path still refers to the file it created. It checks the recovery identity again after the archive closes. It leaves an observed replacement alone. This check and removal are separate operations. A concurrent change can still race with cleanup. Protect any leftover files, including failed plaintext exports.
+
+The owner tests inject sync and close errors for each output, verify the failure messages and check a successful encrypted retry. They do not simulate a power cut or guarantee that a device has physically persisted the files.
+
 ## Explicit plaintext transfer
 
 **Warning. JSON includes all private wording and earlier revisions in plaintext.** Anyone who can read this file can read the history. In the owner terminal run `export` for a warning, then explicitly acknowledge the risk.

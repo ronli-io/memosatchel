@@ -5,6 +5,7 @@
 | Model to vault | Fabricated identity, injected commands | Bind identity outside arguments. No owner tools. Treat returned content as inert data. |
 | Index to recipient | Private wording or cross-project leaks | Index approved variants only. Recheck grant and revision before sending. [Validate every ranked posting](adr/0014-ranked-posting-checks.md), including the truncation lookahead. Discard a mismatched page before retrying. |
 | Storage to disk | Unlocked journal, debug log, recovery material | Check storage mode, key separation, lock behavior and synthetic markers. |
+| Owner transfer to storage | Another process replaces an output before error cleanup | Check the created file against the path without following a replacement symlink. Use trusted private directories because checking and removing are separate operations. See [recovery limits](RECOVERY.md#backup-could-not-be-finalized). |
 | Linux owner to Secret Service | A different provider, locked collection, duplicate item or competing creator supplies the wrong key | Trust the login session, require the unlocked login collection, use non-replacing creation and reject ambiguous lookups. See [ADR 0015](adr/0015-linux-keyring.md). |
 | Owner restart | A second listener displaces a live owner or removes a replacement file | Lock the private directory on macOS and Linux, probe without credentials and check socket identity. [Same-user limits](adr/0013-owner-restart.md) apply. |
 | Owner to cloud client | Recipient keeps a result | Preview exact text. Warn that revocation affects future calls only. |

@@ -1,5 +1,15 @@
 # Development handoff • 2027-01-02
 
+## M2-01 and M2-08 • Late backup failures
+
+PR #20 merged at c600d97 and [post-merge checks](https://github.com/ronli-io/memosatchel/actions/runs/53247199336) passed. Branch fix/backup-finalization adds [owner guidance](RECOVERY.md#backup-could-not-be-finalized) for failed sync, close and output verification. A completed identity may remain when archive finalization fails. Use two fresh paths. Transfer cleanup checks file identity without following a replacement symlink. Checking and removing are separate operations, so use private trusted directories. No format, authorization or MCP changes.
+
+Agents wrote fault and replacement cases. The lead verified the initial failures and reran both suites. Four cases reproduced removal of unrelated replacements. The retry fixture initially lacked mode 0700 and correctly failed vault creation. Independent review found that an identity replaced during archive sync could still report success. The added regression failed before the final recheck and passed afterward. Review found no remaining blocker.
+
+Clean checkout 4026434 on macOS 27.3 arm64, Go 1.26.12 and SQLCipher 4.22.0 passed repository checks, ten Python tests, shell and workflow lint, modules, formatting, vet, normal and race suites, offline relocation, govulncheck and Gitleaks. Focused tests passed three race runs including encrypted retry and restored history equality. Duplicate linker and local signing warnings persisted. No personal Keychain, clipboard opt-in or deployment.
+
+Next verify late I/O errors and interrupted backups on disposable hardware under the [readiness gates](READINESS.md). These tests inject errors deterministically. They cannot establish crash durability or atomicity across filesystems.
+
 ## M2-01 and M2-08 • Backup capacity failures
 
 PR #19 merged at 887273d and [main CI](https://github.com/ronli-io/memosatchel/actions/runs/53244547890) passed. Branch fix/backup-capacity gives owners [specific retry guidance](RECOVERY.md#storage-full-during-backup) on typed ENOSPC and EDQUOT errors. Only the owner backup command maps these errors. The storage format, authorization and MCP surface are unchanged.
@@ -8,7 +18,7 @@ The [isolated run at c672cca](https://github.com/ronli-io/memosatchel/actions/ru
 
 Agents implemented the mount guard and writer failure tests. Missing helpers initially failed compilation. Independent review identified inconsistent directory errors and late failure limitations. The regression test failed for a missing identity directory before the fix. Final tests also check the restored wording. Review found no remaining blocker. Clean checkout c672cca passed repository checks, ten Python tests, script and workflow lint, module checks, formatting, vet, normal and race tests, package relocation, govulncheck and Gitleaks on macOS 27.3 arm64, Go 1.26.12 and SQLCipher 4.22.0. Duplicate linker and ad hoc signing warnings persisted. No personal Keychain, clipboard opt-in or deployment.
 
-Next cover late archive sync and close failures with deterministic fault injection. A completed identity can remain after these failures. The kernel rehearsal tests write failures only and quotas use synthetic errors. Keep [physical storage, desktop and review gates](READINESS.md) open.
+Late archive sync and close failures are covered separately above. A completed identity can remain after these failures. The kernel rehearsal tests write failures only and quotas use synthetic errors. Keep [physical storage, desktop and review gates](READINESS.md) open.
 
 ## M2-01 • Recovery with a fresh Linux keyring
 

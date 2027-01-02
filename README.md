@@ -121,6 +121,7 @@ The [domain](internal/domain) defines access and bounds. The [application](inter
 
 ### Troubleshooting and reset
 
+- If a [backup cannot be finalized](docs/RECOVERY.md#backup-could-not-be-finalized), protect any leftover identity and retry with two new paths. Verify the new pair by restoring it.
 - If a backup hits a storage limit, keep previous pairs intact. [Check space and quotas](docs/RECOVERY.md#storage-full-during-backup), then retry with new paths for the archive and recovery identity.
 
 - On macOS source `scripts/env.sh` in each build shell. It selects CGO, the libsqlite3 driver tag, SQLCipher headers and link order. Duplicate library warnings occurred on macOS. Run `go test -count=1 ./internal/storage` to verify encryption and FTS. An unkeyed build fails closed.

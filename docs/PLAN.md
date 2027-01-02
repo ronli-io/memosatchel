@@ -48,7 +48,7 @@ M0 and M1-01 through M1-07 implemented on macOS. See [case evidence](STATUS.md) 
 
 See [the handoff](STATUS.md) for evidence, environment limits and next work. Remote authorization remains M3.
 
-M2-01 and M2-08 [backup capacity checks](LINUX.md#backup-capacity-checks) exercise independent write failures, cleanup and restore after retry. Keep late I/O failures and physical power loss separate.
+M2-01 and M2-08 [backup capacity checks](LINUX.md#backup-capacity-checks) exercise independent write failures, cleanup and restore after retry. The [late failure tests](RECOVERY.md#backup-could-not-be-finalized) inject sync and close errors on both outputs. Physical power loss remains unverified.
 
 M2-01 [Linux CLI recovery](LINUX.md#encrypted-cli-recovery) verifies encrypted transfer across keyring sessions and fresh approval for a reused reader name. The [fresh keyring test](LINUX.md#recovery-with-a-fresh-keyring) requires a restart with inaccessible recovery inputs. Physical recovery and desktop verification remain open.
 
