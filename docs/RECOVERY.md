@@ -21,6 +21,8 @@ bin/memosatchel owner "$HOME/.ms-restored"
 
 Type `unlock`, then `home`. Inspect records by their new IDs. Expect no connections. Create new scoped credentials and issue new grants only after review. Neither old credentials nor a previous sharing decision can authorize a disclosure. A failed initialization can leave an unusable new directory. Retry with another fresh directory after checking the files and key store. Never overwrite the source.
 
+For a synthetic [Linux CLI rehearsal](LINUX.md#encrypted-cli-recovery), use the disconnected harness. It exercises the documented restore command and verifies that reusing a reader name does not restore access.
+
 ## Explicit plaintext transfer
 
 **Warning. JSON includes all private wording and earlier revisions in plaintext.** Anyone who can read this file can read the history. In the owner terminal run `export` for a warning, then explicitly acknowledge the risk.

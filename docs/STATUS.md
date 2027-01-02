@@ -1,5 +1,13 @@
 # Development handoff • 2027-01-02
 
+## M2-01 • Linux CLI backup and restore
+
+PR #17 merged at 1fdd502. [Post-merge checks](https://github.com/ronli-io/memosatchel/actions/runs/53196053904) passed after the PR workflow needed two macOS runner retries. Branch test/linux-cli-recovery adds [CLI recovery across keyring sessions](LINUX.md#encrypted-cli-recovery). It checks private history, new record IDs and lack of inherited access through real owner and SDK processes. No runtime or permission changes.
+
+Two agents implemented the rejection cases and owner metadata checks. Focused tests first failed on missing helpers. Clean checkout 12b5f19 passed repository checks, ten Python tests, script and workflow lint, module verification, formatting, vet, Go tests, race detection, offline relocation, govulncheck and Gitleaks on macOS 27.3 arm64, Go 1.26.12 and SQLCipher 4.22.0. The usual duplicate library and local signing warnings appeared. Independent review identified that umask 077 can hide broad file creation modes. Added a separate TestFileCommands run under 022 and confirmed it locally with the race detector. Review found no remaining blocker.
+
+Keep [readiness gates](READINESS.md) open. Next verify restore from independent storage in a disposable GNOME desktop account after human review. Synthetic backup and identity directories share temporary storage. No personal clipboard, Keychain or desktop access. No deployment.
+
 ## M2-09 • Linux terminal and stdio handoff
 
 PR #16 merged at be3718a and PR #15 merged separately at 63ba6ef. [Combined main CI](https://github.com/ronli-io/memosatchel/actions/runs/53189567262) passed. No independent human approval was visible in the PR #15 review list. Keep the [key custody review and desktop gates](READINESS.md) open.

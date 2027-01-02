@@ -16,6 +16,10 @@ go vet ./internal/owner ./cmd/memosatchel
 go build -o /tmp/ms-owner ./cmd/memosatchel
 go test -race -c -o /tmp/owner.test ./internal/owner
 go test -race -c -o /tmp/cli.test ./cmd/memosatchel
+# Check requested backup permissions independently of the private harness
+# umask. This test uses its own temporary vault and no desktop key service.
+(umask 022 && /tmp/owner.test -test.run "^TestFileCommands$" -test.v) > "$HOME/mode.log"
+grep '^--- PASS: TestFileCommands ' "$HOME/mode.log"
 /tmp/owner.test -test.run '^Test(SecretServiceUnavailable|KeyRuntimeLock)$' -test.v > "$HOME/unavailable.log" || {
   cat "$HOME/unavailable.log"
   exit 1

@@ -4,6 +4,8 @@
 
 ### Linux verification
 
+- Extended the Linux CLI rehearsal to verify encrypted recovery, four restore refusals and a fresh grant for a reader with the original name.
+
 - Added an isolated end-to-end test of the owner executable and two stdio adapters. It checks terminal-only input, manual approval, locked-keyring denial, restart and live revocation.
 
 ### Extended pilot preparation

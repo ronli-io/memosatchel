@@ -62,6 +62,8 @@ connect B Inventory read 0
 test B
 ```
 
+The [encrypted recovery rehearsal](docs/LINUX.md#encrypted-cli-recovery) checks that a restored vault keeps private history and requires new grants even when the owner reuses a reader name.
+
 The [isolated Linux rehearsal](docs/LINUX.md#owner-and-stdio-rehearsal) exercises this setup with a disposable keyring, an owner terminal and two local SDK clients. It checks that the approved wording survives a restart and that revocation takes effect on the next call.
 
 Leave this terminal open. Every restart requires an explicit unlock. Only the foreground terminal has owner commands. No TCP listener, vendor account, inference service or application telemetry is required.

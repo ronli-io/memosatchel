@@ -20,6 +20,16 @@ The harness runs the tagged executable through the [two-client walkthrough](../R
 
 Each stage requires an explicit pass for both `TestSecretServiceRestart` and `TestNativeHandoff`. The SDK checks both text and structured results and rejects unexpected adapter diagnostics. The CLI fixture disappears with the container’s temporary filesystem. These tests cannot establish desktop login behavior, keyring encryption at rest or compatibility with provider clients.
 
+### Encrypted CLI recovery
+
+The [owner backup and restore](RECOVERY.md#back-up-an-unlocked-vault) rehearsal uses an approved record with private pricing and a narrower grant to B. Before the bus restart, the owner creates two encrypted backups with separate recovery identities. The test checks nonempty regular files with mode 0600 in distinct private directories on the same temporary filesystem. A separate `TestFileCommands` process uses umask 022 to detect regressions such as requesting 0666. This checks effective permissions under that mask.
+
+After restart the CLI must refuse missing acknowledgement, a missing identity, a valid identity from the other backup and a truncated copy. The first two cases must leave no destination. Any remaining failed destination must have no adapter credentials and must refuse unlock. The test checks fixed diagnostic text without printing subprocess output.
+
+The intact pair must restore into a fresh locked vault. Owner inspection must show the private wording and original author under a new record ID with no shared revision history. No credential files or active connections may appear. A newly created reader also named B gets no results until the owner grants new wording. The original reader must still receive its original grant. Look for explicit passes for `TestNativeHandoff/restore` and all four refusal cases in the reopen stage.
+
+These temporary directories simulate separate backup and identity paths. They do not demonstrate independent storage, physical loss recovery or a desktop login.
+
 ## Desktop prerequisites
 
 Use an isolated, trusted GNOME session with a password-protected login keyring. Verify the keyring is protected before creating a test vault. An unlocked collection alone cannot establish how it is stored on disk. Require an absolute local Unix session bus path in `DBUS_SESSION_BUS_ADDRESS`, a private `XDG_RUNTIME_DIR`, and an unlocked GNOME login collection. Do not forward a session bus into an untrusted environment. Desktop programs running as your account may be able to retrieve these keys.
