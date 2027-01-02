@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Getting started
+
+- Added an offline [product page](index.html) with a hands-on sharing simulation and a macOS launcher for the encrypted two-client test.
+
 ### Owner recovery
 
 - Added a warning for backup sync and close failures. Backup and plaintext export cleanup now checks the output file’s identity before removing it, preserving detected replacement files.
