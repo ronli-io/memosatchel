@@ -1,12 +1,20 @@
 # Development handoff • 2027-01-02
 
+## M2-01 • Recovery with a fresh Linux keyring
+
+PR #18 merged at 4d37df5 and [main checks](https://github.com/ronli-io/memosatchel/actions/runs/53239313411) passed. The [Linux run at d96f0af](https://github.com/ronli-io/memosatchel/actions/runs/53242229995/job/164879987939) on test/independent-recovery passed TestRecoveryMounts and both [fresh keyring stages](LINUX.md#recovery-with-a-fresh-keyring). The source vault denied unlock under the second keyring. The intact pair restored into a fresh vault, which reopened after another daemon restart while the archive and identity paths both denied access. Reader B saw only its new grant. Eight-worker recall p50 was 7.546 ms and p99 11.956 ms with zero errors on hosted tmpfs. Reference hardware remains unverified.
+
+Agents implemented separate mount and session guards in cmd/memosatchel. Missing helpers initially failed compilation and the old stage guard rejected both new stages. Independent review found no blocker. A clean checkout on macOS 27.3 arm64 with Go 1.26.12 and SQLCipher 4.22.0 passed repository checks, ten Python tests, script and workflow lint, modules, formatting, vet, normal and race tests, relocation, govulncheck and Gitleaks. Duplicate linker and ad hoc signing warnings persisted. No runtime changes, personal key store or clipboard opt-in, or deployment.
+
+Next verify independent physical storage and desktop login on an approved disposable account after human review. The two keyrings use distinct temporary homes under one Unix user, who can change permissions. The archive and identity now use separate tmpfs mounts on the same host. Keep the [remaining gates](READINESS.md) open.
+
 ## M2-01 • Linux CLI backup and restore
 
 PR #17 merged at 1fdd502. [Post-merge checks](https://github.com/ronli-io/memosatchel/actions/runs/53196053904) passed after the PR workflow needed two macOS runner retries. Branch test/linux-cli-recovery adds [CLI recovery across keyring sessions](LINUX.md#encrypted-cli-recovery). It checks private history, new record IDs and lack of inherited access through real owner and SDK processes. No runtime or permission changes.
 
 Two agents implemented the rejection cases and owner metadata checks. Focused tests first failed on missing helpers. Clean checkout 12b5f19 passed repository checks, ten Python tests, script and workflow lint, module verification, formatting, vet, Go tests, race detection, offline relocation, govulncheck and Gitleaks on macOS 27.3 arm64, Go 1.26.12 and SQLCipher 4.22.0. The usual duplicate library and local signing warnings appeared. Independent review identified that umask 077 can hide broad file creation modes. Added a separate TestFileCommands run under 022 and confirmed it locally with the race detector. Review found no remaining blocker.
 
-Keep [readiness gates](READINESS.md) open. Next verify restore from independent storage in a disposable GNOME desktop account after human review. Synthetic backup and identity directories share temporary storage. No personal clipboard, Keychain or desktop access. No deployment.
+Keep [readiness gates](READINESS.md) open. Next verify restore from independent storage in a disposable GNOME desktop account after human review. At 12b5f19 the synthetic backup and identity directories shared one temporary filesystem. No personal clipboard, Keychain or desktop access. No deployment.
 
 ## M2-09 • Linux terminal and stdio handoff
 

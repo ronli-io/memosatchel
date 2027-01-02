@@ -21,7 +21,7 @@ bin/memosatchel owner "$HOME/.ms-restored"
 
 Type `unlock`, then `home`. Inspect records by their new IDs. Expect no connections. Create new scoped credentials and issue new grants only after review. Neither old credentials nor a previous sharing decision can authorize a disclosure. A failed initialization can leave an unusable new directory. Retry with another fresh directory after checking the files and key store. Never overwrite the source.
 
-For a synthetic [Linux CLI rehearsal](LINUX.md#encrypted-cli-recovery), use the disconnected harness. It exercises the documented restore command and verifies that reusing a reader name does not restore access.
+For a synthetic [Linux CLI rehearsal](LINUX.md#encrypted-cli-recovery), use the disconnected harness. It exercises the documented restore command and verifies that reusing a reader name does not restore access. The [fresh keyring test](LINUX.md#recovery-with-a-fresh-keyring) uses separate memory-backed filesystems on one host. Keep your recovery identity on independently protected storage.
 
 ## Explicit plaintext transfer
 

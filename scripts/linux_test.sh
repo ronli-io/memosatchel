@@ -31,6 +31,8 @@ verify() {
     --security-opt no-new-privileges --user 65534:65534 \
     --tmpfs /tmp:rw,exec,nosuid,nodev,size=3g,mode=1777 \
     --tmpfs /mnt/ms-fault:rw,noexec,nosuid,nodev,size=16m,mode=1777 \
+    --tmpfs /mnt/ms-backup:rw,noexec,nosuid,nodev,size=4m,mode=1777 \
+    --tmpfs /mnt/ms-identity:rw,noexec,nosuid,nodev,size=4m,mode=1777 \
     --env MS_TEST_TMPFS=/mnt/ms-fault --env MS_TEST_ISOLATED=1 \
     "$image" sh -ec '
       mkdir src
